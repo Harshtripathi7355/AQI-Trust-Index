@@ -69,6 +69,9 @@ So, per station-day:
 
 ## 7. Open questions (to settle with data, not assumptions)
 
+- **Year coverage mismatch (found 2026-12-13).** The hourly AQI file (`cpcb-aqi.parquet`) covers only **2017-01-01 to 2023-12-31**, while 15-minute readings go up to 2025. The official-vs-clean AQI comparison (Phase 4) is only possible for years in both files, so the Delhi MVP should use **2022–2023** (or add 2023 to the 2024–2025 extract). 2024–2025 can still be profiled for faults.
+- **Station coordinates.** The dataset has no lat/lon, and the CPCB `all_india_stationlist` endpoint used by the dataset's `fetch.py` now returns 404. Candidates: data.gov.in real-time AQI resource (has latitude/longitude, needs an API key) or OpenAQ locations.
+
 - **Timezone of the hourly AQI file.** DATA.md says the 15-minute file is UTC but does not say what the hourly AQI columns are. Check by lining up a known Diwali-night peak in both files.
 - **Upper end of the Severe band.** The table gives open-ended "430+", "250+" etc. How CPCB maps concentrations above the last breakpoint to 401–500 is not stated in these documents.
 - **8-h O3/CO definition.** "8-hourly values" — rolling 8-h maximum over the day, or fixed blocks? The report does not spell it out; decide in Phase 4 and document the choice.
