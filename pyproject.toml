@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airtrust"
+version = "0.1.0"
+description = "Can you trust this AQI? A reliability index for CPCB air-quality monitoring stations."
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT (code); data derived from india-cpcb-aqi is ODbL-1.0" }
+dependencies = [
+    "pyspark==3.5.5",
+    "delta-spark==3.3.2",
+    "duckdb>=1.1",
+    "pyarrow>=16",
+    "pandas>=2.2",
+    "matplotlib>=3.8",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "chispa>=0.10", "ruff>=0.6", "great_expectations>=1.0"]
+
+[tool.setuptools.packages.find]
+include = ["engine*", "jobs*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

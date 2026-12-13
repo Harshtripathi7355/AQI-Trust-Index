@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Spark / Delta / Hadoop local artefacts
+spark-warehouse/
+metastore_db/
+derby.log
+.tools/
+checkpoints/
+
+# Data never goes into git (raw CPCB files are large; derived data is rebuilt by the jobs)
+data/
+
+# Local env
+.env
+
+# Personal planning notes (kept out of the public repo)
+AQI_Trust_Index_Plan.md
