@@ -34,6 +34,16 @@ rules:
     severity: critical
     params: {tolerance: 0.10, min_consecutive_readings: 4}
 
+  - id: R05_hampel
+    version: 1
+    severity: warning
+    applies_to: [PM2.5, PM10, NO2, O3, CO, SO2]
+    params:
+      half_window_hours: 3      # ±3 h neighbourhood (up to 25 readings at 15 min)
+      n_sigmas: 5.0
+      min_points: 12
+      min_abs_diff: {PM2.5: 100, PM10: 200, NO2: 100, O3: 100, CO: 2.0, SO2: 50}
+
   - id: R06_spatial
     version: 2
     severity: warning

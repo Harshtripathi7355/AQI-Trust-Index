@@ -117,10 +117,36 @@ def r04_pm25_gt_pm10(df: DataFrame, cfg: RuleConfig) -> DataFrame:
     return to_flags(r, cfg, F.struct("pm25", "pm10", F.col("_n").alias("run_readings")))
 
 
+def r05_hampel(df: DataFrame, cfg: RuleConfig) -> DataFrame:
+    """Hampel filter: a reading far from the median of its own ±half_window_hours neighbourhood.
+
+    Flags when |x − median| > n_sigmas × 1.4826 × MAD and the gap exceeds min_abs_diff, so a
+    quiet series (tiny MAD) does not flag noise. MAD = 0 (flat neighbourhood) is left to R03.
+    """
+    p = cfg.params
+    secs = int(p["half_window_hours"] * 3600)
+    sub = _subset(df, cfg).withColumn("_t", F.col("ts_ist").cast("timestamp").cast("long"))
+    w = (Window.partitionBy("station_id", "parameter").orderBy("_t")
+         .rangeBetween(-secs, secs))
+    med = sub.withColumn("_med", F.percentile_approx("value", 0.5, 200).over(w)) \
+             .withColumn("_n", F.count("value").over(w)) \
+             .withColumn("_dev", F.abs(F.col("value") - F.col("_med")))
+    mad = med.withColumn("_mad", F.percentile_approx("_dev", 0.5, 200).over(w))
+    min_abs = F.create_map(*[x for k, v in p["min_abs_diff"].items()
+                             for x in (F.lit(k), F.lit(float(v)))])[F.col("parameter")]
+    hit = mad.where(
+        (F.col("_n") >= p["min_points"]) & (F.col("_mad") > 0)
+        & (F.col("_dev") > p["n_sigmas"] * 1.4826 * F.col("_mad"))
+        & (F.col("_dev") > F.coalesce(min_abs, F.lit(0.0))))
+    return to_flags(hit, cfg, F.struct(F.col("value"), F.col("_med").alias("median"),
+                                       F.col("_mad").alias("mad")))
+
+
 RULES = {
     "R01_completeness": r01_completeness,
     "R02_zero_run": r02_zero_run,
     "R02_ceiling": r02_ceiling,
+    "R05_hampel": r05_hampel,
     "R03_flatline": r03_flatline,
     "R04_pm25_gt_pm10": r04_pm25_gt_pm10,
 }

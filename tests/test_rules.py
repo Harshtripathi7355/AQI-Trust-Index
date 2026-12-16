@@ -99,3 +99,19 @@ def test_clean_series_raises_nothing(spark):
         + series(wiggle(96 * 2, 1.2), "CO")
     for rule in RULES:
         assert run(spark, rule, rows) == [], rule
+
+
+def test_r05_hampel_flags_isolated_spike_only(spark):
+    from datetime import datetime, timedelta
+
+    from engine.rules import load_rules
+    from engine.rules.basic import r05_hampel
+
+    t0 = datetime(2024, 1, 1)
+    vals = [50.0 + (i % 5) for i in range(40)]
+    vals[20] = 600.0                         # spike
+    rows = [("S1", t0 + timedelta(minutes=15 * i), "PM2.5", v) for i, v in enumerate(vals)]
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                     "parameter string, value double")
+    flags = r05_hampel(df, load_rules()["R05_hampel"]).collect()
+    assert [f.ts_ist for f in flags] == [t0 + timedelta(minutes=300)]
