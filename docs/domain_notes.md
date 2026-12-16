@@ -90,3 +90,13 @@ So, per station-day:
 - **Upper end of the Severe band.** The table gives open-ended "430+", "250+" etc. How CPCB maps concentrations above the last breakpoint to 401–500 is not stated in these documents.
 - **8-h O3/CO definition.** "8-hourly values" — rolling 8-h maximum over the day, or fixed blocks? The report does not spell it out; decide in Phase 4 and document the choice.
 - **Hours with partial data.** How many 15-min readings make a valid hour is not specified.
+
+## 8. AQI calculator choices (engine/aqi/calculator.py)
+
+The CPCB report leaves three things open; the choices made here:
+
+1. **Gaps between bands.** Published bands are integer ranges (PM2.5 0–30, 31–60 …), so 30.5 falls in no band. It is interpolated linearly from the lower band's top to the upper band's bottom. This keeps the sub-index continuous and monotonic; taking the lower band's formula overshoots (90.5 gave 201.7, above 91's 201).
+2. **Severe band.** It is open-ended. The Very Poor slope is extended and capped at 500.
+3. **Rounding.** Round half up.
+
+Validity rules: a sub-index needs at least 16 hours of data; an AQI needs at least 3 sub-indices, one of them PM2.5 or PM10. Breakpoints are in `seeds/aqi_breakpoints.csv`.

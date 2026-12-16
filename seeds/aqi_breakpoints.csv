@@ -1,0 +1,36 @@
+pollutant,averaging,unit,category,aqi_lo,aqi_hi,conc_lo,conc_hi
+PM10,24h,ug/m3,Good,0,50,0,50
+PM10,24h,ug/m3,Satisfactory,51,100,51,100
+PM10,24h,ug/m3,Moderate,101,200,101,250
+PM10,24h,ug/m3,Poor,201,300,251,350
+PM10,24h,ug/m3,Very Poor,301,400,351,430
+PM2.5,24h,ug/m3,Good,0,50,0,30
+PM2.5,24h,ug/m3,Satisfactory,51,100,31,60
+PM2.5,24h,ug/m3,Moderate,101,200,61,90
+PM2.5,24h,ug/m3,Poor,201,300,91,120
+PM2.5,24h,ug/m3,Very Poor,301,400,121,250
+NO2,24h,ug/m3,Good,0,50,0,40
+NO2,24h,ug/m3,Satisfactory,51,100,41,80
+NO2,24h,ug/m3,Moderate,101,200,81,180
+NO2,24h,ug/m3,Poor,201,300,181,280
+NO2,24h,ug/m3,Very Poor,301,400,281,400
+O3,8h,ug/m3,Good,0,50,0,50
+O3,8h,ug/m3,Satisfactory,51,100,51,100
+O3,8h,ug/m3,Moderate,101,200,101,168
+O3,8h,ug/m3,Poor,201,300,169,208
+O3,8h,ug/m3,Very Poor,301,400,209,748
+CO,8h,mg/m3,Good,0,50,0,1.0
+CO,8h,mg/m3,Satisfactory,51,100,1.1,2.0
+CO,8h,mg/m3,Moderate,101,200,2.1,10
+CO,8h,mg/m3,Poor,201,300,10.1,17
+CO,8h,mg/m3,Very Poor,301,400,17.1,34
+SO2,24h,ug/m3,Good,0,50,0,40
+SO2,24h,ug/m3,Satisfactory,51,100,41,80
+SO2,24h,ug/m3,Moderate,101,200,81,380
+SO2,24h,ug/m3,Poor,201,300,381,800
+SO2,24h,ug/m3,Very Poor,301,400,801,1600
+NH3,24h,ug/m3,Good,0,50,0,200
+NH3,24h,ug/m3,Satisfactory,51,100,201,400
+NH3,24h,ug/m3,Moderate,101,200,401,800
+NH3,24h,ug/m3,Poor,201,300,801,1200
+NH3,24h,ug/m3,Very Poor,301,400,1201,1800
