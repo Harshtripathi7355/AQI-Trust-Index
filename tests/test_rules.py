@@ -1,0 +1,93 @@
+"""Rules on synthetic series: each flags exactly its planted fault, and nothing on clean data."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+
+import pytest
+
+from engine.rules import FLAG_COLUMNS, load_rules
+from engine.rules.basic import RULES
+
+T0 = dt.datetime(2024, 3, 1, 0, 0)
+CFG = load_rules()
+
+
+def series(values, parameter="PM2.5", station="s1", start=T0):
+    return [(station, start + dt.timedelta(minutes=15 * i), parameter, float(v))
+            for i, v in enumerate(values) if v is not None]
+
+
+def frame(spark, rows):
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                     "parameter string, value double")
+    return df.selectExpr("*", "to_date(ts_ist) AS service_date_ist")
+
+
+def run(spark, rule, rows):
+    out = RULES[rule](frame(spark, rows), CFG[rule])
+    assert out.columns == FLAG_COLUMNS
+    return out.collect()
+
+
+def wiggle(n, base=50.0):
+    return [base + (i % 7) * 1.3 for i in range(n)]
+
+
+def test_config_loads_every_implemented_rule():
+    assert set(RULES) <= set(CFG)
+
+
+def test_r01_flags_only_the_sparse_day(spark):
+    day1 = wiggle(96)
+    day2 = wiggle(40)          # 40/96 < 75%
+    rows = series(day1) + series(day2, start=T0 + dt.timedelta(days=1))
+    flags = run(spark, "R01_completeness", rows)
+    assert [f.ts_ist.date() for f in flags] == [dt.date(2024, 3, 2)]
+    assert json.loads(flags[0].details)["readings"] == 40
+
+
+def test_r02_zero_run_needs_two_hours(spark):
+    vals = wiggle(20) + [0] * 8 + wiggle(10) + [0] * 3 + wiggle(5)   # 2 h zero, then 45 min
+    flags = run(spark, "R02_zero_run", series(vals, "CO"))
+    assert len(flags) == 8 and all(f.severity == "critical" for f in flags)
+
+
+def test_r02_ceiling(spark):
+    flags = run(spark, "R02_ceiling", series(wiggle(10) + [1000, 1000] + wiggle(3), "PM10"))
+    assert len(flags) == 2 and flags[0].severity == "warning"
+
+
+def test_r03_flags_stuck_sensor(spark):
+    vals = wiggle(20) + [43.9] * 30 + wiggle(20)                      # 7.5 h flat
+    flags = run(spark, "R03_flatline", series(vals))
+    assert len(flags) == 30
+    assert json.loads(flags[0].details)["run_hours"] == pytest.approx(7.5)
+
+
+def test_r03_ignores_hourly_values_repeated_into_quarter_hours(spark):
+    hourly = [40 + (h % 5) * 3.1 for h in range(48)]
+    vals = [v for v in hourly for _ in range(4)]                      # DPCC pattern
+    assert run(spark, "R03_flatline", series(vals)) == []
+
+
+def test_r03_skips_coarse_resolution_months(spark):
+    # CO at 0.1 mg/m³ around 1.0 → resolution 10% of median: a 7 h run is not evidence.
+    vals = [1.0, 1.1, 0.9] * 10 + [1.0] * 28 + [1.1, 0.9] * 10
+    assert run(spark, "R03_flatline", series(vals, "CO")) == []
+
+
+def test_r04_needs_sustained_pm25_above_pm10(spark):
+    pm10 = [100.0] * 20
+    pm25 = [50.0] * 5 + [120.0] * 6 + [50.0] * 4 + [120.0] * 2 + [50.0] * 3
+    rows = series(pm25, "PM2.5") + series(pm10, "PM10")
+    flags = run(spark, "R04_pm25_gt_pm10", rows)
+    assert len(flags) == 6                         # the 2-reading blip is below the minimum
+
+
+def test_clean_series_raises_nothing(spark):
+    rows = series(wiggle(96 * 2), "PM2.5") + series(wiggle(96 * 2, 120), "PM10") \
+        + series(wiggle(96 * 2, 1.2), "CO")
+    for rule in RULES:
+        assert run(spark, rule, rows) == [], rule

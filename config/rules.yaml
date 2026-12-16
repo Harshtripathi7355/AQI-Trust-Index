@@ -1,0 +1,35 @@
+# Rule thresholds. Code reads these; nothing is hardcoded. Bump `version` when a rule's
+# logic or parameters change, so every flag stays traceable to the rule that raised it.
+# Evidence for each choice: docs/fault_taxonomy.md.
+rules:
+  - id: R01_completeness
+    version: 1
+    severity: info
+    applies_to: [PM2.5, PM10, NO2, O3, CO, SO2, NH3]
+    params: {expected_per_day: 96, min_share: 0.75}   # < 75% of slots → flag the day
+
+  - id: R02_zero_run
+    version: 1
+    severity: critical
+    applies_to: [PM2.5, PM10, NO2, O3, CO, SO2]
+    params: {min_hours: 2.0}          # exact 0 for ≥ 2 h (Pusa IMD CO: 379 h)
+
+  - id: R02_ceiling
+    version: 1
+    severity: warning
+    applies_to: [PM2.5, PM10]
+    params: {ceiling: 1000.0}         # analyser saturation: censored, not invalid
+
+  - id: R03_flatline
+    version: 1
+    severity: warning
+    applies_to: [PM2.5, PM10, NO2, O3, CO, SO2]
+    # Duration in hours, not readings: DPCC repeats hourly values into 4 slots.
+    # Skip station-months whose value resolution is coarse relative to the median
+    # (2023 DPCC CO at 0.1 mg/m³), where a flat run is not evidence of a stuck sensor.
+    params: {min_hours: 6.0, max_relative_resolution: 0.05}
+
+  - id: R04_pm25_gt_pm10
+    version: 1
+    severity: critical
+    params: {tolerance: 0.10, min_consecutive_readings: 4}
