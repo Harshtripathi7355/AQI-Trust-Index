@@ -19,12 +19,13 @@ from __future__ import annotations
 import argparse
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from delta.tables import DeltaTable
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
+from engine.contract import validate_silver
 from engine.paths import ROOT, bronze, gold, silver, uri
 from engine.scope import load_scope
 from engine.silver import (
@@ -83,6 +84,8 @@ def record_health(spark: SparkSession, run_id: str, stage: str, rows_in: int, ro
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--full-refresh", action="store_true")
+    parser.add_argument("--skip-contract", action="store_true",
+                        help="debugging only: write without the Great Expectations contract")
     args = parser.parse_args()
 
     spark = get_spark("bronze_to_silver", shuffle_partitions=48)
@@ -95,6 +98,11 @@ def main() -> None:
     wide_in_scope = in_scope(raw, scope).count()
     readings = silver_readings(raw, scope).cache()
     n_long = readings.count()
+    if not args.skip_contract:
+        now_ist = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(hours=5, minutes=30)
+        contract = validate_silver(readings, now_ist)
+        print(f"contract: {contract.checked - len(contract.failed)}/{contract.checked} passed")
+        contract.raise_if_failed()   # nothing is written if the batch breaks the contract
     mode = write_readings(spark, readings, args.full_refresh)
     readings.unpersist()
     record_health(spark, run_id, "silver_readings", wide_in_scope, n_long, t0)

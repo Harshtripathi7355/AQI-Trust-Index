@@ -1,15 +1,16 @@
-# Where things stand (2026-12-14), local handoff note
+# Where things stand (2026-12-17 ~01:00 IST)
 
-Phase 0 is complete (all uncommitted, ready to commit as one "Phase 0" commit):
-- Delhi 2023–2025 profile (`docs/profile/`), one example figure per fault (`docs/fault_examples/`).
-- `docs/fault_taxonomy.md`: R01–R09 with real examples and the design consequences.
-- `seeds/stations.csv`: 40/40 stations located (33 exact, 7 reviewed renames in `seeds/station_aliases.csv`).
-- Data findings in `docs/domain_notes.md` section 7 (timezone, hourly AQI semantics, resolution, NOx regimes, seasonality, neighbours).
-- `.env` holds the data.gov.in key (gitignored; copied from the Mandi project with the user's approval).
+Committed and pushed to origin/main: Phase 0 (profile, fault taxonomy, stations), Phase 1 code
+(scope, Bronze, Silver transforms, GX contract, Windows Spark fixes: docs/adr/0001), Phase 2 rules
+R01–R04 + R06 with tests (26 tests, all green on local[2]).
+
+In flight: first full `python -m jobs.bronze_to_silver` (Delhi NCR 2023–25), started 00:37 with
+AIRTRUST_SPARK_MASTER=local[4], AIRTRUST_DRIVER_MEMORY=6g, log in data/silver_run2.log.
+That run predates the contract wiring; validate it afterwards or re-run.
 
 Next:
-1. Commit + push Phase 0 (waiting for the user's go-ahead).
-2. Decide the NCR scope: add Gurugram/Faridabad/Noida/Ghaziabad stations so the border stations (Aya Nagar, Najafgarh,
-   Dwarka Sec 8) get ≥ 3 neighbours within 10 km. Needs extract_delhi.py → a state/city list, plus their coordinates.
-3. Phase 1: Spark Bronze → Silver. Silver uses ts_ist = timezone('UTC', ts) wall-clock (domain_notes §7);
-   R01 counts nulls, not missing rows.
+1. Check the Silver run (row counts, gold.pipeline_health). Then `python -m jobs.run_rules`
+   (try one month first: --year 2024 --month 11) and record flag counts per rule.
+2. Phase 2 leftovers: R05 Hampel, R07 drift (de-seasonalised), R09 diurnal.
+3. Phase 3: trust score + validation (Diwali must raise no R06 flags).
+Laptop rule: cap Spark (local[2–4], ≤ 6g) and ask before long runs when the user is around.
