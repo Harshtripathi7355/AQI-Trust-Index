@@ -91,7 +91,7 @@ So, per station-day:
 - **8-h O3/CO definition.** "8-hourly values" — rolling 8-h maximum over the day, or fixed blocks? The report does not spell it out; decide in Phase 4 and document the choice.
 - **Hours with partial data.** How many 15-min readings make a valid hour is not specified.
 
-## 8. AQI calculator choices (engine/aqi/calculator.py)
+## 9. AQI calculator choices (engine/aqi/calculator.py)
 
 The CPCB report leaves three things open; the choices made here:
 

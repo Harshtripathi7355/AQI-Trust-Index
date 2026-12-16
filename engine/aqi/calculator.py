@@ -1,6 +1,6 @@
 """CPCB National AQI (report CUPS/82/2014-15), from seeds/aqi_breakpoints.csv.
 
-Choices where the documents are silent (docs/domain_notes.md §8), stated once here:
+Choices where the documents are silent (docs/domain_notes.md §9), stated once here:
 * Concentrations in the gap between two published bands (e.g. PM2.5 30.5) are interpolated
   linearly from the lower band's top to the upper band's bottom, so the sub-index is
   continuous and monotonic.
