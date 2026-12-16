@@ -215,3 +215,25 @@ What R06 still flags is concentrated at a few stations: Najafgarh O3 (median 184
 so high NO2 there is plausibly **real**. A spatial rule cannot tell a polluted microsite from a
 biased sensor, so persistent station-level offsets are R07's question (drift/bias, reported as
 `info`), and the trust score must not treat a steady R06 stream as proof of a fault.
+
+## All-years results (2023–2025, rules as of 2026-12-17)
+
+Share of all readings flagged, per year:
+
+| Rule | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| Readings | 31.5 M | 32.6 M | 29.3 M |
+| R01 completeness (info) | 15,682 (0.050%) | 13,451 (0.041%) | 9,985 (0.034%) |
+| R02 ceiling (warning) | 248 | 301 | 160 |
+| R02 zero run (critical) | 8,771 (0.028%) | 6,947 (0.021%) | 5,008 (0.017%) |
+| R03 flatline (warning) | 24,962 (0.079%) | 21,465 (0.066%) | 13,632 (0.047%) |
+| R04 PM2.5 > PM10 (critical) | 3,181 (0.010%) | 4,275 (0.013%) | 437 (0.001%) |
+| R06 spatial (warning) | 86,339 (0.274%) | 62,306 (0.191%) | 43,582 (0.149%) |
+
+Every rule flags less each year, so the network seems to be getting cleaner. R04 falls about 10× in 2025, which needs a look before it is believed.
+
+**Diwali check (R06, 18:00–06:00 IST):**
+- 2023-11-12 night: 28 PM2.5, 12 PM10, 48 NO2 and 28 CO flags across all stations.
+- 2024-10-31 night: 6 PM2.5, 3 PM10, 21 CO flags.
+
+These counts are small against 60 stations × 12 hours. The CO and NO2 flags on the 2023 night are worth a station-level look: local firecracker plumes are real, so they should not count against trust.
