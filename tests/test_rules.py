@@ -72,6 +72,14 @@ def test_r03_ignores_hourly_values_repeated_into_quarter_hours(spark):
     assert run(spark, "R03_flatline", series(vals)) == []
 
 
+def test_r03_hourly_repeats_at_fine_resolution_are_not_one_long_run(spark):
+    # Regression: "equal to a neighbour" held through 40,40,40,40,41.3,41.3,... so a whole
+    # month became one run. Runs must break whenever the value changes.
+    hourly = [40.0 + (h % 9) * 0.7 + h * 0.01 for h in range(48)]
+    vals = [v for v in hourly for _ in range(4)]
+    assert run(spark, "R03_flatline", series(vals)) == []
+
+
 def test_r03_skips_coarse_resolution_months(spark):
     # CO at 0.1 mg/m³ around 1.0 → resolution 10% of median: a 7 h run is not evidence.
     vals = [1.0, 1.1, 0.9] * 10 + [1.0] * 28 + [1.1, 0.9] * 10

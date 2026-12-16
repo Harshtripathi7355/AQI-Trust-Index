@@ -50,3 +50,13 @@ def test_region_wide_event_is_not_flagged(spark):
 def test_too_few_neighbours_is_not_judged(spark):
     data = {"s1": [60, 62, 900, 63, 60, 62], "s2": [60] * 6, "s3": [61] * 6}
     assert r06_spatial(frame(spark, data), CFG, edges(spark, list(data))).collect() == []
+
+
+def test_small_absolute_differences_at_low_levels_are_not_flagged(spark):
+    # O3 at a park vs roadside: 50 vs ~12 is a 4x ratio but routine chemistry, not a fault.
+    data = {"s1": [12, 13, 50, 12, 11, 12], "s2": [12, 12, 12, 13, 12, 12],
+            "s3": [11, 12, 13, 12, 12, 11], "s4": [12, 11, 12, 12, 13, 12]}
+    rows = [(sid, T[i], "O3", float(v)) for sid, vals in data.items() for i, v in enumerate(vals)]
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, parameter string, "
+                                     "value double")
+    assert r06_spatial(df, CFG, edges(spark, list(data))).collect() == []

@@ -195,3 +195,23 @@ amplitude fires the rule.
    passed for drift.
 6. The official hourly AQI file is an instantaneous, hour-ending AQI, not the 24-hour NAQI.
    Phase 4 computes the daily NAQI itself (see domain_notes section 7).
+
+## First run on real data (Delhi NCR, November 2024, 2.75 M readings)
+
+| Rule | v1 flags | Final flags | What changed |
+|---|---:|---:|---|
+| R01 completeness | 929 | 929 | |
+| R02 zero run | 658 | 658 | |
+| R02 ceiling | 48 | 48 | |
+| R03 flatline | 170,444 (6.2%) | **1,670** (0.06%) | **Bug:** "equal to a neighbour" held through DPCC's repeated hourly blocks (40,40,40,40,52,52,...), so whole months chained into one run. Runs now break on every value change (v2, regression test added). |
+| R04 PM2.5 > PM10 | 138 | 138 | |
+| R06 spatial | 23,343 (0.85%) | **7,266** (0.26%) | O3/NO2/CO at low concentrations hit the 3× ratio routinely (O3 53 vs 12 µg/m³). v2 also requires a minimum absolute difference per pollutant. |
+
+Diwali check: only 2 PM2.5 R06 flags on 1 Nov 2024 00:00–06:00, when all stations peaked
+together.
+
+What R06 still flags is concentrated at a few stations: Najafgarh O3 (median 184 vs neighbours
+27), ITO NO2 (310 vs 54), Aya Nagar O3/NO2. ITO is one of Delhi's busiest traffic junctions,
+so high NO2 there is plausibly **real**. A spatial rule cannot tell a polluted microsite from a
+biased sensor, so persistent station-level offsets are R07's question (drift/bias, reported as
+`info`), and the trust score must not treat a steady R06 stream as proof of a fault.

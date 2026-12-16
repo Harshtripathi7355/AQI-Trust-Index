@@ -14,10 +14,11 @@ def _subset(df: DataFrame, cfg: RuleConfig) -> DataFrame:
     return df.where(F.col("parameter").isin(list(cfg.applies_to))) if cfg.applies_to else df
 
 
-def runs(df: DataFrame, same: str) -> DataFrame:
+def runs(df: DataFrame, same: str, break_on_change: bool = False) -> DataFrame:
     """Gaps-and-islands: label consecutive readings (no missing slot) where `same` holds.
 
-    Adds run_id; a run breaks when the condition is false or a 15-min slot is missing.
+    Adds run_id; a run breaks when the condition is false, a 15-min slot is missing, or
+    (break_on_change) the value differs from the previous reading.
     """
     w = Window.partitionBy("station_id", "parameter").orderBy("ts_ist")
     secs = F.unix_timestamp(F.col("ts_ist").cast("timestamp"))
@@ -26,7 +27,8 @@ def runs(df: DataFrame, same: str) -> DataFrame:
     df = df.withColumn("_cond", cond).withColumn(
         "_new", ~F.col("_cond")
         | F.lag("_cond").over(w).isNull() | ~F.lag("_cond").over(w)
-        | (secs - prev_secs != SLOT_SECONDS))
+        | (secs - prev_secs != SLOT_SECONDS)
+        | (F.lit(break_on_change) & (F.col("value") != F.lag("value").over(w))))
     return df.withColumn("run_id", F.sum(F.col("_new").cast("int")).over(
         w.rowsBetween(Window.unboundedPreceding, 0)))
 
@@ -43,7 +45,7 @@ def r01_completeness(df: DataFrame, cfg: RuleConfig) -> DataFrame:
 
 def _flag_long_runs(df: DataFrame, cfg: RuleConfig, same: str, min_hours: float,
                     extra=None) -> DataFrame:
-    r = runs(df, same).where("_cond")
+    r = runs(df, same, break_on_change=True).where("_cond")
     per_run = Window.partitionBy("station_id", "parameter", "run_id")
     r = (r.withColumn("_hours", (F.count("*").over(per_run)) * SLOT_SECONDS / 3600.0)
          .withColumn("_start", F.min("ts_ist").over(per_run)))

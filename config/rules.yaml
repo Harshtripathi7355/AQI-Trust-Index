@@ -21,7 +21,7 @@ rules:
     params: {ceiling: 1000.0}         # analyser saturation: censored, not invalid
 
   - id: R03_flatline
-    version: 1
+    version: 2   # v2: runs break on every value change (v1 chained hourly blocks)
     severity: warning
     applies_to: [PM2.5, PM10, NO2, O3, CO, SO2]
     # Duration in hours, not readings: DPCC repeats hourly values into 4 slots.
@@ -35,13 +35,20 @@ rules:
     params: {tolerance: 0.10, min_consecutive_readings: 4}
 
   - id: R06_spatial
-    version: 1
+    version: 2
     severity: warning
     applies_to: [PM2.5, PM10, NO2, O3, CO]
     # Robust z = (x - neighbour median) / (1.4826 × neighbour MAD). Both conditions must hold,
     # so a quiet neighbourhood (tiny MAD) cannot turn a small difference into a flag.
     # Region-wide events (Diwali) move the neighbour median too, so they do not fire.
-    params: {min_neighbours: 3, z_threshold: 5.0, min_ratio: 3.0}
+    # min_abs_diff (in each parameter's unit_std): at low concentrations a 3x ratio is routine
+    # (roadside vs park O3, NO2), so a flag also needs a difference that matters. v1 on Nov 2024
+    # without it: O3 11.5k, NO2 6.6k, CO 3.9k flags, typically 53 vs 12 µg/m³ for O3.
+    params:
+      min_neighbours: 3
+      z_threshold: 5.0
+      min_ratio: 3.0
+      min_abs_diff: {PM2.5: 100, PM10: 200, NO2: 100, O3: 100, CO: 2.0}
 
 neighbours:
   radius_km: 10
