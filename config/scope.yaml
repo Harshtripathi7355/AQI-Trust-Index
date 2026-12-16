@@ -1,0 +1,14 @@
+# Which stations AirTrust processes. Shared by the extract, the station seed and the Spark jobs
+# (engine/scope.py), so "the region" means the same thing everywhere.
+#
+# Delhi NCR core: Delhi plus the contiguous urban areas whose stations give Delhi's border
+# stations (Aya Nagar, Najafgarh, Dwarka Sector 8) real neighbours for the spatial rule R06.
+# Outer NCR districts (Panipat, Rohtak, Meerut, Alwar ...) are 50+ km out: added in Phase 5.
+region: delhi_ncr
+years: [2023, 2024, 2025]
+areas:
+  - state: Delhi                # every city in the state
+  - state: Haryana
+    cities: [Gurugram, Faridabad, Ballabgarh, Manesar, Bahadurgarh, Sonipat]
+  - state: Uttar Pradesh
+    cities: [Noida, Greater Noida, Ghaziabad]

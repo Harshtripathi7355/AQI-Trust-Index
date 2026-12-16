@@ -7,7 +7,7 @@ Outputs (data/interim/):
   delhi_readings.parquet    15-minute readings, wide, timestamps still UTC as published
   delhi_aqi_hourly.parquet  hourly AQI, wide (00:00:00 ... 23:00:00), as published
 
-Usage: python scripts/extract_delhi.py [--years 2024 2025] [--state Delhi]
+Usage: python scripts/extract_delhi.py [--years 2023 2024 2025] [--state Delhi]
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ OUT = ROOT / "data" / "interim"
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--years", type=int, nargs="+", default=[2024, 2025])
+    parser.add_argument("--years", type=int, nargs="+", default=[2023, 2024, 2025])
     parser.add_argument("--state", default="Delhi")
     args = parser.parse_args()
 

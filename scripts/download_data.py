@@ -4,7 +4,7 @@
 file lives in the repo's data/ folder. Files already present with the expected size
 are skipped, so the script is safe to re-run.
 
-Usage: python scripts/download_data.py [--years 2024 2025]
+Usage: python scripts/download_data.py [--years 2023 2024 2025]
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ def fetch(url: str, dest: Path, expected_size: int | None = None) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--years", type=int, nargs="+", default=[2024, 2025])
+    parser.add_argument("--years", type=int, nargs="+", default=[2023, 2024, 2025])
     args = parser.parse_args()
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
