@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AIRTRUST_SPARK_MASTER: "local[2]"
+      AIRTRUST_DRIVER_MEMORY: "2g"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Fetch Spark jars (checksummed)
+        run: python scripts/setup_spark.py
+      - name: Tests (Spark local mode, small fixtures)
+        run: pytest -q
