@@ -84,6 +84,12 @@ def get_spark(app_name: str = "airtrust", shuffle_partitions: int = 8, ui: bool 
         .config("spark.ui.showConsoleProgress", "false")
         # PySpark 3.5 worker relies on GC to flush its last bytes; ours flushes explicitly.
         .config("spark.python.worker.module", "engine.spark_worker")
+        # Spawning a Python worker on Windows is slow, and slower when the machine is busy
+        # (another Spark job, a test run). The default 15 s connect-back timeout then fails the
+        # stage with "Python worker failed to connect back"; 120 s rides it out.
+        .config("spark.python.authenticate.socketTimeout",
+                os.environ.get("AIRTRUST_WORKER_TIMEOUT", "120s"))
+        .config("spark.python.worker.faulthandler.enabled", "true")
     )
     if os.name == "nt":
         builder = (

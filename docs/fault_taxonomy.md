@@ -284,3 +284,5 @@ PM readings flagged in event windows, against late-November 2024 nights (R06 0.3
 Fix, R05 v2 (coded and unit-tested on 2026-12-17; not yet re-run on the data): drop an R05 flag when the station's neighbour median also departs from *its* own rolling median by a similar ratio at the same timestamp. That is a regional event, not a sensor fault. Then re-run, and the event check must pass for R05 too.
 
 R06 on Diwali 2023 is a marginal fail. Look at it station by station after the R05 fix.
+
+**R05's blind spot, found while writing tests/test_events.py.** A spike lasting longer than the ±3 h window sits inside its own rolling median, so Hampel cannot see it: a station tripling for 4 hours is flagged at the edges at most. Short spikes are R05's job; a sustained wrong level is R03's (if flat), R06's (if neighbours disagree) or R07's (if it lasts days). Worth stating because it shapes what R05's precision can mean.
