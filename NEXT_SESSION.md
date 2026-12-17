@@ -1,18 +1,26 @@
-# Where things stand (2026-12-17 ~01:00 IST)
+# Where things stand (2026-12-17 07:30 IST)
 
-> 2026-12-17: rules R01–R07 and R09 are done; results in docs/fault_taxonomy.md. R07 is in gold/drift_flags (jobs/run_drift). Next: Phase 3 trust score (combine flags per station-day), then validate it on the known bad stations (site_111, site_5395, site_1429 CO).
+Stopped at 07:45 because the user left for college. Everything is committed and pushed (origin/main).
 
-Committed and pushed to origin/main: Phase 0 (profile, fault taxonomy, stations), Phase 1 code
-(scope, Bronze, Silver transforms, GX contract, Windows Spark fixes: docs/adr/0001), Phase 2 rules
-R01–R04 + R06 with tests (26 tests, all green on local[2]).
+## Done
+- Phases 0–2. Rules R01–R06 and R09 write to gold/quality_flags; R07 writes to gold/drift_flags (`jobs/run_drift`).
+- Per-year results and spot checks: docs/fault_taxonomy.md.
+- Trust score: engine/trust.py, config/trust.yaml, docs/trust_score.md, tests. Job: jobs/build_trust.py. **Not run yet.**
+- AQI: engine/aqi/calculator.py and engine/aqi/daily.py, tested. Job: jobs/aqi_compare.py. **Not run yet.**
+- Benchmark: scripts/benchmark_silver.py. DuckDB Delhi 2024 took 44.8 s (docs/benchmark.csv). **Spark side not run.**
+- Incremental month runs with a 24-h context window (jobs/run_rules.py, tests/test_incremental.py).
+- Live ingest: jobs/live_ingest.py, tested twice and idempotent. Airflow DAG file: dags/airtrust.py (Airflow not installed).
+- Dashboard: dashboard/app.py, and jobs/export_serve.py for the serving files. **Not launched yet.**
+- CI: .github/workflows/ci.yml, green.
 
-In flight: first full `python -m jobs.bronze_to_silver` (Delhi NCR 2023–25), started 00:37 with
-AIRTRUST_SPARK_MASTER=local[4], AIRTRUST_DRIVER_MEMORY=6g, log in data/silver_run2.log.
-That run predates the contract wiring; validate it afterwards or re-run.
+## State of the flags table
+2023 and 2024 were re-run with R09. The 2025 re-run may have been stopped at 07:45. If it was, 2025 still holds the earlier flags: no R09, and R05 included. That state is consistent, because Delta writes are atomic.
 
-Next:
-1. Check the Silver run (row counts, gold.pipeline_health). Then `python -m jobs.run_rules`
-   (try one month first: --year 2024 --month 11) and record flag counts per rule.
-2. Phase 2 leftovers: R05 Hampel, R07 drift (de-seasonalised), R09 diurnal.
-3. Phase 3: trust score + validation (Diwali must raise no R06 flags).
-Laptop rule: cap Spark (local[2–4], ≤ 6g) and ask before long runs when the user is around.
+## Resume in this order (local[4], 6g)
+1. `python -m jobs.run_rules --year 2025` (about 1 h), only if data/rules_2025.log does not show R09.
+2. `python -m jobs.build_trust`, then check that site_111 (2023), site_5395 (2024) and site_1429 CO score low.
+3. `python -m jobs.aqi_compare` gives the headline flip %. Write it in docs/findings.md with caveats.
+4. `python scripts/benchmark_silver.py --engine spark --scope delhi --year 2024`.
+5. `python scripts/validation_sample.py`, label the plots in docs/validation/labels.csv, then compute precision and recall in docs/validation.md. Also make the Diwali check a formal test.
+6. `python -m jobs.export_serve`, then `streamlit run dashboard/app.py`, then screenshot for the README.
+7. Ask the user before: the all-India download and backfill (heavy), and running Airflow in Docker.
