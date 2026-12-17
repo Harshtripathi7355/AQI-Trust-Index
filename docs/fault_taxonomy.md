@@ -266,3 +266,21 @@ These shifts look like calibration regimes. They are not real pollution: Nehru N
 **R09 diurnal shape (station-month vs neighbours' hour-of-day profile):**
 - v1, flagging corr < 0.3, flagged 31 station-months in Nov 2024, 22 of them NO2. November NO2 profiles are flat, and traffic and background sites differ in shape, so low correlation there is not a fault.
 - v2 requires both profiles to have CV ≥ 0.15 and corr < −0.2, which keeps only clearly inverted shapes such as a clock shift or a swapped channel. On Nov 2024 it keeps 2: site_1563 NO2 (corr −0.22) and site_5345 NO2 (corr −0.24).
+
+## Event sanity check (scripts/event_check.py, 2026-12-17)
+
+PM readings flagged in event windows, against late-November 2024 nights (R06 0.300%, R05 0.276%):
+
+| Event | PM readings | R06 | R05 | R06 check |
+|---|---|---|---|---|
+| Diwali 2023 night | 4,189 | 0.955% | 3.223% | FAIL (3.2× baseline, limit 3×) |
+| Diwali 2024 night | 4,863 | 0.185% | 4.298% | PASS |
+| Diwali 2025 night | 3,707 | 0.000% | 3.561% | PASS |
+| Stubble peak 2023 | 30,140 | 0.445% | 0.816% | PASS |
+| Stubble peak 2024 | 31,622 | 0.395% | 0.860% | PASS |
+
+**R05 is the open problem.** It flags 3–4% of PM readings on every Diwali night, 12–15× its normal rate. A Hampel filter compares a station only with its own last 3 hours, so the citywide firecracker spike looks like a fault.
+
+Fix to make next (R05 v2): drop an R05 flag when the station's neighbour median also departs from *its* own rolling median by a similar ratio at the same timestamp. That is a regional event, not a sensor fault. Then re-run, and the event check must pass for R05 too.
+
+R06 on Diwali 2023 is a marginal fail. Look at it station by station after the R05 fix.

@@ -21,6 +21,7 @@ Stopped at 07:45 because the user left for college. Everything is committed and 
 2. `python -m jobs.build_trust`, then check that site_111 (2023), site_5395 (2024) and site_1429 CO score low.
 3. `python -m jobs.aqi_compare` gives the headline flip %. Write it in docs/findings.md with caveats.
 4. `python scripts/benchmark_silver.py --engine spark --scope delhi --year 2024`.
-5. `python scripts/validation_sample.py`, label the plots in docs/validation/labels.csv, then compute precision and recall in docs/validation.md. Also make the Diwali check a formal test.
-6. `python -m jobs.export_serve`, then `streamlit run dashboard/app.py`, then screenshot for the README.
-7. Ask the user before: the all-India download and backfill (heavy), and running Airflow in Docker.
+5. **First fix R05 v2 (regional-event guard, see the end of docs/fault_taxonomy.md)**, since R05 flags 3–4% of PM on Diwali nights; re-run, then scripts/event_check.py must pass.
+6. `python scripts/validation_sample.py`, label the plots in docs/validation/labels.csv, then compute precision and recall in docs/validation.md. Also make the Diwali check a formal test.
+7. `python -m jobs.export_serve`, then `streamlit run dashboard/app.py`, then screenshot for the README.
+8. Ask the user before: the all-India download and backfill (heavy), and running Airflow in Docker.
