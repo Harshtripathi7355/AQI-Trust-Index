@@ -241,3 +241,10 @@ These counts are small against 60 stations × 12 hours. The CO and NO2 flags on 
 **R05 Hampel v1** (±3 h, 5σ, MAD>0, same min_abs_diff as R06, plus SO2 50): on Nov 2024 it flags 2,557 readings (0.093%). The full run with all rules takes 5.4 min per month at local[4].
 
 R05 Hampel v1, all years: 2023: 19,425 (0.062%); 2024: 22,734 (0.070%); 2025: 14,607 (0.050%). `gold/quality_flags` now holds R01–R06 for 2023–2025.
+
+**Why R04 fell in 2025.** Single stations drove most of the earlier flags:
+- 2023: site_111 had 1,636 of 3,181.
+- 2024: site_5395 had 1,876 of 4,275.
+- 2025: the top station has only 129.
+
+So the drop is real: those faulty instruments stopped producing the fault. It is not a pipeline artefact. These stations make good named cases for validating the trust score.
