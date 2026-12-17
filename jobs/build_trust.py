@@ -6,12 +6,11 @@ Usage: python -m jobs.build_trust [--year 2024]
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 
 from pyspark.sql import functions as F
 
 from engine.health import health
-from engine.neighbours import load_edges
+from engine.neighbours import load_edges_spark
 from engine.paths import gold, silver, uri
 from engine.spark import get_spark
 from engine.trust import trust_daily
@@ -30,9 +29,8 @@ def main() -> None:
                 .select("station_id", "ts_ist", "parameter", "service_date_ist"))
     flags = spark.read.format("delta").load(uri(gold("quality_flags"))).where(where)
     drift = spark.read.format("delta").load(uri(gold("drift_flags")))
-    nb = Counter(s for s, _, _ in load_edges())
-    with_nb = spark.createDataFrame([(s,) for s, k in nb.items() if k >= MIN_NEIGHBOURS],
-                                    "station_id string")
+    with_nb = (load_edges_spark(spark).groupBy("station_id").count()
+               .where(F.col("count") >= MIN_NEIGHBOURS).select("station_id"))
 
     out = (trust_daily(readings, flags, drift, with_nb)
            .withColumn("year", F.year("service_date_ist")))

@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 
 from pyspark.sql import functions as F
 
-from engine.neighbours import load_edges
+from engine.neighbours import load_edges_spark
 from engine.paths import gold, silver, uri
 from engine.rules import load_rules
 from engine.rules.basic import RULES, r05_hampel
@@ -88,8 +88,7 @@ def main() -> None:
     print(f"readings: {n:,} ({where})")
 
     cfg = load_rules()
-    edges = spark.createDataFrame(load_edges(), "station_id string, neighbour_id string, "
-                                                "distance_km double")
+    edges = load_edges_spark(spark)
     outputs = compute_flags(df, cfg, edges, span[0] if span else None)
 
     target = uri(gold("quality_flags"))

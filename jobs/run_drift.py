@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pyspark.sql import functions as F
 
-from engine.neighbours import load_edges
+from engine.neighbours import load_edges_spark
 from engine.paths import gold, silver, uri
 from engine.rules import load_rules
 from engine.rules.drift import r07_drift
@@ -18,8 +18,7 @@ def main() -> None:
     spark = get_spark("run_drift", shuffle_partitions=48)
     df = spark.read.format("delta").load(uri(silver("readings_long"))).select(
         "station_id", "ts_ist", "parameter", "value", "service_date_ist")
-    edges = spark.createDataFrame(load_edges(), "station_id string, neighbour_id string, "
-                                                "distance_km double")
+    edges = load_edges_spark(spark)
     flags = r07_drift(df, load_rules()["R07_drift"], edges).cache()
     flags.write.format("delta").mode("overwrite").option("overwriteSchema", "true") \
         .save(uri(gold("drift_flags")))

@@ -75,10 +75,20 @@ def add_time_columns(df: DataFrame, ts_col: str = "Timestamp") -> DataFrame:
 
 
 def _catalogue(spark: SparkSession) -> DataFrame:
-    rows = [(p.source_column, p.code, p.unit_original, p.unit_std) for p in PARAMETERS]
-    return spark.createDataFrame(
-        rows, "source_column string, parameter string, unit_original string, unit_std string"
-    )
+    """The parameter catalogue as a 24-row frame.
+
+    Built with spark.sql, not createDataFrame(list): a local Python list is shipped through a
+    Python worker process, whose spawn can time out on a busy machine (see engine/health.py).
+    """
+    def lit(x: str) -> str:
+        return "'" + x.replace("'", "''") + "'"
+
+    values = ", ".join(
+        f"({lit(p.source_column)}, {lit(p.code)}, {lit(p.unit_original)}, {lit(p.unit_std)})"
+        for p in PARAMETERS)
+    return spark.sql(
+        f"SELECT * FROM (VALUES {values}) AS t(source_column, parameter, unit_original, "
+        "unit_std)")
 
 
 def _col(name: str) -> Column:

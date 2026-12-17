@@ -46,3 +46,37 @@ def load_edges() -> list[tuple[str, str, float]]:
     with (ROOT / "seeds" / "stations.csv").open(encoding="utf-8") as f:
         stations = list(csv.DictReader(f))
     return build_edges(stations, n["radius_km"], n["top_up_to"], n["top_up_max_km"])
+
+
+EDGES_SCHEMA = "station_id string, neighbour_id string, distance_km double"
+
+
+def edges_parquet(rebuild: bool = False) -> Path:
+    """Materialise the edge list as silver/station_neighbours.parquet and return its path.
+
+    Written with pyarrow, not Spark: `spark.createDataFrame(list)` ships the rows through a
+    Python worker process, and spawning one can time out when the machine is busy, which
+    killed three year-long rules runs on 2026-12-17. Reading a Parquet file stays in the JVM.
+    """
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from engine.paths import silver
+
+    path = silver("station_neighbours.parquet")
+    if path.exists() and not rebuild:
+        return path
+    rows = load_edges()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(pa.table({
+        "station_id": [r[0] for r in rows],
+        "neighbour_id": [r[1] for r in rows],
+        "distance_km": [float(r[2]) for r in rows]}), path)
+    return path
+
+
+def load_edges_spark(spark, rebuild: bool = False):
+    """The edge list as a Spark DataFrame, read from Parquet (no Python worker)."""
+    from engine.paths import uri
+
+    return spark.read.parquet(uri(edges_parquet(rebuild)))
