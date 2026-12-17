@@ -117,11 +117,15 @@ def r04_pm25_gt_pm10(df: DataFrame, cfg: RuleConfig) -> DataFrame:
     return to_flags(r, cfg, F.struct("pm25", "pm10", F.col("_n").alias("run_readings")))
 
 
-def r05_hampel(df: DataFrame, cfg: RuleConfig) -> DataFrame:
+def r05_hampel(df: DataFrame, cfg: RuleConfig, edges: DataFrame | None = None) -> DataFrame:
     """Hampel filter: a reading far from the median of its own ±half_window_hours neighbourhood.
 
     Flags when |x − median| > n_sigmas × 1.4826 × MAD and the gap exceeds min_abs_diff, so a
     quiet series (tiny MAD) does not flag noise. MAD = 0 (flat neighbourhood) is left to R03.
+
+    v2 regional guard (with edges): a citywide event (Diwali) lifts every station at once, so a
+    candidate is dropped when its neighbours' median departure ratio value/rolling-median at the
+    same timestamp is at least regional_share × the station's own ratio.
     """
     p = cfg.params
     secs = int(p["half_window_hours"] * 3600)
@@ -138,6 +142,17 @@ def r05_hampel(df: DataFrame, cfg: RuleConfig) -> DataFrame:
         (F.col("_n") >= p["min_points"]) & (F.col("_mad") > 0)
         & (F.col("_dev") > p["n_sigmas"] * 1.4826 * F.col("_mad"))
         & (F.col("_dev") > F.coalesce(min_abs, F.lit(0.0))))
+    if edges is not None and p.get("regional_share"):
+        ratio = F.col("value") / F.greatest(F.col("_med"), F.lit(1e-6))
+        nb = mad.select(F.col("station_id").alias("neighbour_id"), "ts_ist", "parameter",
+                        ratio.alias("_nr"))
+        keys = ["station_id", "ts_ist", "parameter"]
+        regional = (hit.select(*keys).join(F.broadcast(edges), "station_id")
+                    .join(nb, ["neighbour_id", "ts_ist", "parameter"])
+                    .groupBy(*keys).agg(F.percentile_approx("_nr", 0.5).alias("_rr")))
+        hit = (hit.join(regional, keys, "left").withColumn("_sr", ratio)
+               .where(F.col("_rr").isNull()
+                      | (F.col("_rr") < p["regional_share"] * F.col("_sr"))))
     return to_flags(hit, cfg, F.struct(F.col("value"), F.col("_med").alias("median"),
                                        F.col("_mad").alias("mad")))
 
@@ -146,7 +161,6 @@ RULES = {
     "R01_completeness": r01_completeness,
     "R02_zero_run": r02_zero_run,
     "R02_ceiling": r02_ceiling,
-    "R05_hampel": r05_hampel,
     "R03_flatline": r03_flatline,
     "R04_pm25_gt_pm10": r04_pm25_gt_pm10,
 }

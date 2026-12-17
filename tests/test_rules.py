@@ -115,3 +115,30 @@ def test_r05_hampel_flags_isolated_spike_only(spark):
                                      "parameter string, value double")
     flags = r05_hampel(df, load_rules()["R05_hampel"]).collect()
     assert [f.ts_ist for f in flags] == [t0 + timedelta(minutes=300)]
+
+
+def test_r05_v2_ignores_citywide_spike(spark):
+    from datetime import datetime, timedelta
+
+    from engine.rules import load_rules
+    from engine.rules.basic import r05_hampel
+
+    t0 = datetime(2024, 1, 1)
+    rows = []
+    for s in ["A", "B", "C", "D"]:
+        for i in range(40):
+            v = 50.0 + (i % 5)
+            if i == 20:
+                v = 600.0 if s != "D" else v      # A, B, C spike together; D stays flat
+            rows.append((s, t0 + timedelta(minutes=15 * i), "PM2.5", v))
+    rows += [("E", t0 + timedelta(minutes=15 * i), "PM2.5",
+              600.0 if i == 20 else 50.0 + (i % 5)) for i in range(40)]
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                     "parameter string, value double")
+    edges = spark.createDataFrame(
+        [(a, b, 1.0) for a in "ABCD" for b in "ABCD" if a != b]
+        + [("E", "D", 1.0), ("E", "F", 1.0)],
+        "station_id string, neighbour_id string, distance_km double")
+    flags = r05_hampel(df, load_rules()["R05_hampel"], edges).collect()
+    # A, B, C: neighbours spiked too → regional, dropped. E: its neighbour D stayed flat → kept.
+    assert sorted({f.station_id for f in flags}) == ["E"]

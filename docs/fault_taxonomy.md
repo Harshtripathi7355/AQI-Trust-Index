@@ -281,6 +281,6 @@ PM readings flagged in event windows, against late-November 2024 nights (R06 0.3
 
 **R05 is the open problem.** It flags 3–4% of PM readings on every Diwali night, 12–15× its normal rate. A Hampel filter compares a station only with its own last 3 hours, so the citywide firecracker spike looks like a fault.
 
-Fix to make next (R05 v2): drop an R05 flag when the station's neighbour median also departs from *its* own rolling median by a similar ratio at the same timestamp. That is a regional event, not a sensor fault. Then re-run, and the event check must pass for R05 too.
+Fix, R05 v2 (coded and unit-tested on 2026-12-17; not yet re-run on the data): drop an R05 flag when the station's neighbour median also departs from *its* own rolling median by a similar ratio at the same timestamp. That is a regional event, not a sensor fault. Then re-run, and the event check must pass for R05 too.
 
 R06 on Diwali 2023 is a marginal fail. Look at it station by station after the R05 fix.

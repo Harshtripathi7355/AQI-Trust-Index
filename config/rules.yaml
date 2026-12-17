@@ -35,7 +35,7 @@ rules:
     params: {tolerance: 0.10, min_consecutive_readings: 4}
 
   - id: R05_hampel
-    version: 1
+    version: 2
     severity: warning
     applies_to: [PM2.5, PM10, NO2, O3, CO, SO2]
     params:
@@ -43,6 +43,7 @@ rules:
       n_sigmas: 5.0
       min_points: 12
       min_abs_diff: {PM2.5: 100, PM10: 200, NO2: 100, O3: 100, CO: 2.0, SO2: 50}
+      regional_share: 0.5       # v2: drop if neighbours rose ≥ half as much (Diwali)
 
   - id: R07_drift
     version: 2

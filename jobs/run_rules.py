@@ -23,7 +23,7 @@ from pyspark.sql import functions as F
 from engine.neighbours import load_edges
 from engine.paths import gold, silver, uri
 from engine.rules import load_rules
-from engine.rules.basic import RULES
+from engine.rules.basic import RULES, r05_hampel
 from engine.rules.spatial import r06_spatial, r09_diurnal
 from engine.spark import get_spark
 
@@ -49,6 +49,7 @@ def ntz(d: datetime):
 def compute_flags(df, cfg, edges, start: datetime | None = None):
     """All rules over df; with start, keep only flags at or after it (df holds context)."""
     outputs = [(rid, fn(df, cfg[rid])) for rid, fn in RULES.items()]
+    outputs.append(("R05_hampel", r05_hampel(df, cfg["R05_hampel"], edges)))
     outputs.append(("R06_spatial", r06_spatial(df, cfg["R06_spatial"], edges)))
     outputs.append(("R09_diurnal", r09_diurnal(df, cfg["R09_diurnal"], edges)))
     if start:
