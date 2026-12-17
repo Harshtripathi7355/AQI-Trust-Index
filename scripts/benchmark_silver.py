@@ -61,6 +61,7 @@ def run_duckdb(src: Path, where: str, out: Path) -> int:
 
 
 def run_spark(src: Path, all_india: bool, out: Path) -> int:
+    from engine.paths import uri
     from engine.silver import (
         SILVER_COLUMNS,
         add_time_columns,
@@ -72,15 +73,15 @@ def run_spark(src: Path, all_india: bool, out: Path) -> int:
     from engine.spark import get_spark
 
     spark = get_spark("bench_silver", shuffle_partitions=48, ui=False)
-    raw = with_bronze_lineage(spark.read.parquet(src.as_uri()))
+    raw = with_bronze_lineage(spark.read.parquet(uri(src)))
     if all_india:
         long = to_long(add_time_columns(raw).drop("State", "City", "Station Name",
                                                   "Timestamp"))
         silver = dedupe_latest(long).select(*SILVER_COLUMNS)
     else:
         silver = silver_readings(raw, load_scope())
-    silver.write.mode("overwrite").parquet(out.as_uri())
-    return spark.read.parquet(out.as_uri()).count()
+    silver.write.mode("overwrite").parquet(uri(out))
+    return spark.read.parquet(uri(out)).count()
 
 
 def main() -> None:
