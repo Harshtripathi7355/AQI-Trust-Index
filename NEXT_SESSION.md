@@ -1,6 +1,6 @@
 # Where things stand (2026-12-17 ~01:00 IST)
 
-> 2026-12-17: rules have run on all three years (results in docs/fault_taxonomy.md); the AQI calculator is in engine/aqi. Next: look into the 2023 Diwali CO/NO2 flags, then R05/R07/R09.
+> 2026-12-17: rules R01–R07 and R09 are done; results in docs/fault_taxonomy.md. R07 is in gold/drift_flags (jobs/run_drift). Next: Phase 3 trust score (combine flags per station-day), then validate it on the known bad stations (site_111, site_5395, site_1429 CO).
 
 Committed and pushed to origin/main: Phase 0 (profile, fault taxonomy, stations), Phase 1 code
 (scope, Bronze, Silver transforms, GX contract, Windows Spark fixes: docs/adr/0001), Phase 2 rules
