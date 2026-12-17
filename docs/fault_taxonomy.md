@@ -239,3 +239,5 @@ Every rule flags less each year, so the network seems to be getting cleaner. R04
 These counts are small against 60 stations × 12 hours. The CO and NO2 flags on the 2023 night are worth a station-level look: local firecracker plumes are real, so they should not count against trust.
 
 **R05 Hampel v1** (±3 h, 5σ, MAD>0, same min_abs_diff as R06, plus SO2 50): on Nov 2024 it flags 2,557 readings (0.093%). The full run with all rules takes 5.4 min per month at local[4].
+
+R05 Hampel v1, all years: 2023: 19,425 (0.062%); 2024: 22,734 (0.070%); 2025: 14,607 (0.050%). `gold/quality_flags` now holds R01–R06 for 2023–2025.
