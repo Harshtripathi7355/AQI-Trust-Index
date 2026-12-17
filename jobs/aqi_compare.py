@@ -11,6 +11,7 @@ import pandas as pd
 
 from engine.aqi.calculator import daily_aqi
 from engine.aqi.daily import daily_concentrations, trusted
+from engine.health import health
 from engine.paths import gold, silver, uri
 from engine.spark import get_spark
 
@@ -36,17 +37,21 @@ def main() -> None:
     flags = spark.read.format("delta").load(uri(gold("quality_flags")))
     drift = spark.read.format("delta").load(uri(gold("drift_flags")))
 
-    raw = daily_concentrations(readings).toPandas()
-    clean = daily_concentrations(trusted(readings, flags, drift)).toPandas()
-    out = to_aqi(raw, "raw").merge(to_aqi(clean, "clean"),
-                                   on=["station_id", "service_date_ist"], how="left")
-    out["category_flipped"] = (out.category_raw.notna() & out.category_clean.notna()
-                               & (out.category_raw != out.category_clean))
-    out["lost_validity"] = out.aqi_raw.notna() & out.aqi_clean.isna()
-    out["service_date_ist"] = pd.to_datetime(out.service_date_ist)
-    path = gold("aqi_raw_vs_clean")
-    path.mkdir(parents=True, exist_ok=True)
-    out.to_parquet(path / "part-0.parquet", index=False)
+    with health(spark, "aqi_raw_vs_clean") as run:
+        raw = daily_concentrations(readings).toPandas()
+        clean = daily_concentrations(trusted(readings, flags, drift)).toPandas()
+        run.rows_in = len(raw)
+        run.rows_rejected = len(raw) - len(clean)
+        out = to_aqi(raw, "raw").merge(to_aqi(clean, "clean"),
+                                       on=["station_id", "service_date_ist"], how="left")
+        out["category_flipped"] = (out.category_raw.notna() & out.category_clean.notna()
+                                   & (out.category_raw != out.category_clean))
+        out["lost_validity"] = out.aqi_raw.notna() & out.aqi_clean.isna()
+        out["service_date_ist"] = pd.to_datetime(out.service_date_ist)
+        path = gold("aqi_raw_vs_clean")
+        path.mkdir(parents=True, exist_ok=True)
+        out.to_parquet(path / "part-0.parquet", index=False)
+        run.rows_out = len(out)
 
     both = out[out.aqi_raw.notna() & out.aqi_clean.notna()]
     print(f"station-days: {len(out):,}; valid raw AQI: {out.aqi_raw.notna().sum():,}; "

@@ -10,6 +10,7 @@ from collections import Counter
 
 from pyspark.sql import functions as F
 
+from engine.health import health
 from engine.neighbours import load_edges
 from engine.paths import gold, silver, uri
 from engine.spark import get_spark
@@ -35,13 +36,14 @@ def main() -> None:
 
     out = (trust_daily(readings, flags, drift, with_nb)
            .withColumn("year", F.year("service_date_ist")))
-    w = out.write.format("delta").partitionBy("year").mode("overwrite")
-    if args.year:
-        w = w.option("replaceWhere", where)
-    w.save(uri(gold("trust_score_daily")))
-
-    t = spark.read.format("delta").load(uri(gold("trust_score_daily"))).where(where)
-    print(f"station-param-days: {t.count():,}")
+    with health(spark, "trust_score_daily", rows_in=readings.count()) as run:
+        w = out.write.format("delta").partitionBy("year").mode("overwrite")
+        if args.year:
+            w = w.option("replaceWhere", where)
+        w.save(uri(gold("trust_score_daily")))
+        t = spark.read.format("delta").load(uri(gold("trust_score_daily"))).where(where)
+        run.rows_out = t.count()
+    print(f"station-param-days: {run.rows_out:,}")
     t.groupBy("grade").count().orderBy("grade").show()
     (t.groupBy("parameter").agg(F.round(F.avg("trust_score"), 1).alias("mean"),
                                 F.round(F.expr("percentile(trust_score, 0.1)"), 1).alias("p10"))
