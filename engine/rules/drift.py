@@ -4,7 +4,9 @@ The station/neighbour ratio is seasonal (docs/domain_notes.md §7), so a raw rat
 not drift. Steps, at daily resolution:
 1. Daily median per station × parameter, for days with ≥ min_slots readings.
 2. Neighbour median of those daily medians (≥ min_neighbours).
-3. lr = ln(station / neighbours); clim = the station's median lr for that calendar month
+3. lr = ln((station + k) / (neighbours + k)), k a per-parameter offset so near-zero
+   concentrations (night O3, clean-day NO2) do not make huge ratios;
+   clim = the station's median lr for that calendar month
    over all years; d = lr − clim.
 4. Rolling median of d over window_days; a day is flagged when |rolling| ≥ ln(min_ratio)
    with ≥ min_valid_days in the window.
@@ -42,9 +44,12 @@ def r07_drift(df: DataFrame, cfg: RuleConfig, edges: DataFrame) -> DataFrame:
             .groupBy(*keys).agg(F.percentile_approx("nv", 0.5).alias("nmed"),
                                 F.count("*").alias("n_nb"))
             .where(F.col("n_nb") >= p["min_neighbours"]))
+    k = F.create_map(*[x for kk, v in p["offset"].items()
+                       for x in (F.lit(kk), F.lit(float(v)))])[F.col("parameter")]
+    k = F.coalesce(k, F.lit(FLOOR))
     x = (d.join(nmed, keys)
-         .withColumn("lr", F.log(F.greatest("dmed", F.lit(FLOOR)))
-                     - F.log(F.greatest("nmed", F.lit(FLOOR))))
+         .withColumn("lr", F.log(F.greatest(F.col("dmed") + k, F.lit(FLOOR)))
+                     - F.log(F.greatest(F.col("nmed") + k, F.lit(FLOOR))))
          .withColumn("mon", F.month("service_date_ist")))
     clim = Window.partitionBy("station_id", "parameter", "mon")
     x = x.withColumn("dev", F.col("lr") - F.percentile_approx("lr", 0.5).over(clim))

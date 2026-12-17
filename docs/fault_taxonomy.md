@@ -248,3 +248,9 @@ R05 Hampel v1, all years: 2023: 19,425 (0.062%); 2024: 22,734 (0.070%); 2025: 14
 - 2025: the top station has only 129.
 
 So the drop is real: those faulty instruments stopped producing the fault. It is not a pipeline artefact. These stations make good named cases for validating the trust score.
+
+**R07 drift (full history, gold/drift_flags):**
+- v1 used a plain log-ratio and flagged 31,016 station-days, about 9%. The excess was low-concentration O3, NO2 and CO, where small absolute gaps make large ratios.
+- v2 adds a per-parameter offset, ln((x+k)/(n+k)), and flags 14,891 station-days, about 4.4%: CO 3,418, NO2 5,518, O3 5,141, PM10 350, PM2.5 464.
+
+Flags now come as long runs at a few stations: site_1429 CO 314 days, site_1423 NO2 294, site_1420 O3 278. That is what calibration drift should look like. Gas analysers drifting far more often than PM monitors fits field experience. These stations still need to be checked one by one against plots before R07 feeds the trust score.

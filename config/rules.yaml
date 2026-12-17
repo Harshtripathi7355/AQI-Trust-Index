@@ -45,7 +45,7 @@ rules:
       min_abs_diff: {PM2.5: 100, PM10: 200, NO2: 100, O3: 100, CO: 2.0, SO2: 50}
 
   - id: R07_drift
-    version: 1
+    version: 2
     severity: warning
     applies_to: [PM2.5, PM10, NO2, O3, CO]
     params:
@@ -53,6 +53,7 @@ rules:
       min_neighbours: 3
       window_days: 30
       min_valid_days: 20
+      offset: {PM2.5: 10, PM10: 20, NO2: 10, O3: 10, CO: 0.3}   # v2: damp low-conc ratios
       min_ratio: 1.5          # sustained ≥ 1.5× (or ≤ 1/1.5×) vs its usual relation
 
   - id: R06_spatial
