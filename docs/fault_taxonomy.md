@@ -254,3 +254,11 @@ So the drop is real: those faulty instruments stopped producing the fault. It is
 - v2 adds a per-parameter offset, ln((x+k)/(n+k)), and flags 14,891 station-days, about 4.4%: CO 3,418, NO2 5,518, O3 5,141, PM10 350, PM2.5 464.
 
 Flags now come as long runs at a few stations: site_1429 CO 314 days, site_1423 NO2 294, site_1420 O3 278. That is what calibration drift should look like. Gas analysers drifting far more often than PM monitors fits field experience. These stations still need to be checked one by one against plots before R07 feeds the trust score.
+
+Spot check, site_1429 (Nehru Nagar, DPCC) CO: median daily value against its neighbours, by flagged month:
+- Feb–Mar 2023: about 0.55×.
+- Apr–Aug 2024: 1.6–2.1×.
+- May–Oct 2025: about 0.5–0.65×.
+- Nov–Dec 2025: 4.3–4.5 mg/m³ against 1.4–1.8, about 3×.
+
+These shifts look like calibration regimes. They are not real pollution: Nehru Nagar's neighbours do not show them.
