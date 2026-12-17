@@ -52,7 +52,8 @@ def api_key() -> str:
     raise SystemExit("DATA_GOV_IN_API_KEY not set (environment or .env)")
 
 
-def fetch(state: str) -> Path:
+def fetch_payload(state: str) -> dict:
+    """One API call (with retries) for one state's live snapshot."""
     query = urllib.parse.urlencode(
         {"api-key": api_key(), "format": "json", "limit": 1000, "filters[state]": state}
     )
@@ -69,6 +70,11 @@ def fetch(state: str) -> Path:
             if attempt == 3:
                 raise
             time.sleep(5 * attempt)
+    return payload
+
+
+def fetch(state: str) -> Path:
+    payload = fetch_payload(state)
     RAW.mkdir(parents=True, exist_ok=True)
     slug = state.lower().replace(" ", "_")
     path = RAW / f"realtime_aqi_{slug}_{date.today().isoformat()}.json"
