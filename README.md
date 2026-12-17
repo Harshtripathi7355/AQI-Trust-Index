@@ -14,7 +14,7 @@ Headline numbers come next. Resume notes: `NEXT_SESSION.md`.
 |---|---|
 | Readings processed (long format, Delhi NCR 2023–2025) | 93.4 M |
 | Stations | 62 (61 with coordinates) |
-| Rules | 9 (R01–R07, R09; R08 reserved), thresholds in `config/rules.yaml` |
+| Rules | R01–R07, R09 as flags; R08 (timestamps) fixed in Silver. Thresholds in `config/rules.yaml` |
 | Tests | 45 + incremental, green in GitHub Actions |
 | Bronze→Silver, Delhi 2024 | DuckDB 45 s (Spark timing pending) |
 
