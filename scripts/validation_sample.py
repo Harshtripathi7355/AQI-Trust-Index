@@ -1,0 +1,125 @@
+"""Phase 3 validation: sample station-days and plot them for hand labelling.
+
+Stratified sample (fixed seed): N_PER_RULE flagged station-days for each reading-level rule
+and R07, plus N_CLEAN station-days with no flag at all (for recall). Each plot shows 3 days
+centred on the sampled day: the station's series, the median of its neighbours (grey) and
+the readings flagged by any rule (red). For R04 the PM10 series is drawn too.
+
+Writes docs/validation/plots/<id>.png and docs/validation/sample.csv. Labels go in
+docs/validation/labels.csv (id, label in {fault, ok, unsure}, note); the sample does not
+reveal which rule picked the day, so the labeller is not anchored on it.
+
+Usage: python scripts/validation_sample.py
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import duckdb
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from engine.neighbours import load_edges  # noqa: E402
+
+LAKE = ROOT / "data" / "lake"
+OUT = ROOT / "docs" / "validation"
+RULES = ["R02_zero_run", "R02_ceiling", "R03_flatline", "R04_pm25_gt_pm10", "R05_hampel",
+         "R06_spatial", "R07_drift", "R09_diurnal"]
+N_PER_RULE, N_CLEAN, SEED = 10, 30, 42
+
+
+def con() -> duckdb.DuckDBPyConnection:
+    c = duckdb.connect()
+    c.execute("LOAD delta")
+    c.execute(f"CREATE VIEW r AS SELECT station_id, ts_ist, parameter, value, service_date_ist "
+              f"FROM delta_scan('{(LAKE / 'silver' / 'readings_long').as_posix()}')")
+    c.execute(f"CREATE VIEW f AS SELECT * FROM delta_scan("
+              f"'{(LAKE / 'gold' / 'quality_flags').as_posix()}')")
+    c.execute(f"CREATE VIEW d AS SELECT * FROM delta_scan("
+              f"'{(LAKE / 'gold' / 'drift_flags').as_posix()}')")
+    c.execute("SELECT setseed(0.42)")
+    return c
+
+
+def sample(c: duckdb.DuckDBPyConnection) -> pd.DataFrame:
+    parts = []
+    for rule in RULES:
+        src = "d" if rule == "R07_drift" else "f"
+        day = ("cast(ts_ist + interval 14 day as date)" if rule == "R09_diurnal"
+               else "cast(ts_ist as date)")
+        parts.append(c.execute(f"""
+            SELECT DISTINCT station_id, parameter, {day} AS day, '{rule}' AS rule
+            FROM {src} WHERE rule_id = ?
+            ORDER BY hash(station_id || parameter || cast({day} AS varchar) || '{SEED}')
+            LIMIT {N_PER_RULE}""", [rule]).df())
+    parts.append(c.execute(f"""
+        WITH days AS (SELECT DISTINCT station_id, parameter, service_date_ist AS day FROM r
+                      WHERE parameter IN ('PM2.5','PM10','NO2','O3','CO')),
+             flagged AS (SELECT DISTINCT station_id, parameter, cast(ts_ist AS date) AS day
+                         FROM f UNION SELECT DISTINCT station_id, parameter,
+                         cast(ts_ist AS date) FROM d)
+        SELECT days.*, 'none' AS rule FROM days ANTI JOIN flagged USING (station_id,
+            parameter, day)
+        ORDER BY hash(station_id || parameter || cast(day AS varchar) || '{SEED}')
+        LIMIT {N_CLEAN}""").df())
+    s = pd.concat(parts, ignore_index=True)
+    s = s.sample(frac=1, random_state=SEED).reset_index(drop=True)
+    s.insert(0, "id", [f"v{i:03d}" for i in range(len(s))])
+    return s
+
+
+def plot(c, row, nbrs: dict[str, list[str]]) -> None:
+    lo, hi = row.day - pd.Timedelta(days=1), row.day + pd.Timedelta(days=2)
+    params = [row.parameter] + (["PM10"] if row.rule == "R04_pm25_gt_pm10" else [])
+    st = c.execute("SELECT ts_ist, parameter, value FROM r WHERE station_id = ? AND "
+                   "ts_ist >= ? AND ts_ist < ? AND parameter IN (SELECT unnest(?))",
+                   [row.station_id, lo, hi, params]).df()
+    nb = c.execute("SELECT ts_ist, median(value) AS v FROM r WHERE station_id IN "
+                   "(SELECT unnest(?)) AND parameter = ? AND ts_ist >= ? AND ts_ist < ? "
+                   "GROUP BY 1 ORDER BY 1",
+                   [nbrs.get(row.station_id, []), row.parameter, lo, hi]).df()
+    fl = c.execute("SELECT DISTINCT f.ts_ist, r.value FROM f JOIN r USING (station_id, "
+                   "ts_ist, parameter) WHERE f.station_id = ? AND f.parameter = ? AND "
+                   "f.ts_ist >= ? AND f.ts_ist < ? AND f.rule_id <> 'R09_diurnal'",
+                   [row.station_id, row.parameter, lo, hi]).df()
+    fig, ax = plt.subplots(figsize=(10, 3.6))
+    if len(nb):
+        ax.plot(nb.ts_ist, nb.v, color="#9e9e9e", lw=1.2, label="neighbour median")
+    for p, g in st.groupby("parameter"):
+        ax.plot(g.ts_ist, g.value, lw=1.2, label=f"{row.station_id} {p}",
+                color="#1f5fa8" if p == row.parameter else "#8a6d00")
+    if len(fl):
+        ax.scatter(fl.ts_ist, fl.value, s=10, color="#c62828", zorder=3, label="flagged")
+    ax.axvspan(row.day, row.day + pd.Timedelta(days=1), color="#fff3c4", zorder=0)
+    ax.set_title(f"{row.id}: {row.station_id} {row.parameter} {row.day:%Y-%m-%d} "
+                 "(shaded day is the one to label)", fontsize=10)
+    ax.legend(fontsize=7, loc="upper left")
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(OUT / "plots" / f"{row.id}.png", dpi=90)
+    plt.close(fig)
+
+
+def main() -> None:
+    (OUT / "plots").mkdir(parents=True, exist_ok=True)
+    c = con()
+    s = sample(c)
+    s["day"] = pd.to_datetime(s["day"])
+    nbrs: dict[str, list[str]] = {}
+    for a, b, _ in load_edges():
+        nbrs.setdefault(a, []).append(b)
+    for row in s.itertuples():
+        plot(c, row, nbrs)
+    s.to_csv(OUT / "sample.csv", index=False)
+    print(s.groupby("rule").size())
+
+
+if __name__ == "__main__":
+    main()
