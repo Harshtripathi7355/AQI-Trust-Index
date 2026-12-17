@@ -18,7 +18,7 @@ from engine.neighbours import load_edges
 from engine.paths import gold, silver, uri
 from engine.rules import load_rules
 from engine.rules.basic import RULES
-from engine.rules.spatial import r06_spatial
+from engine.rules.spatial import r06_spatial, r09_diurnal
 from engine.spark import get_spark
 
 
@@ -43,6 +43,7 @@ def main() -> None:
                                                 "distance_km double")
     outputs = [(rid, fn(df, cfg[rid])) for rid, fn in RULES.items()]
     outputs.append(("R06_spatial", r06_spatial(df, cfg["R06_spatial"], edges)))
+    outputs.append(("R09_diurnal", r09_diurnal(df, cfg["R09_diurnal"], edges)))
 
     target = uri(gold("quality_flags"))
     first = True

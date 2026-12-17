@@ -262,3 +262,7 @@ Spot check, site_1429 (Nehru Nagar, DPCC) CO: median daily value against its nei
 - Nov–Dec 2025: 4.3–4.5 mg/m³ against 1.4–1.8, about 3×.
 
 These shifts look like calibration regimes. They are not real pollution: Nehru Nagar's neighbours do not show them.
+
+**R09 diurnal shape (station-month vs neighbours' hour-of-day profile):**
+- v1, flagging corr < 0.3, flagged 31 station-months in Nov 2024, 22 of them NO2. November NO2 profiles are flat, and traffic and background sites differ in shape, so low correlation there is not a fault.
+- v2 requires both profiles to have CV ≥ 0.15 and corr < −0.2, which keeps only clearly inverted shapes such as a clock shift or a swapped channel. On Nov 2024 it keeps 2: site_1563 NO2 (corr −0.22) and site_5345 NO2 (corr −0.24).

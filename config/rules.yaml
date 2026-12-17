@@ -56,6 +56,17 @@ rules:
       offset: {PM2.5: 10, PM10: 20, NO2: 10, O3: 10, CO: 0.3}   # v2: damp low-conc ratios
       min_ratio: 1.5          # sustained ≥ 1.5× (or ≤ 1/1.5×) vs its usual relation
 
+  - id: R09_diurnal
+    version: 2
+    severity: warning
+    applies_to: [PM2.5, PM10, NO2, O3, CO]
+    params:
+      min_days: 10          # an hour-of-day point needs ≥ 10 days in the month
+      min_hours: 20         # ≥ 20 of 24 hours to compare
+      min_neighbours: 3
+      min_cv: 0.15          # v2: both profiles must have a real shape
+      max_corr: -0.2        # v2: clearly anti-correlated only (v1 0.3 flagged flat NO2)
+
   - id: R06_spatial
     version: 2
     severity: warning

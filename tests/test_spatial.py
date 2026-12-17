@@ -60,3 +60,27 @@ def test_small_absolute_differences_at_low_levels_are_not_flagged(spark):
     df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, parameter string, "
                                      "value double")
     assert r06_spatial(df, CFG, edges(spark, list(data))).collect() == []
+
+
+def test_r09_flags_shifted_diurnal_shape(spark):
+    import math
+    from datetime import datetime, timedelta
+
+    from engine.rules import load_rules
+    from engine.rules.spatial import r09_diurnal
+
+    rows = []
+    for day in range(28):
+        for h in range(24):
+            ts = datetime(2024, 2, 1) + timedelta(days=day, hours=h)
+            base = 50 + 30 * math.sin(2 * math.pi * h / 24)
+            for s in ["B", "C", "D"]:
+                rows.append((s, ts, "O3", base))
+            rows.append(("A", ts, "O3", 50 + 30 * math.sin(2 * math.pi * (h + 12) / 24)))
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                     "parameter string, value double")
+    names = ["A", "B", "C", "D"]
+    edges = spark.createDataFrame([(a, b, 1.0) for a in names for b in names if a != b],
+                                  "station_id string, neighbour_id string, distance_km double")
+    flags = r09_diurnal(df, load_rules()["R09_diurnal"], edges).collect()
+    assert [f.station_id for f in flags] == ["A"]
