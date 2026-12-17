@@ -26,7 +26,8 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from engine.contract import validate_silver
-from engine.paths import ROOT, bronze, gold, silver, uri
+from engine.health import Run, write_health
+from engine.paths import ROOT, bronze, silver, uri
 from engine.scope import load_scope
 from engine.silver import (
     KEY,
@@ -70,17 +71,6 @@ def station_dim(spark: SparkSession, raw: DataFrame) -> DataFrame:
     return published.join(seed, "station_id", "left")
 
 
-def record_health(spark: SparkSession, run_id: str, stage: str, rows_in: int, rows_out: int,
-                  started: float) -> None:
-    row = [(run_id, stage, datetime.now(timezone.utc), rows_in, rows_out,
-            rows_in - rows_out if stage == "silver_readings" else 0,
-            round(time.time() - started, 1))]
-    df = spark.createDataFrame(
-        row, "run_id string, stage string, finished_at timestamp, rows_in long, "
-             "rows_out long, rows_rejected long, duration_s double")
-    df.write.format("delta").mode("append").save(uri(gold("pipeline_health")))
-
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--full-refresh", action="store_true")
@@ -105,7 +95,9 @@ def main() -> None:
         contract.raise_if_failed()   # nothing is written if the batch breaks the contract
     mode = write_readings(spark, readings, args.full_refresh)
     readings.unpersist()
-    record_health(spark, run_id, "silver_readings", wide_in_scope, n_long, t0)
+    write_health(spark, Run("silver_readings", rows_in=wide_in_scope, rows_out=n_long,
+                            rows_rejected=wide_in_scope - n_long, run_id=run_id),
+                 time.time() - t0)
     print(f"silver.readings_long: {wide_in_scope:,} wide rows in scope -> {n_long:,} long rows "
           f"({mode}, {time.time() - t0:.0f}s)")
 
@@ -114,7 +106,8 @@ def main() -> None:
     n_dim = dim.count()
     dim.write.format("delta").mode("overwrite").option("overwriteSchema", "true") \
         .save(uri(silver("station_dim")))
-    record_health(spark, run_id, "silver_station_dim", n_dim, n_dim, t1)
+    write_health(spark, Run("silver_station_dim", rows_in=n_dim, rows_out=n_dim,
+                            run_id=run_id), time.time() - t1)
     no_coords = dim.where("lat IS NULL").select("station_name").collect()
     print(f"silver.station_dim: {n_dim} stations, {len(no_coords)} without coordinates "
           f"{[r.station_name for r in no_coords]}")
