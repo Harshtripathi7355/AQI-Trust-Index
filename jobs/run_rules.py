@@ -5,12 +5,18 @@
 Each rule reads Silver independently and appends its flags; the table is rewritten for the
 year/months processed (replaceWhere), so a re-run with changed thresholds replaces old flags
 instead of stacking them. rule_version on every row keeps flags traceable.
+
+Incremental by month: a month's flags depend on readings just before it (a zero run or
+flatline that starts on the 31st), so the job also reads CONTEXT_HOURS before the period and
+then keeps only flags inside the period. That makes month-by-month runs give the same flags as
+one run over the whole year (checked by tests/test_incremental.py).
 """
 
 from __future__ import annotations
 
 import argparse
 import time
+from datetime import datetime, timedelta
 
 from pyspark.sql import functions as F
 
@@ -20,6 +26,43 @@ from engine.rules import load_rules
 from engine.rules.basic import RULES
 from engine.rules.spatial import r06_spatial, r09_diurnal
 from engine.spark import get_spark
+
+CONTEXT_HOURS = 24      # ≥ the longest look-back of any reading-level rule (R03: 6 h runs)
+
+
+def period(year: int | None, month: int | None) -> tuple[datetime, datetime] | None:
+    if not year:
+        return None
+    if month:
+        start = datetime(year, month, 1)
+        end = datetime(year + (month == 12), month % 12 + 1, 1)
+    else:
+        start, end = datetime(year, 1, 1), datetime(year + 1, 1, 1)
+    return start, end
+
+
+def ntz(d: datetime):
+    """A wall-clock literal. F.lit(datetime) would go through the machine's local zone."""
+    return F.lit(d.strftime("%Y-%m-%d %H:%M:%S")).cast("timestamp_ntz")
+
+
+def compute_flags(df, cfg, edges, start: datetime | None = None):
+    """All rules over df; with start, keep only flags at or after it (df holds context)."""
+    outputs = [(rid, fn(df, cfg[rid])) for rid, fn in RULES.items()]
+    outputs.append(("R06_spatial", r06_spatial(df, cfg["R06_spatial"], edges)))
+    outputs.append(("R09_diurnal", r09_diurnal(df, cfg["R09_diurnal"], edges)))
+    if start:
+        outputs = [(rid, f.where(F.col("ts_ist") >= ntz(start))) for rid, f in outputs]
+    return outputs
+
+
+def partitions(start: datetime, end: datetime) -> str:
+    """year/month predicate covering [start, end) so Delta prunes partitions."""
+    months, d = [], datetime(start.year, start.month, 1)
+    while d < end:
+        months.append(f"(year = {d.year} AND month = {d.month})")
+        d = datetime(d.year + (d.month == 12), d.month % 12 + 1, 1)
+    return "(" + " OR ".join(months) + ")"
 
 
 def main() -> None:
@@ -33,17 +76,20 @@ def main() -> None:
     where = "true"
     if args.year:
         where = f"year = {args.year}" + (f" AND month = {args.month}" if args.month else "")
-    df = df.where(where).select("station_id", "ts_ist", "parameter", "value",
-                                "service_date_ist", "year", "month").cache()
-    n = df.count()
+    span = period(args.year, args.month)
+    if span:
+        lo = span[0] - timedelta(hours=CONTEXT_HOURS)
+        df = df.where(partitions(lo, span[1])).where(
+            (F.col("ts_ist") >= ntz(lo)) & (F.col("ts_ist") < ntz(span[1])))
+    df = df.select("station_id", "ts_ist", "parameter", "value",
+                   "service_date_ist", "year", "month").cache()
+    n = df.where(where).count()
     print(f"readings: {n:,} ({where})")
 
     cfg = load_rules()
     edges = spark.createDataFrame(load_edges(), "station_id string, neighbour_id string, "
                                                 "distance_km double")
-    outputs = [(rid, fn(df, cfg[rid])) for rid, fn in RULES.items()]
-    outputs.append(("R06_spatial", r06_spatial(df, cfg["R06_spatial"], edges)))
-    outputs.append(("R09_diurnal", r09_diurnal(df, cfg["R09_diurnal"], edges)))
+    outputs = compute_flags(df, cfg, edges, span[0] if span else None)
 
     target = uri(gold("quality_flags"))
     first = True
