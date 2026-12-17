@@ -44,6 +44,17 @@ rules:
       min_points: 12
       min_abs_diff: {PM2.5: 100, PM10: 200, NO2: 100, O3: 100, CO: 2.0, SO2: 50}
 
+  - id: R07_drift
+    version: 1
+    severity: warning
+    applies_to: [PM2.5, PM10, NO2, O3, CO]
+    params:
+      min_slots: 64           # ≥ 16 h of 15-min readings in the day
+      min_neighbours: 3
+      window_days: 30
+      min_valid_days: 20
+      min_ratio: 1.5          # sustained ≥ 1.5× (or ≤ 1/1.5×) vs its usual relation
+
   - id: R06_spatial
     version: 2
     severity: warning
