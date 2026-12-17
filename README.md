@@ -4,61 +4,73 @@ A transparent **reliability score for India's air-quality monitoring stations**.
 
 > AirTrust does not claim that CPCB is wrong. It publishes reproducible data-quality signals, and every flag carries its rule, reason and evidence.
 
-**Status:** Phase 0 (domain learning and data recon) nearly complete: Delhi 2023–2025 profiled,
-fault taxonomy documented with real examples, station coordinates seeded. Next: Phase 1 (Spark Silver).
+**Status (2026-12-17):** Phases 0–2 done; Phase 3 trust score built and tested (run pending);
+Phase 4 AQI comparison, Phase 5 incremental + live ingestion, and Phase 6 dashboard + CI built.
+Headline numbers come next. Resume notes: `NEXT_SESSION.md`.
 
-## Phase 0 findings so far
+## Key numbers so far
+
+| | |
+|---|---|
+| Readings processed (long format, Delhi NCR 2023–2025) | 93.4 M |
+| Stations | 62 (61 with coordinates) |
+| Rules | 9 (R01–R07, R09; R08 reserved), thresholds in `config/rules.yaml` |
+| Tests | 45 + incremental, green in GitHub Actions |
+| Bronze→Silver, Delhi 2024 | DuckDB 45 s (Spark timing pending) |
+
+## Architecture
+
+```
+india-cpcb-aqi (15-min readings) ─► Bronze (raw files, hard-linked, manifest)
+data.gov.in live snapshot (hourly) ─► Bronze JSON ─► silver.live_readings (DuckDB upsert)
+        ─► Spark: silver.readings_long (typed, long, IST, deduped; Delta, by year/month)
+        ─► Great Expectations data contract (blocks the write on failure)
+        ─► Spark rules engine ─► gold.quality_flags (R01–R06, R09) + gold.drift_flags (R07)
+        ─► gold.trust_score_daily ─► gold.aqi_raw_vs_clean
+        ─► DuckDB export (data/serve) ─► Streamlit dashboard
+```
+
+## Phase 0 findings
 
 - **The source's "UTC" timestamps are IST.** Solar radiation peaks at a labelled 12:00 and ozone
   at 14:00; true UTC would put the solar peak near 06:45. Converting would have moved ~23% of
   readings onto the wrong day. Evidence: [docs/profile](docs/profile/README.md), section 0.
-- **No 999-type placeholders.** The real sentinels are long runs of exact zero (CO at Pusa IMD
-  for 379 h) and PM pinned at the 1000 µg/m³ instrument ceiling.
+- **No 999-type placeholders.** The real sentinels are long runs of exact zero and PM pinned at
+  the 1000 µg/m³ instrument ceiling.
 - **Stuck-sensor detection must know each station's resolution.** DPCC stations repeat hourly
-  values into 15-minute slots, and reported CO at 0.1 mg/m³ in 2023; a naive 4-hour flatline
-  rule would flag thousands of normal hours.
-- **The published hourly AQI is an instantaneous, hour-ending AQI**, not the 24-hour National
-  AQI, so the official-vs-clean comparison must compute the daily NAQI itself.
+  values into 15-minute slots.
+- **The published hourly AQI is instantaneous**, not the 24-hour National AQI, so the AQI
+  comparison computes the daily NAQI itself (`engine/aqi`).
 
-Full write-up with plots: [docs/fault_taxonomy.md](docs/fault_taxonomy.md).
+## Docs
 
-## Planned architecture
-
-```
-india-cpcb-aqi (15-min readings, hourly AQI) ─► Bronze (raw files, untouched)
-        ─► Spark: Silver (typed, long format, units standardised, UTC→IST, deduped)
-        ─► Great Expectations data contract
-        ─► Spark rules engine (rules.yaml) ─► quality_flags
-        ─► Gold: trust scores, clean readings, official-vs-clean AQI
-        ─► DuckDB ─► dashboard
-```
-
-## Project layout
-
-| Path | What |
+| Doc | What |
 |---|---|
-| `docs/domain_notes.md` | NAQI methodology: breakpoints, formula, minimum-data rules, data findings, open questions |
-| `docs/fault_taxonomy.md` | Fault types R01–R09 with real Delhi examples and the design consequences |
-| `docs/profile/` | Generated profile of the Delhi data (numbers and figures) |
-| `docs/fault_examples/` | Generated example figure per fault type |
-| `config/scope.yaml` | Processing region (Delhi NCR core, 62 stations) shared by scripts and jobs via `engine/scope.py` |
-| `seeds/stations.csv` | Station coordinates (data.gov.in real-time AQI), with reviewed renames in `seeds/station_aliases.csv` |
-| `scripts/` | Phase 0 helpers: data download, Delhi extract, profiling, fault examples |
-| `docs/` | Notes, fault taxonomy, findings |
+| [docs/fault_taxonomy.md](docs/fault_taxonomy.md) | Each rule, its versions, real examples and per-year results |
+| [docs/trust_score.md](docs/trust_score.md) | Score formula, weights and why rules over ML |
+| [docs/domain_notes.md](docs/domain_notes.md) | NAQI methodology, data facts, calculator choices |
+| [docs/adr/](docs/adr/) | Architecture decisions (local Spark on Windows) |
 
-## Running Phase 0
+## How to run
 
-Requires Python 3.12 and Java 8+ (for Spark in later phases).
+Python 3.12, Java 17.
 
 ```bash
-python -m venv .venv
-.venv/Scripts/pip install -e ".[dev]"          # Windows; use .venv/bin on Linux/macOS
-.venv/Scripts/python scripts/download_data.py   # ~2.2 GB (2023–2025) into data/raw/
-.venv/Scripts/python scripts/extract_delhi.py   # Delhi subset into data/interim/
-.venv/Scripts/python scripts/profile_delhi.py   # figures + stats into docs/profile/
-.venv/Scripts/python scripts/fault_examples.py  # one figure per fault type into docs/fault_examples/
-.venv/Scripts/python scripts/build_stations.py --fetch   # station coordinates; needs DATA_GOV_IN_API_KEY in .env
+pip install -e ".[dev,dashboard]"
+python scripts/setup_spark.py                  # Delta + helper jars, SHA-1 checked
+python scripts/download_data.py                # 2023–2025 source files
+python -m jobs.bronze_ingest
+python -m jobs.bronze_to_silver                # runs the data contract first
+python -m jobs.run_rules --year 2024           # or --year 2024 --month 11 (incremental)
+python -m jobs.run_drift
+python -m jobs.build_trust --year 2024
+python -m jobs.aqi_compare
+python -m jobs.export_serve
+streamlit run dashboard/app.py
+python -m jobs.live_ingest                     # hourly; needs DATA_GOV_IN_API_KEY in .env
 ```
+
+On a laptop: `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g`.
 
 ## Data licence and attribution
 
