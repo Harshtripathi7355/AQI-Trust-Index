@@ -1,6 +1,6 @@
-# Where things stand (2026-12-17 07:30 IST)
+# Where things stand (2026-12-17 23:10 IST)
 
-Stopped at 07:45 because the user left for college. Everything is committed and pushed (origin/main).
+Paused by the user at 23:10. Resuming at 03:05 on 18 Dec. Everything is committed and pushed (origin/main); nothing is running.
 
 ## Done
 - Phases 0–2. Rules R01–R06 and R09 write to gold/quality_flags; R07 writes to gold/drift_flags (`jobs/run_drift`).
@@ -13,14 +13,16 @@ Stopped at 07:45 because the user left for college. Everything is committed and 
 - Dashboard: dashboard/app.py, and jobs/export_serve.py for the serving files. **Not launched yet.**
 - CI: .github/workflows/ci.yml, green.
 
-## State of the flags table
-2023 and 2024 were re-run with R09. The 2025 re-run may have been stopped at 07:45. If it was, 2025 still holds the earlier flags: no R09, and R05 included. That state is consistent, because Delta writes are atomic.
+## State of the flags table — read this before trusting any flag counts
+The 22:13 re-run of all three years FAILED, in the same place each time: R01–R04 were written, then R05 crashed with "Python worker failed to connect back" (Accept timed out). Cause: every `spark.createDataFrame(python_list)` needs a Python worker process, and spawning one times out when the laptop is busy — I was running pytest alongside the job. Fixed in a5d0a55: the neighbour edge list is now silver/station_neighbours.parquet (pyarrow write, spark.read) and the parameter catalogue is a SQL VALUES frame, so no job depends on a Python worker spawn.
+
+**So gold/quality_flags is now MIXED and must be rebuilt before any analysis:** for each year R01–R04 come from the 22:13 run, while R05, R06 and R09 are whatever the earlier run left. Rebuild all three years first (step 1). Do not run anything heavy in parallel with it.
 
 ## Resume in this order (local[4], 6g)
-1. R05 v2 (regional-event guard) is coded and tested but the data still holds R05 v1. Re-run
-   `python -m jobs.run_rules --year Y` for 2023, 2024 and 2025 (about 1 h each), then
-   `python scripts/event_check.py`. R05 on Diwali should drop from 3–4% to near baseline;
-   record the before/after in docs/fault_taxonomy.md.
+1. Rebuild the flags: `python -m jobs.run_rules --year Y` for 2023, 2024 and 2025 (about 1 h
+   each, run them alone). Then `python scripts/event_check.py`: R05 on Diwali should fall from
+   3–4% to near the 0.28% baseline, because R05 v2's regional guard is now in effect. Record
+   the before/after in docs/fault_taxonomy.md.
 2. `python -m jobs.build_trust`, then check that site_111 (2023), site_5395 (2024) and site_1429 CO score low.
 3. `python -m jobs.aqi_compare` gives the headline flip %. Write it in docs/findings.md with caveats.
 4. Benchmark Delhi done (docs/benchmark.md). All-India year needs user OK.
