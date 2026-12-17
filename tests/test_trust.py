@@ -1,0 +1,46 @@
+from datetime import date, datetime, timedelta
+
+from engine.trust import trust_daily
+
+FLAG_SCHEMA = ("station_id string, ts_ist timestamp_ntz, parameter string, rule_id string, "
+               "severity string, rule_version int, details string")
+
+
+def _readings(spark, station, n):
+    t0 = datetime(2024, 1, 1)
+    rows = [(station, t0 + timedelta(minutes=15 * i), "PM2.5", date(2024, 1, 1))
+            for i in range(n)]
+    return spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                       "parameter string, service_date_ist date")
+
+
+def _score(spark, readings, flags, drift=(), nb=("A", "B")):
+    f = spark.createDataFrame(list(flags), FLAG_SCHEMA)
+    d = spark.createDataFrame(list(drift), FLAG_SCHEMA)
+    nbs = spark.createDataFrame([(s,) for s in nb], "station_id string")
+    return {r.station_id: r for r in trust_daily(readings, f, d, nbs).collect()}
+
+
+def test_clean_full_day_scores_100(spark):
+    r = _score(spark, _readings(spark, "A", 96), [])["A"]
+    assert r.trust_score == 100.0 and r.grade == "A" and r.top_reasons == []
+
+
+def test_components_and_reasons(spark):
+    t0 = datetime(2024, 1, 1)
+    flags = ([("A", t0 + timedelta(minutes=15 * i), "PM2.5", "R02_zero_run", "critical", 1, "{}")
+              for i in range(24)]
+             + [("A", t0 + timedelta(minutes=15 * i), "PM2.5", "R06_spatial", "warning", 1,
+                 "{}") for i in range(48)])
+    drift = [("A", t0, "PM2.5", "R07_drift", "warning", 2, "{}")]
+    r = _score(spark, _readings(spark, "A", 48), flags, drift)["A"]
+    assert r.completeness == 0.5
+    assert r.validity == 0.5                      # 24 of 48 critical
+    assert r.consistency == 0.0                   # all 48 R06 → 0, × drift
+    assert r.top_reasons[0] == "R06_spatial"
+    assert r.trust_score == round(100 * (0.3 * 0.5 + 0.4 * 0.5) / 1.0, 1)
+
+
+def test_no_neighbours_reweights(spark):
+    r = _score(spark, _readings(spark, "C", 96), [], nb=("A",))["C"]
+    assert r.consistency is None and r.trust_score == 100.0
