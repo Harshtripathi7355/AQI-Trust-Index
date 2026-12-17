@@ -1,0 +1,64 @@
+"""Export small serving tables for the dashboard (data/serve/*.parquet), with DuckDB.
+
+The dashboard never touches Spark: it reads these files, plus Silver for one station's
+time series at a time.
+Usage: python -m jobs.export_serve
+"""
+
+from __future__ import annotations
+
+import duckdb
+
+from engine.paths import gold, lake, silver
+
+SERVE = lake().parent / "serve"
+GRADE_SQL = ("CASE WHEN s >= 85 THEN 'A' WHEN s >= 70 THEN 'B' WHEN s >= 55 THEN 'C' "
+             "WHEN s >= 40 THEN 'D' ELSE 'F' END")
+
+
+def main() -> None:
+    SERVE.mkdir(parents=True, exist_ok=True)
+    c = duckdb.connect(config={"threads": 4, "memory_limit": "4GB"})
+    c.execute("LOAD delta")
+    t, q = gold("trust_score_daily").as_posix(), gold("quality_flags").as_posix()
+    c.execute(f"CREATE VIEW trust AS SELECT * FROM delta_scan('{t}')")
+    c.execute(f"CREATE VIEW flags AS SELECT * FROM delta_scan('{q}')")
+    c.execute(f"CREATE VIEW dim AS SELECT * FROM delta_scan("
+              f"'{silver('station_dim').as_posix()}')")
+
+    def out(name: str, sql: str) -> None:
+        c.execute(f"COPY ({sql}) TO '{(SERVE / name).as_posix()}.parquet' (FORMAT parquet)")
+        print(name, c.execute(f"SELECT count(*) FROM '{(SERVE / name).as_posix()}.parquet'")
+              .fetchone()[0])
+
+    out("trust_daily", "SELECT * EXCLUDE (year) FROM trust")
+    out("station_summary", f"""
+        WITH last AS (SELECT max(service_date_ist) AS d FROM trust),
+        agg AS (
+          SELECT station_id,
+                 avg(trust_score) AS s,
+                 avg(trust_score) FILTER (WHERE service_date_ist > (SELECT d FROM last)
+                                          - INTERVAL 30 DAY) AS s30,
+                 count(*) AS station_param_days
+          FROM trust GROUP BY 1)
+        SELECT d.station_id, d.station_name, d.city, d.state, d.operator, d.lat, d.lon,
+               round(agg.s, 1) AS trust_all, round(agg.s30, 1) AS trust_30d,
+               {GRADE_SQL.replace('s >=', 'coalesce(agg.s30, agg.s) >=')} AS grade_30d,
+               agg.station_param_days
+        FROM dim d LEFT JOIN agg USING (station_id)""")
+    out("flag_counts", """
+        SELECT station_id, parameter, rule_id, severity, year, month, count(*) AS n
+        FROM flags GROUP BY ALL""")
+    out("trust_monthly", """
+        SELECT station_id, parameter, date_trunc('month', service_date_ist) AS month,
+               round(avg(trust_score), 1) AS trust, round(avg(completeness), 3) AS completeness,
+               round(avg(validity), 3) AS validity, round(avg(consistency), 3) AS consistency
+        FROM trust GROUP BY ALL""")
+    aqi = gold("aqi_raw_vs_clean") / "part-0.parquet"
+    if aqi.exists():
+        out("aqi_raw_vs_clean", f"SELECT * FROM '{aqi.as_posix()}'")
+    out("pipeline_health", f"SELECT * FROM delta_scan('{gold('pipeline_health').as_posix()}')")
+
+
+if __name__ == "__main__":
+    main()
