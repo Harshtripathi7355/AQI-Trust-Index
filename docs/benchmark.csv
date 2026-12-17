@@ -1,0 +1,2 @@
+when,engine,scope,year,rows_out,seconds,output_mb,threads,memory
+2026-12-17T07:14:48,duckdb,delhi,2024,32616535,44.8,622.7,4,6g
