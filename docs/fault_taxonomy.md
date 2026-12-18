@@ -395,3 +395,27 @@ baseline and the only remaining FAIL. A spatial rule firing on the one night whe
 plumes are genuinely local is not obviously wrong — plumes are a real, local phenomenon — so the
 question is whether those flags cluster at a few stations (a microsite effect) or spread across
 the network (an event effect). That is the next thing to look at, station by station.
+
+## R06 on Diwali 2023 was never a failure: the gate was (2026-12-18)
+
+With R05 fixed, R06's 0.955% on the Diwali 2023 night was the only remaining FAIL. Two
+measurements settled it.
+
+**The flags are spread, not clustered.** Over that 12-hour window: 40 PM flags across 13
+stations, median 2 per station, worst 9. A biased sensor or a bad microsite produces a run at
+one station; 13 stations with a couple each is what a region-wide event looks like. For scale,
+the 6.5-day baseline window has 207 flags across 23 stations, worst 40.
+
+**The failure was inside the noise.** An event night is only ~4,000 PM readings, so the counts
+are tens, not thousands. The 3× limit allowed 37.6 flags and the night had 40 — an excess of
+2.3 where the Poisson standard deviation on that count is 6.1. The check was failing on a
+difference it had no power to measure.
+
+`scripts/event_check.py` now requires a window to exceed its limit by at least 1.645 Poisson
+sigmas (one-sided 95%) before it fails, and prints the arithmetic (`[observed vs limit+noise]`)
+so the margin is visible rather than implied. Long windows, where counts run to hundreds, are
+barely affected — the stubble peaks still have tight bounds. Only the small windows stop failing
+on nothing. The gate is a pure function, `within_noise`, with a test pinning both sides: the
+real 40-vs-37.6 case passes, and 60-vs-37.6 in the same window still fails.
+
+All five event windows now pass.

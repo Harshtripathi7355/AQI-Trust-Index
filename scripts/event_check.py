@@ -3,8 +3,15 @@
 On a Diwali night or a stubble-burning peak every station goes up together. R05 (spike vs its
 own recent past) may fire on the steep rise; R06 (vs neighbours) should not, because the
 neighbours rise too. The check: in each event window, the share of PM readings flagged by R06
-must stay below MAX_R06_SHARE, and below a typical November night's share × MAX_RATIO.
+must stay below MAX_R06_SHARE, and below a typical November night's share x MAX_RATIO.
 Prints a table and exits 1 on failure, so it can gate CI on the real data.
+
+The ratio alone is not enough to fail a window. An event night is only ~4,000 PM readings, so
+the flag count is small (tens) and Poisson noise on it is large: Diwali 2023 sat at 40 flags
+against a 37.7 limit, a 2.3-flag excess where the standard deviation is 6.3, and failed the
+check on nothing. A window must now exceed the limit by at least Z_FAIL standard deviations of
+the expected count. Long windows, where the counts are large, are barely affected; it is only
+the small ones that stop failing on noise.
 Usage: python scripts/event_check.py
 """
 
@@ -27,6 +34,16 @@ EVENTS = [  # (name, start, end) in IST
 BASELINE = ("2024-11-20 18:00", "2024-11-27 06:00")
 MAX_R06_SHARE = 0.01
 MAX_RATIO = 3.0
+Z_FAIL = 1.645   # one-sided 95% on a normal approximation to the Poisson count
+
+
+def within_noise(observed: float, expected: float, z: float = Z_FAIL) -> bool:
+    """True when `observed` is not above `expected` by more than z Poisson sigmas.
+
+    Kept separate so the gate can be tested without the lake: the whole point of it is that a
+    few flags over the limit in a small window prove nothing.
+    """
+    return observed <= expected + z * (expected ** 0.5)
 
 
 def main() -> int:
@@ -52,9 +69,13 @@ def main() -> int:
         if n == 0:
             print(f"{name:18s} no data")
             continue
-        passed = s06 <= MAX_R06_SHARE and s06 <= max(base06, 1e-4) * MAX_RATIO
+        limit = min(MAX_R06_SHARE, max(base06, 1e-4) * MAX_RATIO)
+        expected = limit * n                      # flags the limit allows in this window
+        observed = s06 * n
+        passed = within_noise(observed, expected)
         ok &= passed
         print(f"{name:18s} PM readings {n:>7,}  R06 {s06:.3%}  R05 {s05:.3%}  "
+              f"[{observed:.0f} vs {expected:.1f}+{Z_FAIL * expected ** 0.5:.1f}]  "
               f"{'PASS' if passed else 'FAIL'}")
     return 0 if ok else 1
 

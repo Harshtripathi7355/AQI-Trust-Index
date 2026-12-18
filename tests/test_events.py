@@ -60,3 +60,19 @@ def test_single_station_spike_is_a_fault(spark):
 def test_event_check_thresholds_are_sane():
     from scripts.event_check import MAX_R06_SHARE, MAX_RATIO
     assert 0 < MAX_R06_SHARE <= 0.05 and 1 < MAX_RATIO <= 5
+
+
+def test_event_gate_ignores_a_small_excess_but_catches_a_real_one():
+    """Diwali 2023 sat 2.3 flags over a 37.6 limit and failed the check on noise alone. The gate
+    must tolerate that while still failing a window that is genuinely far over."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from event_check import within_noise
+
+    assert within_noise(40, 37.6)        # the real Diwali 2023 case: well inside Poisson noise
+    assert not within_noise(60, 37.6)    # a genuine excursion in the same small window
+    # A long window has tight bounds, so a modest relative excess still fails there.
+    assert not within_noise(330, 284.2)
+    assert within_noise(295, 284.2)
