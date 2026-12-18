@@ -1,107 +1,107 @@
 id,label,note
-v000,,
-v001,,
-v002,,
-v003,,
-v004,,
-v005,,
-v006,,
-v007,,
-v008,,
-v009,,
-v010,,
-v011,,
-v012,,
-v013,,
-v014,,
-v015,,
-v016,,
-v017,,
-v018,,
-v019,,
-v020,,
-v021,,
-v022,,
-v023,,
-v024,,
-v025,,
-v026,,
-v027,,
-v028,,
-v029,,
-v030,,
-v031,,
-v032,,
-v033,,
-v034,,
-v035,,
-v036,,
-v037,,
-v038,,
-v039,,
-v040,,
-v041,,
-v042,,
-v043,,
-v044,,
-v045,,
-v046,,
-v047,,
-v048,,
-v049,,
-v050,,
-v051,,
-v052,,
-v053,,
-v054,,
-v055,,
-v056,,
-v057,,
-v058,,
-v059,,
-v060,,
-v061,,
-v062,,
-v063,,
-v064,,
-v065,,
-v066,,
-v067,,
-v068,,
-v069,,
-v070,,
-v071,,
-v072,,
-v073,,
-v074,,
-v075,,
-v076,,
-v077,,
-v078,,
-v079,,
-v080,,
-v081,,
-v082,,
-v083,,
-v084,,
-v085,,
-v086,,
-v087,,
-v088,,
-v089,,
-v090,,
-v091,,
-v092,,
-v093,,
-v094,,
-v095,,
-v096,,
-v097,,
-v098,,
-v099,,
-v100,,
-v101,,
-v102,,
-v103,,
-v104,,
-v105,,
+v000,fault,long runs of exact zeros mid-day
+v001,ok,tracks neighbours; PM2.5 below PM10
+v002,unsure,far below grey but noisy diurnal shape; looks like offset/siting
+v003,fault,lone spikes to 140 and 125 with neighbours calm
+v004,fault,flat ~0.28 constant while grey swings widely
+v005,fault,flat ~1.8 plateau plus long zero runs
+v006,fault,pinned at ceiling 1000
+v007,fault,exact zeros for the whole shaded day
+v008,ok,same shape as grey but amplified; plausible
+v009,fault,lone PM2.5 spike to 275 above PM10 while neighbours calm
+v010,fault,constant 9.2 for three days while grey varies
+v011,ok,tracks grey closely with real noise
+v012,fault,flat-topped plateau near 5.9 far above neighbours; looks saturated
+v013,fault,constant 13.92 all three days; no neighbour line drawn
+v014,fault,lone PM2.5 spike to 370 while neighbours near 100
+v015,ok,matches grey including the shared spike
+v016,unsure,noisy and roughly tracks grey but two lone spikes near 190 at day edges
+v017,fault,constant 13.92; no neighbour line drawn
+v018,fault,constant 58 for about twelve hours while grey moves
+v019,ok,roughly double grey but normal noisy diurnal shape; looks like an offset
+v020,fault,exact zeros for the whole shaded day
+v021,ok,several times grey but noisy with real structure; looks like a persistent offset
+v022,ok,tracks grey throughout
+v023,fault,smooth near-identical oscillation each day while grey swings; unresponsive
+v024,ok,follows grey; dip is shared
+v025,fault,repeated excursions pinned at 1000 while grey stays near 50
+v026,ok,diurnal ozone peak matches grey
+v027,ok,higher than grey but same diurnal shape; offset not a day fault
+v028,ok,plausible noisy trace broadly following grey
+v029,ok,noisy and plausible; no neighbour line drawn
+v030,fault,spike pinned at 1000 while grey stays near 200
+v031,unsure,blocky stepped trace with a long gap; no neighbour line to compare
+v032,ok,tracks grey with normal noise
+v033,ok,follows grey; peaks shared
+v034,unsure,well below grey with a long data gap; steady offset rather than clear fault
+v035,fault,four excursions pinned at 1000
+v036,ok,tracks grey closely
+v037,fault,lone narrow spike to 415 while grey near 110
+v038,ok,below grey but same shape; offset
+v039,fault,run of exact zeros midday; no neighbour line
+v040,ok,tracks grey closely
+v041,fault,single spike pinned at 1000 while neighbours calm
+v042,fault,narrow lone spikes to 125 and 165 with grey near 25
+v043,ok,higher than grey but clean diurnal ozone shape
+v044,ok,similar magnitude to grey; noisy and plausible
+v045,fault,pinned at a floor near 20 for eighteen hours while grey sits near 250
+v046,fault,drops to exact zero with a flat zero run
+v047,ok,below grey but noisy; looks like a siting offset
+v048,ok,similar level to grey with real noise
+v049,ok,shaded day tracks grey; the ceiling pinning is on the previous day
+v050,fault,lone PM2.5 spike to 920 at day edge while grey stays near 50
+v051,ok,PM2.5 tracks PM10 and grey; inversions are small and at low values
+v052,unsure,spike to 112 with grey near 25 but station shows similar peaks on other days
+v053,ok,about five times grey all three days with normal noisy shape; persistent offset
+v054,ok,tracks grey
+v055,ok,tracks grey closely
+v056,fault,lone PM2.5 spike to 750 far above PM10 while neighbours calm
+v057,ok,shaded day tracks grey well
+v058,fault,flat near zero for hours while grey sits near 60 plus erratic narrow spikes
+v059,fault,PM2.5 peak 235 exceeds PM10 while neighbours near 55
+v060,ok,same shape as grey at a lower level
+v061,fault,flat near 3 with no diurnal response while grey peaks at 100
+v062,fault,stepped constant plateaus while grey moves
+v063,fault,long run of exact zeros from midday onward
+v064,ok,tracks grey including the shared peak
+v065,fault,flat constant 36.5 for hours plus smooth non-noisy trace
+v066,fault,PM2.5 spike to 420 above PM10 after a long gap
+v067,fault,drops to a run of exact zeros
+v068,ok,tracks grey with plausible amplification
+v069,fault,square-wave plateaus with flat tops while grey moves
+v070,fault,constant 7.7 for most of three days while grey moves
+v071,ok,tracks grey closely
+v072,unsure,no daytime ozone rise while grey peaks at 40 but trace is still noisy
+v073,fault,flat 65 for several hours while grey swings between 20 and 85
+v074,fault,long monotone ramps far above grey then crash; looks like drift
+v075,ok,peaks shared with grey
+v076,ok,tracks grey
+v077,ok,above grey but same shape and noise; offset
+v078,ok,tracks grey
+v079,unsure,coarsely quantized and below grey; touches zero briefly
+v080,fault,long run of exact zeros plus a narrow spike; no neighbour line
+v081,fault,lone spike pinned at 1000 while grey near 200
+v082,ok,below grey but noisy with matching shape; offset
+v083,ok,above grey with the same diurnal shape
+v084,fault,repeated narrow spikes to 200 while grey stays near 20
+v085,unsure,far below grey and unusually smooth; could be a siting offset
+v086,fault,spike pinned at 1000 while grey near 180
+v087,fault,pinned at 1000 for about ten hours
+v088,ok,tracks grey
+v089,fault,almost flat near 17 while grey ranges 15 to 140
+v090,fault,ramp to a 1000 ceiling then collapse
+v091,fault,flat near 10 all three days while grey ranges 25 to 90
+v092,ok,tracks grey
+v093,fault,lone spike to 800 while grey near 250
+v094,fault,constant 0.5 with a run of exact zeros
+v095,fault,square switching between zero and 3.5 while grey stays flat at 0.5
+v096,fault,erratic spikes with repeated exact zero runs; no neighbour line
+v097,fault,PM2.5 flat near 10 to 15 while PM10 and grey move
+v098,ok,above grey but same shape; offset
+v099,ok,below grey but noisy with matching shape; offset
+v100,ok,noisy and broadly follows grey
+v101,ok,above grey but same shape
+v102,fault,PM2.5 spike to 150 above PM10 while grey near 25
+v103,unsure,long interpolated ramps across gaps; after the gap it matches grey
+v104,ok,two to three times grey but normal noisy diurnal shape; offset
+v105,fault,square-wave plateaus flat at 22.5 while grey moves

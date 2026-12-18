@@ -131,7 +131,61 @@ ones, where a category boundary can trigger a public health response.
 
 ## 6. Validation against the eye
 
-<!-- pending: scripts/validation_sample.py then validation_score.py -->
+106 station-days were sampled with a fixed seed — 10 per rule plus 30 carrying no flag at all —
+plotted blind, and labelled `fault` / `ok` / `unsure` without the labeller knowing which rule
+picked each day. Result: 53 fault, 44 ok, 9 unsure.
+
+**Read the caveat first.** These labels were produced by a model, not a person. A human label is
+worth having because it is *independent* of the rules; a model works from the same heuristics
+the rules encode, so where a rule's premise is wrong both tend to fail the same way and the
+error shows up as agreement. See the warning at the top of
+[validation.md](validation.md). Treat what follows as a smoke test, not a certification.
+
+| Rule | Precision | 95% CI |
+|---|---:|---|
+| R03 flatline | 100% | 72–100% |
+| R02 zero run | 100% | 70–100% |
+| R02 ceiling | 90% | 60–98% |
+| R04 PM2.5 > PM10 | 80% | 49–94% |
+| R09 diurnal | 62% | 31–86% |
+| R05 spike | 56% | 27–81% |
+| R06 spatial | 56% | 27–81% |
+| R07 drift | 22% | 6–55% |
+| **all flagged days** | **71%** | **60–81%** (n = 70) |
+
+Miss rate on the 30 unflagged days: **11%** (4–28%).
+
+Ten days per rule is a small sample and the intervals say so: nothing here distinguishes 56%
+from 80%. What the numbers do support is a ranking, and the ranking is informative.
+
+**The rules that look at one reading are reliable.** R02 and R03 ask a self-contained question —
+is this value stuck, zero, or pinned at a ceiling — and they are right essentially every time.
+R04 is close behind, and its two errors are both the known low-concentration case where PM2.5
+and PM10 are near enough for noise to invert them harmlessly.
+
+**The rules that compare against neighbours are not.** R05 and R06 both land at 56%, and the
+labeller's own notes explain R06 without prompting: a large group of days sit 2–5x above or
+below their neighbours for 72 hours straight while keeping a perfectly normal, noisy, diurnal
+shape. It called them `ok`. That is exactly the microsite population identified independently
+from the flag counts — kerbside CO and NO2 at ITO, Anand Vihar, IGI. **Two different methods, a
+hand-labelled sample and a concentration analysis, found the same defect.**
+
+**R07's 22% is not a measure of R07.** It is an artifact of the protocol. Each plot shows three
+days; R07 detects calibration drift across *months*. Inside a 3-day window a drifting sensor
+looks exactly like a steady offset, so the labeller called 7 of 10 R07 days `ok` — correctly,
+on the evidence it was given. Checking one of them directly settles it: site_118's NO2, labelled
+`ok` as "a constant ~5x offset", has a monthly ratio to its neighbours of 0.33, then 3.02, then
+0.27, then 2.20, then 2.69. That is a tenfold swing in its relationship to its neighbours. R07
+is right and the validation could not see it. **A month-scale rule needs a month-scale plot**;
+until the protocol provides one, R07's precision here should be disregarded rather than quoted.
+
+**What the misses point at.** All three missed days are NO2, and all three show the same shape:
+a smooth, low-amplitude, almost perfectly repeating oscillation, or a square-wave plateau with
+flat tops, while the neighbours swing freely. The labeller described it as "a sensor outputting
+a canned pattern". No rule catches it: R03 does not fire because the value is not constant, and
+R06 does not fire because the level is plausible. A rule for *implausibly regular* behaviour —
+low variance in the residual against neighbours, or an autocorrelation test — is the clearest
+gap this exercise found, and it is not built.
 
 ## Caveats
 
