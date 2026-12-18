@@ -319,3 +319,52 @@ The same ~8% reduction as 2023, which is reassuring: the guard is not year-speci
 R01 13,451, R02_ceiling 301, R02_zero_run 6,947, R03 21,465, R04 4,275, R06 62,306, R09 26.
 R09 finding only 26 inverted station-months in a full year, against 2 in a single November, is
 the expected order of magnitude.
+
+## R05 v3 failed the event check, and why (2026-12-18)
+
+With all three years rebuilt, `scripts/event_check.py` finally answered the question v3 was
+built for. The answer was no.
+
+| Event | R05 v1 | R05 v3 |
+|---|---:|---:|
+| Diwali 2023 | 3.223% | 2.698% |
+| Diwali 2024 | 4.298% | 3.537% |
+| Diwali 2025 | 3.561% | 2.617% |
+| baseline (late Nov 2024 nights) | 0.276% | 0.252% |
+
+v3 removed 17–26% of the event flags and left the rate at roughly 10–14× baseline. The uniform
+~8% reduction across whole years had looked like a working guard; on the events themselves it
+barely moved.
+
+**The diagnosis.** Replaying the guard's own arithmetic over the Diwali 2024 window, candidate
+by candidate, 204 candidates split into: 49 dropped as regional, 117 surviving because the
+neighbours moved the *opposite* way, 38 because they moved too little, and a handful with no
+neighbour data at that timestamp. For the survivors the station's log-ratio was large while its
+neighbours' was near zero — the neighbours appeared not to have moved at all.
+
+They had moved. The guard could not see it, because it measured each neighbour's departure from
+**the same ±3 h rolling median used to pick candidates**. During a citywide event the event sits
+inside every neighbour's own window and lifts the very median it is compared against. The
+reference moves with the signal, so the signal cancels. This is the same blind spot already
+recorded for R05's detection side — a spike wider than the window hides inside its own median —
+reappearing in the guard that was supposed to compensate for it.
+
+**The fix (v4).** Judge the regional question against a baseline median wide enough that a
+2–3 h event cannot contaminate it, while leaving candidate selection on the ±3 h window where it
+belongs. Measured over the real Diwali 2024 and ordinary late-November nights:
+
+| Guard baseline | Diwali candidates dropped | Ordinary night dropped | Separation |
+|---|---:|---:|---:|
+| ±3 h (v3) | 24.0% | 9.2% | 2.6× |
+| ±6 h | 63.2% | 17.4% | 3.6× |
+| **±12 h (v4)** | **81.4%** | **21.7%** | **3.75×** |
+| ±24 h | 82.8% | 24.5% | 3.4× |
+
+±12 h is the knee: ±24 h buys 1.4 points on the event and costs 2.8 on ordinary nights. The
+guard still drops about a fifth of ordinary-night candidates, which is the honest cost — some of
+those are genuine regional swings that should never have counted as faults, and the human
+validation step is what adjudicates the rest.
+
+One caution for anyone repeating this: a first pass used a placeholder `min_abs_diff` of 10
+instead of the configured 100/200, which inflated the candidate count and made ±12 h look far
+weaker than it is. The thresholds have to match the rule.
