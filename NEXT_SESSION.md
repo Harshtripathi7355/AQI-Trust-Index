@@ -19,28 +19,31 @@ ceiling-censored readings (which would have inflated the headline flip rate).
 - Dashboard: dashboard/app.py, and jobs/export_serve.py for the serving files. **Not launched yet.**
 - CI: .github/workflows/ci.yml, green.
 
-## State of the flags table — read this before trusting any flag counts
-The 22:13 re-run of all three years FAILED, in the same place each time: R01–R04 were written, then R05 crashed with "Python worker failed to connect back" (Accept timed out). Cause: every `spark.createDataFrame(python_list)` needs a Python worker process, and spawning one times out when the laptop is busy — I was running pytest alongside the job. Fixed in a5d0a55: the neighbour edge list is now silver/station_neighbours.parquet (pyarrow write, spark.read) and the parameter catalogue is a SQL VALUES frame, so no job depends on a Python worker spawn.
+## State of the flags table — rebuilt and verified (2026-12-18 18:40)
 
-Audited at 12:38 (`select year, rule_id, count(*) ... group by 1, 2`):
+The 2024 and 2025 rebuilds both finished with exit 0. Audited straight from the Delta log with
+`delta_scan`, all three years now hold all eight rules:
 
-| Year | Rules present | State |
+| Year | Rules | Flags |
 |---|---|---|
-| 2023 | all 8 | **complete and current** (R05 v3: 17,606 flags, 0.056%) |
-| 2024 | 6 — R01, R02 ×2, R03, R04, R05 | **R06_spatial and R09_diurnal are MISSING** |
-| 2025 | 5 — R01, R02 ×2, R03, R04 | **R05, R06 and R09 are MISSING** |
+| 2023 | 8 | 156,814 |
+| 2024 | 8 | 129,705 |
+| 2025 | 8 | 85,866 |
 
-Missing, not stale: the first rule of each run overwrites the whole year with `replaceWhere`,
-so an interrupted run leaves only the rules that had been written. 2023 needs nothing; 2024 and
-2025 must be re-run whole.
+2024's non-R05 counts came out identical to the earlier partial run, so the pipeline is
+reproducible. R05 v3 lands at 0.064% (2024) and 0.045% (2025), against v1's 0.070% and 0.050%
+— the same ~8% reduction seen on 2023.
+
+The earlier failure mode, for the record: the first rule of a run overwrites the whole year with
+`replaceWhere`, so an interrupted run leaves only the rules written before it died. That is why
+2024 and 2025 had to be re-run whole rather than topped up.
 
 ## Resume in this order (local[4], 6g)
-1. Finish the rebuild, one year at a time, nothing else running:
+1. ~~Finish the rebuild.~~ **Done**, see above. If a year ever needs re-running it is
    `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g PYTHONUNBUFFERED=1 \
-    .venv/Scripts/python -m jobs.run_rules --year 2024 > data/rules_2024.log 2>&1`
-   then the same for 2025. About 30 min each; R06 is the slow one (~18 min).
-   If it dies with `Failed to delete: D:\tmp\airtrust\blockmgr-...`, that is a transient
-   Windows lock on shuffle cleanup: `rm -rf /d/tmp/airtrust/blockmgr-*` and re-run that year.
+    .venv/Scripts/python -m jobs.run_rules --year YYYY > data/rules_YYYY.log 2>&1`,
+   about 30 min, R06 the slow one (~18 min). On `Failed to delete: D:\tmp\airtrust\blockmgr-...`
+   — a transient Windows lock on shuffle cleanup — `rm -rf /d/tmp/airtrust/blockmgr-*` and retry.
 2. `python -m pytest -q` — the whole suite, including the trust, AQI, event, config, neighbour
    and dashboard tests written on 18 Dec; several have never been run.
 3. `python scripts/event_check.py`. R05 on Diwali should fall from 3–4% of PM readings to near
