@@ -32,18 +32,28 @@ def main() -> None:
               .fetchone()[0])
 
     out("trust_daily", "SELECT * EXCLUDE (year) FROM trust")
+    # Per parameter first, then across parameters: a parameter with more days must not
+    # dominate. Also keep the worst parameter, since a station with fine PM and a dead CO
+    # sensor is not trustworthy, and a mean across parameters hides exactly that.
     out("station_summary", f"""
         WITH last AS (SELECT max(service_date_ist) AS d FROM trust),
-        agg AS (
-          SELECT station_id,
-                 avg(trust_score) AS s,
+        per AS (
+          SELECT station_id, parameter,
+                 avg(trust_score) AS s_all,
                  avg(trust_score) FILTER (WHERE service_date_ist > (SELECT d FROM last)
-                                          - INTERVAL 30 DAY) AS s30,
-                 count(*) AS station_param_days
-          FROM trust GROUP BY 1)
+                                          - INTERVAL 30 DAY) AS s_30,
+                 count(*) AS days
+          FROM trust GROUP BY 1, 2),
+        agg AS (
+          SELECT station_id, avg(s_all) AS s, avg(s_30) AS s30,
+                 min(s_30) AS s30_worst, arg_min(parameter, s_30) AS worst_parameter,
+                 sum(days) AS station_param_days
+          FROM per GROUP BY 1)
         SELECT d.station_id, d.station_name, d.city, d.state, d.operator, d.lat, d.lon,
                round(agg.s, 1) AS trust_all, round(agg.s30, 1) AS trust_30d,
+               round(agg.s30_worst, 1) AS trust_worst_30d, agg.worst_parameter,
                {GRADE_SQL.replace('s >=', 'coalesce(agg.s30, agg.s) >=')} AS grade_30d,
+               {GRADE_SQL.replace('s >=', 'agg.s30_worst >=')} AS grade_worst_30d,
                agg.station_param_days
         FROM dim d LEFT JOIN agg USING (station_id)""")
     out("flag_counts", """

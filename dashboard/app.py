@@ -62,18 +62,23 @@ tab_map, tab_station, tab_aqi, tab_board, tab_method, tab_health = st.tabs(
     ["Map", "Station", "Raw vs clean AQI", "Leaderboard", "Methodology", "Pipeline health"])
 
 with tab_map:
-    m = summary.dropna(subset=["lat", "lon", "grade_30d"]).copy()
-    m["colour"] = m.grade_30d.map(lambda g: hex_rgb(GRADE_COLOURS[g]) + [220])
+    worst = st.toggle("Grade by the station's worst parameter", value=False,
+                      help="A mean across parameters hides a single dead sensor.")
+    col = "grade_worst_30d" if worst else "grade_30d"
+    m = summary.dropna(subset=["lat", "lon", col]).copy()
+    m["shown_grade"] = m[col]
+    m["colour"] = m.shown_grade.map(lambda g: hex_rgb(GRADE_COLOURS[g]) + [220])
     layer = pdk.Layer("ScatterplotLayer", m, get_position=["lon", "lat"],
                       get_fill_color="colour", get_radius=700, pickable=True,
                       stroked=True, get_line_color=[255, 255, 255], line_width_min_pixels=2)
-    text = pdk.Layer("TextLayer", m, get_position=["lon", "lat"], get_text="grade_30d",
+    text = pdk.Layer("TextLayer", m, get_position=["lon", "lat"], get_text="shown_grade",
                      get_size=13, get_color=[25, 25, 25])
     st.pydeck_chart(pdk.Deck(
         layers=[layer, text], map_style=None,
         initial_view_state=pdk.ViewState(latitude=28.61, longitude=77.21, zoom=9.2),
         tooltip={"text": "{station_name}\nGrade {grade_30d} · trust {trust_30d} (last 30 "
-                         "days)\nall-time {trust_all}"}))
+                         "days)\nworst parameter: {worst_parameter} at {trust_worst_30d}"
+                         "\nall-time {trust_all}"}))
     st.caption("Grade over the last 30 days of data: A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40, F below. "
                f"{summary.lat.isna().sum()} station(s) have no coordinates and are not drawn.")
 
@@ -149,7 +154,8 @@ with tab_aqi:
 
 with tab_board:
     b = summary.dropna(subset=["trust_all"]).sort_values("trust_all", ascending=False)
-    cols = ["station_name", "city", "operator", "grade_30d", "trust_30d", "trust_all"]
+    cols = ["station_name", "city", "operator", "grade_30d", "trust_30d", "trust_all",
+            "worst_parameter", "trust_worst_30d"]
     c1, c2 = st.columns(2)
     c1.subheader("Most reliable")
     c1.dataframe(b[cols].head(10), hide_index=True)
