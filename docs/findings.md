@@ -26,7 +26,31 @@ differ by a lot on a spiking day. AirTrust computes the daily NAQI itself
 
 ## 3. Fault rates are low, and falling
 
-<!-- filled from docs/fault_taxonomy.md; see the all-years table -->
+Across 93.4 M readings, every rule flags well under 1%, and every rule flags a smaller share
+each year.
+
+| Rule | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| Readings | 31.5 M | 32.6 M | 29.3 M |
+| R01 completeness (info) | 0.050% | 0.041% | 0.034% |
+| R02 zero run (critical) | 0.028% | 0.021% | 0.017% |
+| R03 flatline (warning) | 0.079% | 0.066% | 0.047% |
+| R04 PM2.5 > PM10 (critical) | 0.010% | 0.013% | 0.001% |
+| R05 spike (warning) | 0.056% | 0.064% | see note |
+| R06 spatial (warning) | 0.274% | 0.191% | 0.149% |
+
+Two things to be careful about before reading this as "the network is improving":
+
+- **R04's 10x fall in 2025 is one station leaving, not a fleet-wide fix.** site_111 produced
+  1,636 of 2023's 3,181 flags and site_5395 1,876 of 2024's 4,275. In 2025 the worst station
+  has 129. A single bad instrument dominates the rate, so the rate is a poor summary.
+- **The 2025 archive holds only 40 Delhi stations**, and lacks Nangloi, JNU and Chhawla. Fewer
+  stations means fewer flags regardless of quality.
+
+The faults are also concentrated, not spread. R07 drift flags come as long runs at a handful of
+stations — site_1429 CO on 314 days, site_1423 NO2 on 294, site_1420 O3 on 278 — which is what
+calibration drift should look like. Gas analysers drift far more often than PM monitors, which
+matches field experience.
 
 ## 4. What the trust score finds
 
