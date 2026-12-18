@@ -11,6 +11,10 @@ scored_parameters: [PM2.5, PM10, NO2, O3, CO, SO2, NH3]
 # consistency is null and they are scored on completeness and validity alone.
 consistency_parameters: [PM2.5, PM10, NO2, O3, CO]
 expected_readings: 96         # 15-min slots per day
+# Below this many readings, validity and consistency are unknown rather than perfect: with a
+# handful of readings a station cannot be called trustworthy, and a day with 4 readings and no
+# flags used to score 71 (grade B).
+min_readings_for_checks: 32   # 8 hours
 severity_weight:              # validity: share of readings hit, weighted by worst severity
   critical: 1.0
   warning: 0.5

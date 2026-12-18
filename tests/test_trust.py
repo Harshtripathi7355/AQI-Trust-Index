@@ -55,3 +55,16 @@ def test_parameter_without_neighbour_rules_has_no_consistency(spark):
     # SO2 has no R06/R07/R09, so consistency is null even though the station has neighbours.
     r = _score(spark, _readings(spark, "A", 96, "SO2"), [])["A"]
     assert r.consistency is None and r.trust_score == 100.0
+
+
+def test_a_nearly_silent_day_cannot_score_well(spark):
+    """4 readings and no flags once scored 71 (grade B): validity and consistency were being
+    judged on almost no data. Below min_readings_for_checks only completeness is scored."""
+    r = _score(spark, _readings(spark, "A", 4), [])["A"]
+    assert r.validity is None and r.consistency is None
+    assert r.trust_score == round(100 * 4 / 96, 1) and r.grade == "F"
+
+
+def test_just_enough_readings_restores_the_checks(spark):
+    r = _score(spark, _readings(spark, "A", 32), [])["A"]
+    assert r.validity == 1.0 and r.consistency == 1.0

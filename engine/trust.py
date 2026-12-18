@@ -2,6 +2,7 @@
 
 completeness = readings / 96
 validity     = 1 − Σ_reading weight(worst non-consistency severity) / readings
+               (null below min_readings_for_checks: too little data to judge)
 consistency  = (1 − R06-flagged share) × drift_penalty^[R07 day] × diurnal_penalty^[R09 month]
                (null, and its weight redistributed, when the station has too few neighbours or
                 the parameter has no neighbour-based rule)
@@ -74,16 +75,20 @@ def trust_daily(readings: DataFrame, flags: DataFrame, drift: DataFrame,
          .join(with_neighbours.select("station_id").distinct()
                .withColumn("has_nb", F.lit(True)), "station_id", "left"))
     n = F.col("n")
+    enough = n >= cfg["min_readings_for_checks"]
     d = d.withColumn("completeness", F.least(n / cfg["expected_readings"], F.lit(1.0)))
-    d = d.withColumn("validity", 1 - F.coalesce(F.col("bad_w"), F.lit(0.0)) / n)
+    d = d.withColumn("validity",
+                     F.when(enough, 1 - F.coalesce(F.col("bad_w"), F.lit(0.0)) / n))
     cons = 1 - F.coalesce(F.col("n_spatial"), F.lit(0)) / n
     cons = cons * F.when(F.col("drift"), cfg["drift_penalty"]).otherwise(1.0)
     cons = cons * F.when(F.col("diurnal"), cfg["diurnal_penalty"]).otherwise(1.0)
     checked = F.col("parameter").isin(cfg["consistency_parameters"])
-    d = d.withColumn("consistency", F.when(F.col("has_nb") & checked, cons))
-    num = (w["completeness"] * F.col("completeness") + w["validity"] * F.col("validity")
+    d = d.withColumn("consistency", F.when(F.col("has_nb") & checked & enough, cons))
+    num = (w["completeness"] * F.col("completeness")
+           + w["validity"] * F.coalesce(F.col("validity"), F.lit(0.0))
            + w["consistency"] * F.coalesce(F.col("consistency"), F.lit(0.0)))
-    den = (w["completeness"] + w["validity"]
+    den = (w["completeness"]
+           + F.when(F.col("validity").isNotNull(), F.lit(w["validity"])).otherwise(0.0)
            + F.when(F.col("consistency").isNotNull(), F.lit(w["consistency"])).otherwise(0.0))
     d = d.withColumn("trust_score", F.round(100 * num / den, 1))
     d = d.withColumn("grade", grade(F.col("trust_score"), cfg))

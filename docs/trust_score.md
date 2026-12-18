@@ -16,6 +16,8 @@ The score is `100 × (0.3·completeness + 0.4·validity + 0.3·consistency)`.
 
 For the same reason, consistency is null — and its weight redistributed over completeness and validity — when either the station has fewer than 3 neighbours, or the parameter has no neighbour-based rule (SO2 and NH3).
 
+**Too little data is "unknown", not "fine".** Below 32 readings (8 hours) both validity and consistency are null, so the day is scored on completeness alone. Otherwise a day with 4 readings and no flags scored 71 — a B — because nothing had a chance to go wrong.
+
 Grades: A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40, F below that. `top_reasons` lists the three rules with the most flags that day.
 
 ## Why these weights
