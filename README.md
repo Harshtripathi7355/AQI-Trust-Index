@@ -94,7 +94,7 @@ streamlit run dashboard/app.py
 python -m jobs.live_ingest                     # hourly; needs DATA_GOV_IN_API_KEY in .env
 ```
 
-On a laptop: `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g`.
+On a laptop: `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g`. Add `PYTHONUNBUFFERED=1` when redirecting a job to a log file, or its progress sits in the buffer and the run looks stuck. Run one Spark job at a time: two at once starve each other's Python workers (`docs/adr/0001-local-spark-on-windows.md`).
 
 ## Limitations
 

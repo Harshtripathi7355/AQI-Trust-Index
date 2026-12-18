@@ -4,7 +4,9 @@ PY ?= .venv/Scripts/python
 YEAR ?= 2024
 MASTER ?= local[4]
 MEM ?= 6g
-SPARK_ENV = AIRTRUST_SPARK_MASTER=$(MASTER) AIRTRUST_DRIVER_MEMORY=$(MEM) PYTHONIOENCODING=utf-8
+# PYTHONUNBUFFERED: without it a job redirected to a log file shows nothing until its buffer
+# fills, which looks like a hang.
+SPARK_ENV = AIRTRUST_SPARK_MASTER=$(MASTER) AIRTRUST_DRIVER_MEMORY=$(MEM) PYTHONIOENCODING=utf-8 PYTHONUNBUFFERED=1
 
 .PHONY: setup lint test ingest silver contract rules maintain drift trust aqi serve dashboard live events benchmark validate all clean-bench
 
