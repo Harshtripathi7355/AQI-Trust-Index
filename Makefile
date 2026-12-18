@@ -6,7 +6,7 @@ MASTER ?= local[4]
 MEM ?= 6g
 SPARK_ENV = AIRTRUST_SPARK_MASTER=$(MASTER) AIRTRUST_DRIVER_MEMORY=$(MEM) PYTHONIOENCODING=utf-8
 
-.PHONY: setup lint test ingest silver contract rules drift trust aqi serve dashboard live events benchmark validate all clean-bench
+.PHONY: setup lint test ingest silver contract rules maintain drift trust aqi serve dashboard live events benchmark validate all clean-bench
 
 setup:            ## install the package and fetch the Spark jars
 	$(PY) -m pip install -e ".[dev,dashboard]"
@@ -60,6 +60,9 @@ benchmark:        ## Spark vs DuckDB on the same Silver build
 	$(PY) scripts/benchmark_silver.py --engine duckdb --scope delhi --year $(YEAR)
 
 all: rules drift trust aqi serve   ## one year end to end
+
+maintain:         ## compact Delta files (add VACUUM=1 to drop old versions)
+	$(SPARK_ENV) $(PY) -m jobs.maintain_lake $(if $(VACUUM),--vacuum,)
 
 clean-bench:
 	rm -rf data/bench

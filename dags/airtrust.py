@@ -1,7 +1,8 @@
 """Airflow DAGs for AirTrust (plan Phase 5).
 
 aqi_hourly: live snapshot → silver live_readings (DuckDB, seconds).
-aqi_daily:  the current month through rules → trust → AQI comparison → serving export.
+aqi_daily:  the current month through rules → trust → AQI comparison → serving export →
+            Delta compaction and vacuum.
             Month-level runs are incremental: run_rules reads a 24-h context window before
             the month (jobs/run_rules.py), and every write replaces only its own partitions,
             so a retry or a re-run is safe.
@@ -41,4 +42,5 @@ with DAG("aqi_daily", start_date=datetime(2026, 12, 1), schedule="30 2 * * *",
     trust = step("trust", f"python -m jobs.build_trust {YM}")
     aqi = step("aqi_compare", "python -m jobs.aqi_compare")
     export = step("export_serve", "python -m jobs.export_serve")
-    rules >> drift >> trust >> aqi >> export
+    maintain = step("maintain_lake", "python -m jobs.maintain_lake --vacuum")
+    rules >> drift >> trust >> aqi >> export >> maintain
