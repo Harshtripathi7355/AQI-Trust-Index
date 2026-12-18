@@ -6,9 +6,24 @@ A transparent **reliability score for India's air-quality monitoring stations**.
 
 > AirTrust does not claim that CPCB is wrong. It publishes reproducible data-quality signals, and every flag carries its rule, reason and evidence.
 
-**Status (2026-12-17):** Phases 0–2 done; Phase 3 trust score built and tested (run pending);
-Phase 4 AQI comparison, Phase 5 incremental + live ingestion, and Phase 6 dashboard + CI built.
-Headline numbers come next. Resume notes: `NEXT_SESSION.md`.
+**Status (2026-12-18):** Phases 0–6 built and run on the full 2023–2025 Delhi NCR history.
+The trust score and the AQI comparison have both been computed; the remaining open item is the
+hand-labelled validation sample (`docs/validation/HOW_TO_LABEL.md`), which turns "the rules
+fire" into "the rules are right". Resume notes: `NEXT_SESSION.md`.
+
+![overview](docs/figures/overview.png)
+
+## Headline finding
+
+Dropping readings that fail the quality rules changes the daily AQI **category** on
+**3.16%** of station-days — and **1,849 of those 1,886 changes are to a better category,
+against 37 to a worse one.**
+
+The faults this project detects are overwhelmingly high-biased: spikes, stuck ceilings,
+physically impossible values. So they do not average out. Anyone consuming the raw feed inherits
+a small upward bias concentrated in the Very Poor and Severe bands — exactly where a category
+boundary can trigger a public health response. Full numbers and caveats:
+[docs/findings.md](docs/findings.md).
 
 ## Key numbers so far
 
@@ -17,8 +32,11 @@ Headline numbers come next. Resume notes: `NEXT_SESSION.md`.
 | Readings processed (long format, Delhi NCR 2023–2025) | 93.4 M |
 | Stations | 62 (61 with coordinates) |
 | Rules | R01–R07, R09 as flags; R08 (timestamps) fixed in Silver. Thresholds in `config/rules.yaml` |
-| Tests | 45 + incremental, green in GitHub Actions |
-| Bronze→Silver, Delhi 2024 | DuckDB 45 s (Spark timing pending) |
+| Flagged readings | 367,473 (0.39% of all readings) |
+| Trust scores | 411,637 station-parameter-days, mean 95.5 |
+| AQI category flips when cleaned | 3.16% of station-days, 98% of them downward |
+| Our daily NAQI vs CPCB's published daily mean | correlation 0.924, median difference +1.0 |
+| Bronze→Silver, Delhi 2024 | DuckDB 44.8 s vs Spark 231.8 s, identical 32,616,535 rows |
 
 ## Architecture
 
@@ -68,7 +86,10 @@ Thresholds live in `config/rules.yaml`; this table is generated from it by `scri
 
 | Doc | What |
 |---|---|
+| [docs/findings.md](docs/findings.md) | **What three years of data say** — the headline results and their caveats |
 | [docs/fault_taxonomy.md](docs/fault_taxonomy.md) | Each rule, its versions, real examples and per-year results |
+| [docs/key_numbers.md](docs/key_numbers.md) | Every headline number, regenerated from the lake |
+| [docs/aqi_sanity.md](docs/aqi_sanity.md) | Our daily NAQI checked against the published AQI |
 | [docs/trust_score.md](docs/trust_score.md) | Score formula, weights and why rules over ML |
 | [docs/domain_notes.md](docs/domain_notes.md) | NAQI methodology, data facts, calculator choices |
 | [docs/validation.md](docs/validation.md) | How the rules are checked: labelling protocol and the event test |
