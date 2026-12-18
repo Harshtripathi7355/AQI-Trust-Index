@@ -34,19 +34,34 @@ def main() -> None:
         raise SystemExit("refusing a retention window under Delta's 7-day safety threshold")
 
     spark = get_spark("maintain_lake", shuffle_partitions=48)
+
+    def active(path) -> tuple[int, float]:
+        """Files the current snapshot references, and their size.
+
+        Counting *.parquet on disk cannot measure compaction: OPTIMIZE writes the compacted
+        files and only tombstones the originals, which stay on disk until VACUUM. The disk count
+        therefore always rises -- it read 13,600 -> 13,636 on the first real run, while the table
+        had in fact gone to 36 files. DESCRIBE DETAIL reports the snapshot instead.
+        """
+        d = spark.sql(f"DESCRIBE DETAIL delta.`{uri(path)}`").select(
+            "numFiles", "sizeInBytes").first()
+        return d.numFiles, d.sizeInBytes / 1e6
     for path in TABLES:
         if not path.exists():
             print(f"{path.name}: not built yet, skipped")
             continue
         t = time.time()
-        before = sum(1 for f in path.rglob("*.parquet"))
+        before, mb = active(path)
         table = DeltaTable.forPath(spark, uri(path))
         table.optimize().executeCompaction()
-        after = sum(1 for f in path.rglob("*.parquet"))
-        msg = f"{path.name}: {before} -> {after} files, {time.time() - t:.0f}s"
+        after, mb_after = active(path)
+        on_disk = sum(1 for f in path.rglob("*.parquet"))
+        msg = (f"{path.name}: {before} -> {after} active files "
+               f"({mb:.1f} -> {mb_after:.1f} MB), {on_disk:,} on disk, "
+               f"{time.time() - t:.0f}s")
         if args.vacuum:
             table.vacuum(args.retention_hours)
-            msg += f", vacuumed to {sum(1 for f in path.rglob('*.parquet'))} files"
+            msg += (f", vacuumed to {sum(1 for f in path.rglob('*.parquet')):,} on disk")
         print(msg)
 
 
