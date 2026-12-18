@@ -1,8 +1,9 @@
 """Daily trust score from flags. Explainable by construction: three components in [0, 1].
 
 completeness = readings / 96
-validity     = 1 − Σ_reading weight(worst non-consistency severity) / readings
-               (null below min_readings_for_checks: too little data to judge)
+validity     = max(0, 1 − Σ_reading weight(worst non-consistency severity) / readings)
+               (null below min_readings_for_checks: too little data to judge; critical is
+               weighted above 1.0, so the sum can exceed the reading count)
 consistency  = (1 − R06-flagged share) × drift_penalty^[R07 day] × diurnal_penalty^[R09 month]
                (null, and its weight redistributed, when the station has too few neighbours or
                 the parameter has no neighbour-based rule)
@@ -77,8 +78,11 @@ def trust_daily(readings: DataFrame, flags: DataFrame, drift: DataFrame,
     n = F.col("n")
     enough = n >= cfg["min_readings_for_checks"]
     d = d.withColumn("completeness", F.least(n / cfg["expected_readings"], F.lit(1.0)))
+    # Clamped at 0: with critical weighted above 1.0, bad_w can exceed the reading count, and a
+    # negative validity would make the weighted mean meaningless rather than merely bad.
     d = d.withColumn("validity",
-                     F.when(enough, 1 - F.coalesce(F.col("bad_w"), F.lit(0.0)) / n))
+                     F.when(enough, F.greatest(
+                         F.lit(0.0), 1 - F.coalesce(F.col("bad_w"), F.lit(0.0)) / n)))
     cons = 1 - F.coalesce(F.col("n_spatial"), F.lit(0)) / n
     cons = cons * F.when(F.col("drift"), cfg["drift_penalty"]).otherwise(1.0)
     cons = cons * F.when(F.col("diurnal"), cfg["diurnal_penalty"]).otherwise(1.0)

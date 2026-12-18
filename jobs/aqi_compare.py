@@ -18,6 +18,17 @@ from engine.spark import get_spark
 CATS = ["Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe"]
 
 
+def as_pandas(df) -> pd.DataFrame:
+    """Spark DataFrame -> pandas, without DataFrame.toPandas().
+
+    PySpark 3.5's toPandas() calls require_minimum_pandas_version(), which imports distutils;
+    Python 3.12 removed distutils, so toPandas() raises ModuleNotFoundError on this interpreter.
+    Installing setuptools would paper over it by restoring a module Python has dropped. These
+    frames are one row per station-day-parameter (~475k), small enough to collect directly.
+    """
+    return pd.DataFrame(df.collect(), columns=df.columns)
+
+
 def to_aqi(conc: pd.DataFrame, tag: str) -> pd.DataFrame:
     rows = []
     for (sid, day), g in conc.groupby(["station_id", "service_date_ist"]):
@@ -38,8 +49,8 @@ def main() -> None:
     drift = spark.read.format("delta").load(uri(gold("drift_flags")))
 
     with health(spark, "aqi_raw_vs_clean") as run:
-        raw = daily_concentrations(readings).toPandas()
-        clean = daily_concentrations(trusted(readings, flags, drift)).toPandas()
+        raw = as_pandas(daily_concentrations(readings))
+        clean = as_pandas(daily_concentrations(trusted(readings, flags, drift)))
         run.rows_in = len(raw)
         run.rows_rejected = len(raw) - len(clean)
         out = to_aqi(raw, "raw").merge(to_aqi(clean, "clean"),

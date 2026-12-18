@@ -16,7 +16,14 @@ expected_readings: 96         # 15-min slots per day
 # flags used to score 71 (grade B).
 min_readings_for_checks: 32   # 8 hours
 severity_weight:              # validity: share of readings hit, weighted by worst severity
-  critical: 1.0
+  # Critical counts at 3x, not 1x. At 1x the arithmetic allowed a day with 37.5% of its readings
+  # flagged physically impossible (R04: PM2.5 > PM10) to still grade A, because grade A only
+  # needs validity >= 0.625 and validity fell 1:1 with the flagged share. 770 real station-days
+  # carrying a critical flag graded A, and site_111 -- which produced half of 2023's R04 flags --
+  # scored 95.3 against a 95.5 network mean. At 3x, A now requires the critical share to stay
+  # under ~12.5%. A handful of inversions a day still costs almost nothing, which is right: at
+  # low concentrations PM2.5 and PM10 are close and noise can invert them.
+  critical: 3.0
   warning: 0.5
   info: 0.0                   # R01 is already counted by completeness
 consistency_rules: [R06_spatial]      # per-reading neighbour disagreement

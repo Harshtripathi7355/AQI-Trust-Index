@@ -35,10 +35,30 @@ def test_components_and_reasons(spark):
     drift = [("A", t0, "PM2.5", "R07_drift", "warning", 2, "{}")]
     r = _score(spark, _readings(spark, "A", 48), flags, drift)["A"]
     assert r.completeness == 0.5
-    assert r.validity == 0.5                      # 24 of 48 critical
+    # 24 of 48 readings critical, weighted 3x, saturates the penalty: 24*3/48 = 1.5, clamped to 0.
+    assert r.validity == 0.0
     assert r.consistency == 0.0                   # all 48 R06 → 0, × drift
     assert r.top_reasons[0] == "R06_spatial"
-    assert r.trust_score == round(100 * (0.3 * 0.5 + 0.4 * 0.5) / 1.0, 1)
+    assert r.trust_score == round(100 * (0.3 * 0.5) / 1.0, 1)
+
+
+def test_critical_weight_costs_grade_a(spark):
+    """At weight 1.0 a day could have 37.5% of its readings flagged physically impossible and
+    still grade A, because grade A only needs validity >= 0.625. At 3x the same share fails."""
+    t0 = datetime(2024, 1, 1)
+
+    def score_with(share: float):
+        k = int(96 * share)
+        score_with.k = k
+        flags = [("A", t0 + timedelta(minutes=15 * i), "PM2.5", "R04_pm25_gt_pm10", "critical",
+                  1, "{}") for i in range(k)]
+        return _score(spark, _readings(spark, "A", 96), flags)["A"]
+
+    low = score_with(0.02)                 # a couple of inversions an hour: benign
+    assert low.grade == "A", "a handful of inversions must not cost a grade"
+    high = score_with(0.20)                # a fifth of the day impossible
+    assert high.grade != "A", "20% impossible readings must not grade A"
+    assert high.validity == round(1 - score_with.k / 96 * 3, 3)
 
 
 def test_no_neighbours_reweights(spark):
