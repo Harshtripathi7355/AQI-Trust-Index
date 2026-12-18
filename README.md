@@ -49,7 +49,10 @@ data.gov.in live snapshot (hourly) ─► Bronze JSON ─► silver.live_reading
 | [docs/fault_taxonomy.md](docs/fault_taxonomy.md) | Each rule, its versions, real examples and per-year results |
 | [docs/trust_score.md](docs/trust_score.md) | Score formula, weights and why rules over ML |
 | [docs/domain_notes.md](docs/domain_notes.md) | NAQI methodology, data facts, calculator choices |
-| [docs/adr/](docs/adr/) | Architecture decisions (local Spark on Windows) |
+| [docs/validation.md](docs/validation.md) | How the rules are checked: labelling protocol and the event test |
+| [docs/benchmark.md](docs/benchmark.md) | Spark vs DuckDB on the same transform |
+| [docs/live_feed.md](docs/live_feed.md) | Live-feed coverage, and the stations the history cannot score |
+| [docs/adr/](docs/adr/) | Architecture decisions: Windows Spark, Delta over Parquet, rules over ML, partitioning |
 
 ## How to run
 
@@ -80,7 +83,7 @@ What this project does **not** establish:
 - **No ground truth.** Nobody publishes a list of when a CPCB analyser was broken. The labels in `docs/validation/` are a reading of plots by the author, so precision and recall come with wide confidence intervals on about 100 station-days.
 - **Rules only see faults someone named.** Known blind spots: R05 cannot see a spike lasting more than its ±3 h window; R07's seasonal baseline absorbs a drift that lasts most of the record; R09 needs 20 of 24 hours in a month.
 - **Neighbours are assumed independent.** A calibration error shared across a whole region, or a region-wide siting problem, passes every neighbour-based check.
-- **Station identity.** Coordinates come from the live data.gov.in feed, which lists stations under today's names; renames are handled by a reviewed alias list (`seeds/station_aliases.csv`) and one station still has no coordinates. 32 stations that went live after 2025 are recorded but not scored.
+- **Station identity and coverage.** Coordinates come from the live data.gov.in feed, which lists stations under today's names; renames are handled by a reviewed alias list (`seeds/station_aliases.csv`) and one station still has no coordinates. The live feed also carries 32 Delhi NCR stations that the 2023–2025 source does not contain at all, so they are recorded but never scored ([docs/live_feed.md](docs/live_feed.md)).
 - **"Official" AQI is our own recomputation.** The dataset's hourly AQI is instantaneous, not the 24-hour National AQI, so the comparison is recomputed-from-all-readings vs recomputed-from-trusted-readings — not against CPCB's published bulletin.
 - **The weights are a judgement.** 0.3 / 0.4 / 0.3 is argued in `docs/trust_score.md`, not learned from data, precisely because there is no labelled data to learn from.
 - **One laptop.** Everything runs in Spark local mode on 4 cores. At this scale DuckDB is about 5× faster (`docs/benchmark.md`); Spark earns its place only at the all-India size, which has not been measured yet.
