@@ -312,3 +312,10 @@ R06 on Diwali 2023 is a marginal fail. Look at it station by station after the R
 **R05 v3 (2026-12-18).** v2's regional guard compared the station's `value / rolling median` with its neighbours' and dropped the flag when the neighbours' ratio was at least half the station's. For a station falling *below* its neighbours that comparison inverts: a station collapsing to a tenth of normal has a ratio of 0.1, its steady neighbours have about 1.0, and 1.0 ≥ 0.5 × 0.1 held, so the flag was discarded. Every downward excursion was silently lost. v3 compares log-ratios and drops a flag only when the neighbours moved **in the same direction** by at least `regional_share` as much. Caught by code review before any full run, and now covered by a test.
 
 **R05 v3 on 2023 (2026-12-18).** 17,606 flags, 0.056% of readings, against v1's 19,425 (0.062%). The regional guard removes about 9% of the year's spike flags. The question it was built for — whether it removes the Diwali false positives specifically — is answered by `scripts/event_check.py` once 2024 and 2025 are rebuilt.
+
+**R05 v3 on 2024 (2026-12-18).** 20,934 flags, 0.064% of readings, against v1's 22,734 (0.070%).
+The same ~8% reduction as 2023, which is reassuring: the guard is not year-specific. The rest of
+2024's rules came out unchanged from the earlier run, so the rebuild is reproducible —
+R01 13,451, R02_ceiling 301, R02_zero_run 6,947, R03 21,465, R04 4,275, R06 62,306, R09 26.
+R09 finding only 26 inverted station-months in a full year, against 2 in a single November, is
+the expected order of magnitude.
