@@ -48,7 +48,11 @@ The earlier failure mode, for the record: the first rule of a run overwrites the
    and dashboard tests written on 18 Dec; several have never been run.
 3. `python scripts/event_check.py`. R05 on Diwali should fall from 3–4% of PM readings to near
    the 0.28% baseline. Record the before/after in docs/fault_taxonomy.md.
-4. `python -m jobs.maintain_lake` once: quality_flags is 12,373 files for 116 MB (~9 KB each).
+4. ~~`python -m jobs.maintain_lake`~~ **Done.** quality_flags compacted to 36 active files
+   holding 6.1 MB. Note that the often-quoted "12,373 files for 116 MB" was the count of
+   *.parquet on disk, which includes files tombstoned by earlier overwrites; the live table was
+   always far smaller. The job now reports active files from DESCRIBE DETAIL. Run with
+   `--vacuum` to actually reclaim the disk, which is still holding ~13,600 dead files.
    New runs already write one file per month per rule; this compacts what is there.
 5. `python -m jobs.build_trust`, then check that site_111 (2023), site_5395 (2024) and site_1429 CO score low.
 6. `python -m jobs.aqi_compare` gives the headline flip %. Write it in docs/findings.md with caveats.
