@@ -457,3 +457,62 @@ One mitigating fact worth checking once `build_trust` has run: a station's score
 a day and is reported over 30 days, so a single night of extra flags should barely move it. If
 that holds, the residual Diwali excess is a cosmetic problem in the flag table rather than a
 distortion of the index.
+
+## R06 is mostly measuring traffic, not faults (2026-12-18)
+
+R06 is 192,227 flags, over half of everything the system flags, so what it is actually detecting
+matters more than any other rule.
+
+**It is dominated by the two gases with the steepest spatial gradients.**
+
+| Parameter | R06 flags | Share |
+|---|---:|---:|
+| CO | 78,474 | 40.8% |
+| NO2 | 41,357 | 21.5% |
+| O3 | 27,322 | 14.2% |
+| PM2.5 | 25,914 | 13.5% |
+| PM10 | 19,160 | 10.0% |
+
+CO and NO2 together are 62%, against 23.5% for both PM channels. That ordering is physics, not
+malfunction: CO and NO2 are short-lived and emitted at the kerb, so they fall off sharply within
+a few hundred metres of a road, while PM is far better mixed across a city. Comparing a roadside
+CO monitor with neighbours 10 km away compares *different air*.
+
+**The flags are persistent, which rules out episodic failure.** The worst station-parameters
+fire on hundreds of distinct days: site_146 CO on 533 days, site_117 NO2 on 431, site_153 NO2 on
+337. An instrument that breaks for half of three years and is otherwise fine is not a plausible
+failure mode. A permanently busier location is.
+
+And the named sites are exactly the ones a Delhi commuter would predict: ITO (one of the
+busiest junctions in the country), Anand Vihar (an interstate bus terminal), CRRI Mathura Road,
+IGI Airport T3, Vikas Sadan Gurugram.
+
+**This is costing those stations trust, and the components prove it is undeserved.**
+
+| Station | Param | Trust | Validity | Consistency |
+|---|---|---:|---:|---:|
+| Sector-125, Noida | NO2 | 88.1 | 0.999 | 0.813 |
+| Vikas Sadan, Gurugram | CO | 91.0 | 0.981 | 0.812 |
+| North Campus DU | CO | 91.6 | 0.955 | 0.816 |
+| ITO, Delhi | NO2 | 93.0 | 0.999 | 0.827 |
+| *network* | NO2 / CO | *95.3 / 94.7* | — | *0.940 / 0.956* |
+
+Validity is essentially perfect at these sites: their own data is internally fine — no stuck
+runs, no impossible values, no spikes. They lose trust **only** for disagreeing with their
+neighbours. The index is marking down ITO for being a busy junction.
+
+`trust_score.md` already states the intent — "a spatial rule cannot tell a polluted microsite
+from a biased sensor, so the trust score must not treat a steady R06 stream as proof of a
+fault". The implementation does not honour it: R06 is in `consistency_rules` and every flag
+lowers consistency directly.
+
+**The fix, not yet built.** The informative signal is not that a station differs from its
+neighbours, but that it differs *by more than it usually does*. R07 already solves exactly this
+problem for drift, by working on de-seasonalised residuals against a per-parameter offset. R06
+should do the same: establish each station-parameter's own typical ratio to its neighbours, and
+flag departures from that baseline rather than from parity. A kerbside station that is reliably
+2x its neighbours would then be unremarkable, and would be flagged only when it stopped being 2x
+— which is the actual fault condition.
+
+Until that is done, read a persistent R06 stream as a microsite signature and not as evidence
+against the sensor, and treat the trust scores of the kerbside stations above as understated.
