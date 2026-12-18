@@ -26,6 +26,24 @@ figure shows the suspect series against the **same-timestamp median of all Delhi
 | R08 | Timestamp issues | pipeline-level | Source labels IST as UTC; 0 duplicates; 0 off-grid | Fixed in Silver, not a per-reading flag |
 | R09 | Diurnal pattern break | warning | Lodhi Road (IITM) O3 has no afternoon peak | Station-month level, compared with the city curve |
 
+## Rule changelog
+
+Every flag stores its `rule_version`, so a flag raised under an older threshold stays
+traceable. Each bump below was forced by real data or by a test, never by taste; the evidence
+is in the dated sections at the end of this file.
+
+| Rule | Version | What changed and why |
+|---|---|---|
+| R01_completeness | 1 | — |
+| R02_zero_run | 1 | — |
+| R02_ceiling | 1 | — |
+| R03_flatline | 2 | v1 chained consecutive hourly blocks into month-long "runs" and flagged 6.2% of readings. v2 breaks a run whenever the value changes. |
+| R04_pm25_gt_pm10 | 1 | — |
+| R05_hampel | 3 | v2 added the regional guard, because v1 flagged 3–4% of PM readings on every Diwali night. v3 compares log-ratios after v2 was found to discard every *downward* excursion. |
+| R06_spatial | 2 | v1 flagged ordinary low-concentration differences (roadside vs park O3 at 53 vs 12 µg/m³). v2 also requires an absolute difference that matters. |
+| R07_drift | 2 | v1 flagged 9% of station-days, mostly low-concentration gas channels where a small absolute gap is a large ratio. v2 adds a per-parameter offset to the ratio. |
+| R09_diurnal | 2 | v1 (corr < 0.3) flagged 31 station-months in one November, 22 of them NO2, whose profile is genuinely flat then. v2 requires a real shape in both profiles and clear anti-correlation. |
+
 ## R01: Missing / gap
 
 ![R01](fault_examples/r01_gaps_sirifort.png)
@@ -184,6 +202,10 @@ None peaks at night when averaged over 2023–25. Lodhi Road (IITM) does peak at
 but its amplitude is almost zero (18.0 vs 15.5 µg/m³, against 65.6 vs 16.1 for the city mean). The rule
 compares each station-month's diurnal curve with the city curve: low correlation or a collapsed
 amplitude fires the rule.
+
+---
+
+# Dated log: results and the reasoning behind each change
 
 ## What changed from the plan because of the data
 
