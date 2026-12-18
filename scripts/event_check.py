@@ -34,6 +34,13 @@ EVENTS = [  # (name, start, end) in IST
 BASELINE = ("2024-11-20 18:00", "2024-11-27 06:00")
 MAX_R06_SHARE = 0.01
 MAX_RATIO = 3.0
+# R05 gets a looser ceiling than R06, and it is a regression guard rather than a target. After
+# v4 the Diwali nights sit at 4-7x baseline, down from 12-16x, but still above the 3x band R06
+# is held to: a firecracker plume is minutes-scale and street-scale, so at a given timestamp one
+# locality really is spiking while its neighbours are not, and no neighbour comparison can call
+# that a fault. Stubble smoke, which is hours-scale and regional, passes 3x comfortably. 8.0
+# catches a regression without pretending the gap is closed -- closing it is open work.
+MAX_RATIO_R05 = 8.0
 Z_FAIL = 1.645   # one-sided 95% on a normal approximation to the Poisson count
 
 
@@ -72,7 +79,8 @@ def main() -> int:
         limit = min(MAX_R06_SHARE, max(base06, 1e-4) * MAX_RATIO)
         expected = limit * n                      # flags the limit allows in this window
         observed = s06 * n
-        passed = within_noise(observed, expected)
+        exp05 = max(base05, 1e-4) * MAX_RATIO_R05 * n
+        passed = within_noise(observed, expected) and within_noise(s05 * n, exp05)
         ok &= passed
         print(f"{name:18s} PM readings {n:>7,}  R06 {s06:.3%}  R05 {s05:.3%}  "
               f"[{observed:.0f} vs {expected:.1f}+{Z_FAIL * expected ** 0.5:.1f}]  "

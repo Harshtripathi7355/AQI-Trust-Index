@@ -419,3 +419,41 @@ on nothing. The gate is a pure function, `within_noise`, with a test pinning bot
 real 40-vs-37.6 case passes, and 60-vs-37.6 in the same window still fails.
 
 All five event windows now pass.
+
+## R05 v4 out-of-sample, and what is still open (2026-12-18)
+
+All three years rebuilt on v4. The ±12 h baseline was chosen on Diwali 2024 alone, so 2023 and
+2025 are out-of-sample — and they improve by less, which is what tuning on one window should be
+expected to do.
+
+| Window | v1 | v3 | v4 | v4 ÷ baseline |
+|---|---:|---:|---:|---:|
+| Diwali 2024 *(tuned)* | 4.298% | 3.537% | **0.905%** | 4.0× |
+| Diwali 2023 | 3.223% | 2.698% | **1.265%** | 5.6× |
+| Diwali 2025 | 3.561% | 2.617% | **1.565%** | 7.0× |
+| Stubble peak 2023 | 0.816% | 0.624% | **0.415%** | 1.9× |
+| Stubble peak 2024 | 0.860% | 0.648% | **0.392%** | 1.8× |
+
+Year totals: 2023 16,096 (0.051%), 2024 18,938 (0.058%), 2025 11,637 (0.040%).
+
+**What is fixed.** The stubble peaks now sit under 2× baseline and pass the same 3× band R06 is
+held to. A broad, slow, regional event no longer reads as a fleet of sensor faults.
+
+**What is not.** The Diwali nights are still 4–7× baseline. Held to R06's 3× band, all three
+would fail — including the tuned 2024, marginally (44 flags against a 42.1 limit). The gap is
+not a tuning failure but a physical one: stubble smoke is hours-scale and region-wide, so a
+neighbour comparison sees it clearly, whereas a firecracker plume is minutes-scale and
+street-scale. At a given timestamp one locality genuinely is spiking while its neighbours are
+not, and no neighbour comparison can tell that apart from a sensor fault, because on the evidence
+available they are the same thing.
+
+The event check now gates R05 as well as R06, at a deliberately looser 8× ceiling. That is a
+regression guard, not a target: it catches a slide back toward v1 without implying the 3× goal
+has been met. Two honest routes remain — suppress or down-weight R05 inside known event windows,
+or have the trust score weight a flag by how far it exceeds what the whole network is doing at
+that hour. The second is the better idea and is not built.
+
+One mitigating fact worth checking once `build_trust` has run: a station's score aggregates over
+a day and is reported over 30 days, so a single night of extra flags should barely move it. If
+that holds, the residual Diwali excess is a cosmetic problem in the flag table rather than a
+distortion of the index.
