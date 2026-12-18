@@ -50,3 +50,14 @@ def test_neighbour_settings_are_consistent():
     n = RULES_YAML["neighbours"]
     assert n["radius_km"] <= n["top_up_max_km"]
     assert n["top_up_to"] >= load_rules()["R06_spatial"].params["min_neighbours"]
+
+
+def test_readme_rule_table_is_current():
+    """scripts/update_readme_rules.py must have been re-run after a threshold change."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from update_readme_rules import END, START, table
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    current = readme.split(START, 1)[1].split(END, 1)[0].strip()
+    assert current == table().strip(), "run python scripts/update_readme_rules.py"

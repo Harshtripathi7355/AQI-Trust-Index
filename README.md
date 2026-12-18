@@ -30,6 +30,26 @@ data.gov.in live snapshot (hourly) ─► Bronze JSON ─► silver.live_reading
         ─► DuckDB export (data/serve) ─► Streamlit dashboard
 ```
 
+## Fault taxonomy
+
+<!-- rules:start -->
+| Rule | Severity | Catches | Key thresholds |
+|---|---|---|---|
+| `R01_completeness` v1 | info | a day with too few readings | min_share 0.75 |
+| `R02_zero_run` v1 | critical | a run of exact zeros (a dead channel, not clean air) | min_hours 2.0 |
+| `R02_ceiling` v1 | warning | readings pinned at the analyser's 1000 µg/m³ ceiling | ceiling 1000.0 |
+| `R03_flatline` v2 | warning | a value repeated for hours (stuck sensor), resolution-aware | min_hours 6.0 |
+| `R04_pm25_gt_pm10` v1 | critical | PM2.5 above PM10, which is physically impossible | tolerance 0.1 |
+| `R05_hampel` v3 | warning | a spike its own neighbours did not see | n_sigmas 5.0 |
+| `R06_spatial` v2 | warning | a reading far from its neighbours at the same minute | z_threshold 5.0, min_ratio 3.0 |
+| `R07_drift` v2 | warning | a sustained offset from neighbours, with the season removed | min_ratio 1.5 |
+| `R09_diurnal` v2 | warning | a daily shape inverted against its neighbours' | min_hours 20, max_corr -0.2 |
+
+R08 (timestamps) is not a flag: the source labels IST as UTC, and Silver fixes it once, with the evidence in [docs/fault_taxonomy.md](docs/fault_taxonomy.md).
+<!-- rules:end -->
+
+Thresholds live in `config/rules.yaml`; this table is generated from it by `scripts/update_readme_rules.py`. Every flag carries its rule id and version, so a flag raised under an old threshold stays traceable.
+
 ## Phase 0 findings
 
 - **The source's "UTC" timestamps are IST.** Solar radiation peaks at a labelled 12:00 and ozone
