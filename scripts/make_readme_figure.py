@@ -33,21 +33,38 @@ def main() -> int:
     if not f.exists():
         print("run `python -m jobs.export_serve` first")
         return 1
-    s = pd.read_parquet(f).dropna(subset=["lat", "lon", "grade_30d"])
+    # Graded by each station's WORST parameter, not its mean. Averaged over parameters every
+    # station is an A (61 of 62), because faults touch under 1% of readings and a mean buries
+    # them -- the first version of this figure was 61 identical green dots. The worst parameter
+    # is what the index is for: it separates the handful worth looking at from the rest.
+    s = pd.read_parquet(f).dropna(subset=["lat", "lon", "grade_worst_30d"])
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(12, 5.4),
                                  gridspec_kw={"width_ratios": [1.15, 1]})
 
-    for g, part in s.groupby("grade_30d"):
+    for g, part in s.groupby("grade_worst_30d"):
         ax.scatter(part.lon, part.lat, s=190, c=GRADE_COLOUR.get(g, MUTED),
                    edgecolors="white", linewidths=1.6, zorder=3, label=f"{g}  ({len(part)})")
     for r in s.itertuples():
-        ax.annotate(r.grade_30d, (r.lon, r.lat), ha="center", va="center", fontsize=7,
+        ax.annotate(r.grade_worst_30d, (r.lon, r.lat), ha="center", va="center", fontsize=7,
                     color="white", zorder=4, weight="bold")
-    ax.set_title("Station trust grade, last 30 days", fontsize=11, color=TEXT, loc="left")
+    ax.set_title("Station trust grade, last 30 days", fontsize=11, color=TEXT, loc="left",
+                 pad=16)
+    ax.text(0, 1.012, "by each station's worst parameter", transform=ax.transAxes,
+            fontsize=8.5, color=MUTED, va="bottom")
+    # Name only the stations worth looking at, and alternate the offset so the labels of
+    # neighbouring stations do not sit on top of each other.
+    flagged = s[s.grade_worst_30d.notna() & (s.grade_worst_30d != "A")]
+    for i, r in enumerate(flagged.sort_values("lon").itertuples()):
+        short = r.station_name.split(",")[0]
+        dy = 10 if i % 2 == 0 else -14
+        ax.annotate(f"{short} ({r.worst_parameter})", (r.lon, r.lat),
+                    textcoords="offset points", xytext=(0, dy), fontsize=7, color=TEXT,
+                    ha="center")
     ax.set_xlabel("longitude", color=MUTED, fontsize=8)
     ax.set_ylabel("latitude", color=MUTED, fontsize=8)
-    ax.legend(title="grade (stations)", fontsize=8, title_fontsize=8, loc="lower left",
-              frameon=False)
+    ax.legend(title="grade (stations)", fontsize=8, title_fontsize=8,
+              loc="upper left", bbox_to_anchor=(1.0, 1.0), frameon=False)
+    ax.margins(x=0.1, y=0.08)   # room for the station labels at the edges
     ax.grid(alpha=0.25)
     ax.tick_params(colors=MUTED, labelsize=8)
 

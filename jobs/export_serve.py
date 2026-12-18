@@ -12,8 +12,17 @@ import duckdb
 from engine.paths import gold, lake, silver
 
 SERVE = lake().parent / "serve"
-GRADE_SQL = ("CASE WHEN s >= 85 THEN 'A' WHEN s >= 70 THEN 'B' WHEN s >= 55 THEN 'C' "
-             "WHEN s >= 40 THEN 'D' ELSE 'F' END")
+def grade_sql(expr: str) -> str:
+    """Grade an expression, keeping NULL as NULL.
+
+    The NULL check is not optional: a bare `ELSE 'F'` grades a station that has no recent data
+    as the worst in the network. site_263 stopped reporting and came out F with a null score,
+    which reads as "this sensor is broken" when the truth is "this sensor is silent". Those are
+    different findings and the dashboard must not merge them.
+    """
+    return (f"CASE WHEN {expr} IS NULL THEN NULL "
+            f"WHEN {expr} >= 85 THEN 'A' WHEN {expr} >= 70 THEN 'B' "
+            f"WHEN {expr} >= 55 THEN 'C' WHEN {expr} >= 40 THEN 'D' ELSE 'F' END")
 
 
 def main() -> None:
@@ -52,8 +61,8 @@ def main() -> None:
         SELECT d.station_id, d.station_name, d.city, d.state, d.operator, d.lat, d.lon,
                round(agg.s, 1) AS trust_all, round(agg.s30, 1) AS trust_30d,
                round(agg.s30_worst, 1) AS trust_worst_30d, agg.worst_parameter,
-               {GRADE_SQL.replace('s >=', 'coalesce(agg.s30, agg.s) >=')} AS grade_30d,
-               {GRADE_SQL.replace('s >=', 'agg.s30_worst >=')} AS grade_worst_30d,
+               {grade_sql('coalesce(agg.s30, agg.s)')} AS grade_30d,
+               {grade_sql('agg.s30_worst')} AS grade_worst_30d,
                agg.station_param_days
         FROM dim d LEFT JOIN agg USING (station_id)""")
     out("flag_counts", """
