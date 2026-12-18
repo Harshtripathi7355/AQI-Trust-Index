@@ -123,6 +123,10 @@ def main() -> None:
     for row in s.itertuples():
         plot(c, row, nbrs)
     s.to_csv(OUT / "sample.csv", index=False)
+    labels = OUT / "labels.csv"
+    if not labels.exists():          # never overwrite work already done
+        pd.DataFrame({"id": s.id, "label": "", "note": ""}).to_csv(labels, index=False)
+        print(f"wrote {labels.name}: fill label with fault | ok | unsure")
     print(s.groupby("rule").size())
 
 
