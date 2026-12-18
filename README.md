@@ -72,6 +72,19 @@ python -m jobs.live_ingest                     # hourly; needs DATA_GOV_IN_API_K
 
 On a laptop: `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g`.
 
+## Limitations
+
+What this project does **not** establish:
+
+- **Scope.** Delhi NCR's 62 stations, 2023–2025. Nothing here generalises to all of India yet; the all-India backfill is Phase 5 work.
+- **No ground truth.** Nobody publishes a list of when a CPCB analyser was broken. The labels in `docs/validation/` are a reading of plots by the author, so precision and recall come with wide confidence intervals on about 100 station-days.
+- **Rules only see faults someone named.** Known blind spots: R05 cannot see a spike lasting more than its ±3 h window; R07's seasonal baseline absorbs a drift that lasts most of the record; R09 needs 20 of 24 hours in a month.
+- **Neighbours are assumed independent.** A calibration error shared across a whole region, or a region-wide siting problem, passes every neighbour-based check.
+- **Station identity.** Coordinates come from the live data.gov.in feed, which lists stations under today's names; renames are handled by a reviewed alias list (`seeds/station_aliases.csv`) and one station still has no coordinates. 32 stations that went live after 2025 are recorded but not scored.
+- **"Official" AQI is our own recomputation.** The dataset's hourly AQI is instantaneous, not the 24-hour National AQI, so the comparison is recomputed-from-all-readings vs recomputed-from-trusted-readings — not against CPCB's published bulletin.
+- **The weights are a judgement.** 0.3 / 0.4 / 0.3 is argued in `docs/trust_score.md`, not learned from data, precisely because there is no labelled data to learn from.
+- **One laptop.** Everything runs in Spark local mode on 4 cores. At this scale DuckDB is about 5× faster (`docs/benchmark.md`); Spark earns its place only at the all-India size, which has not been measured yet.
+
 ## Data licence and attribution
 
 Air-quality data comes from the [india-cpcb-aqi](https://github.com/Vonter/india-cpcb-aqi) dataset by Vonter, sourced from the Central Pollution Control Board (CPCB) and made available under the [Open Database License (ODbL) 1.0](http://opendatacommons.org/licenses/odbl/1.0/). Some individual contents are under copyright by CPCB. Any derived database published by this project is offered under the same ODbL terms.
