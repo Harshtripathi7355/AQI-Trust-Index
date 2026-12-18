@@ -37,6 +37,7 @@ boundary can trigger a public health response. Full numbers and caveats:
 | AQI category flips when cleaned | 3.16% of station-days, 98% of them downward |
 | Our daily NAQI vs CPCB's published daily mean | correlation 0.924, median difference +1.0 |
 | Bronze→Silver, Delhi 2024 | DuckDB 44.8 s vs Spark 231.8 s, identical 32,616,535 rows |
+| Tests | 71, green in GitHub Actions; `ruff` clean |
 
 ## Architecture
 
