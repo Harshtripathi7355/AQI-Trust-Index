@@ -10,7 +10,11 @@ One score per station × parameter × day, 0–100, in `gold/trust_score_daily`.
 | validity | 1 − Σ worst-severity weight per reading / readings | Are the readings physically plausible on their own? (R02, R03, R04, R05) |
 | consistency | (1 − R06-flagged share) × 0.5 on an R07 drift day × 0.7 in an R09 month | Does the station agree with its neighbours, in level and in shape? |
 
-The score is `100 × (0.3·completeness + 0.4·validity + 0.3·consistency)`. Stations with fewer than 3 neighbours have no consistency component; their weights are renormalised over the other two, so they are scored only on what can be checked.
+The score is `100 × (0.3·completeness + 0.4·validity + 0.3·consistency)`.
+
+**Only what is actually checked gets scored.** Silver holds 24 parameters, but the rules cover seven: PM2.5, PM10, NO2, O3, CO, SO2 and NH3. Met channels and VOCs (RH, WS, AT, Benzene, …) are not scored at all, because a parameter no rule looks at would otherwise score 100 for never being checked, and the dashboard averages trust across parameters.
+
+For the same reason, consistency is null — and its weight redistributed over completeness and validity — when either the station has fewer than 3 neighbours, or the parameter has no neighbour-based rule (SO2 and NH3).
 
 Grades: A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40, F below that. `top_reasons` lists the three rules with the most flags that day.
 

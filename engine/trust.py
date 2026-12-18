@@ -3,7 +3,8 @@
 completeness = readings / 96
 validity     = 1 − Σ_reading weight(worst non-consistency severity) / readings
 consistency  = (1 − R06-flagged share) × drift_penalty^[R07 day] × diurnal_penalty^[R09 month]
-               (null when the station has no neighbour data that day)
+               (null, and its weight redistributed, when the station has too few neighbours or
+                the parameter has no neighbour-based rule)
 trust_score  = 100 × weighted mean of the components present
 """
 
@@ -23,9 +24,10 @@ def load_trust_config(path: Path = ROOT / "config" / "trust.yaml") -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def grade(score):
+def grade(score, cfg: dict | None = None):
     g = F.lit("F")
-    for name, lo in sorted(load_trust_config()["grades"].items(), key=lambda kv: kv[1]):
+    cfg = cfg or load_trust_config()
+    for name, lo in sorted(cfg["grades"].items(), key=lambda kv: kv[1]):
         g = F.when(score >= lo, F.lit(name)).otherwise(g)
     return F.when(score.isNull(), F.lit(None)).otherwise(g)
 
@@ -38,6 +40,7 @@ def trust_daily(readings: DataFrame, flags: DataFrame, drift: DataFrame,
     get consistency = null and are scored on the other two components."""
     cfg = cfg or load_trust_config()
     w = cfg["weights"]
+    readings = readings.where(F.col("parameter").isin(cfg["scored_parameters"]))
     flags = flags.withColumn("service_date_ist", F.to_date("ts_ist"))
     counts = readings.groupBy(*DAY).agg(F.count("*").alias("n"))
 
@@ -76,13 +79,14 @@ def trust_daily(readings: DataFrame, flags: DataFrame, drift: DataFrame,
     cons = 1 - F.coalesce(F.col("n_spatial"), F.lit(0)) / n
     cons = cons * F.when(F.col("drift"), cfg["drift_penalty"]).otherwise(1.0)
     cons = cons * F.when(F.col("diurnal"), cfg["diurnal_penalty"]).otherwise(1.0)
-    d = d.withColumn("consistency", F.when(F.col("has_nb"), cons))
+    checked = F.col("parameter").isin(cfg["consistency_parameters"])
+    d = d.withColumn("consistency", F.when(F.col("has_nb") & checked, cons))
     num = (w["completeness"] * F.col("completeness") + w["validity"] * F.col("validity")
            + w["consistency"] * F.coalesce(F.col("consistency"), F.lit(0.0)))
     den = (w["completeness"] + w["validity"]
            + F.when(F.col("consistency").isNotNull(), F.lit(w["consistency"])).otherwise(0.0))
     d = d.withColumn("trust_score", F.round(100 * num / den, 1))
-    d = d.withColumn("grade", grade(F.col("trust_score")))
+    d = d.withColumn("grade", grade(F.col("trust_score"), cfg))
     return d.select(*DAY, "n", F.round("completeness", 3).alias("completeness"),
                     F.round("validity", 3).alias("validity"),
                     F.round("consistency", 3).alias("consistency"), "trust_score", "grade",

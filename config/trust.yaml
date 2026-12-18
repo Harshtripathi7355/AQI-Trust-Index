@@ -3,6 +3,13 @@ weights:            # renormalised over the components that exist that day
   completeness: 0.3
   validity: 0.4
   consistency: 0.3
+# Only parameters some rule actually checks are scored. Silver also holds met channels and
+# VOCs (RH, WS, AT, Benzene, …) that no rule covers: scoring them would hand them 100 for
+# never being checked, and the dashboard averages trust across parameters.
+scored_parameters: [PM2.5, PM10, NO2, O3, CO, SO2, NH3]
+# Parameters with a neighbour-based check (R06/R07/R09). SO2 and NH3 have none, so their
+# consistency is null and they are scored on completeness and validity alone.
+consistency_parameters: [PM2.5, PM10, NO2, O3, CO]
 expected_readings: 96         # 15-min slots per day
 severity_weight:              # validity: share of readings hit, weighted by worst severity
   critical: 1.0

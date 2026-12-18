@@ -6,9 +6,9 @@ FLAG_SCHEMA = ("station_id string, ts_ist timestamp_ntz, parameter string, rule_
                "severity string, rule_version int, details string")
 
 
-def _readings(spark, station, n):
+def _readings(spark, station, n, parameter="PM2.5"):
     t0 = datetime(2024, 1, 1)
-    rows = [(station, t0 + timedelta(minutes=15 * i), "PM2.5", date(2024, 1, 1))
+    rows = [(station, t0 + timedelta(minutes=15 * i), parameter, date(2024, 1, 1))
             for i in range(n)]
     return spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
                                        "parameter string, service_date_ist date")
@@ -43,4 +43,15 @@ def test_components_and_reasons(spark):
 
 def test_no_neighbours_reweights(spark):
     r = _score(spark, _readings(spark, "C", 96), [], nb=("A",))["C"]
+    assert r.consistency is None and r.trust_score == 100.0
+
+
+def test_unchecked_parameters_are_not_scored(spark):
+    # No rule looks at relative humidity, so it must not appear with a perfect score.
+    assert _score(spark, _readings(spark, "A", 96, "RH"), []) == {}
+
+
+def test_parameter_without_neighbour_rules_has_no_consistency(spark):
+    # SO2 has no R06/R07/R09, so consistency is null even though the station has neighbours.
+    r = _score(spark, _readings(spark, "A", 96, "SO2"), [])["A"]
     assert r.consistency is None and r.trust_score == 100.0
