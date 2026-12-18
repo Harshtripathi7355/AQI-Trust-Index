@@ -22,7 +22,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - run: pip install -e ".[dev]"
+      # dashboard extra too, so tests/test_dashboard.py runs instead of skipping
+      - run: pip install -e ".[dev,dashboard]"
       - name: Lint
         run: ruff check .
       - name: Fetch Spark jars (checksummed)
