@@ -83,8 +83,13 @@ def sample(c: duckdb.DuckDBPyConnection) -> pd.DataFrame:
 def plot(c, row, nbrs: dict[str, list[str]]) -> None:
     lo, hi = row.day - pd.Timedelta(days=1), row.day + pd.Timedelta(days=2)
     params = [row.parameter] + (["PM10"] if row.rule == "R04_pm25_gt_pm10" else [])
+    # ORDER BY is not cosmetic here: matplotlib joins points in row order, so an unsorted
+    # frame draws the series as criss-crossing spaghetti instead of a time series. The first
+    # labelling run was done on plots like that, which hid exactly the shapes -- flat runs,
+    # diurnal profile, isolated spikes -- that most of the rules are judged on.
     st = c.execute("SELECT ts_ist, parameter, value FROM r WHERE station_id = ? AND "
-                   "ts_ist >= ? AND ts_ist < ? AND parameter IN (SELECT unnest(?))",
+                   "ts_ist >= ? AND ts_ist < ? AND parameter IN (SELECT unnest(?)) "
+                   "ORDER BY parameter, ts_ist",
                    [row.station_id, lo, hi, params]).df()
     nb = c.execute("SELECT ts_ist, median(value) AS v FROM r WHERE station_id IN "
                    "(SELECT unnest(?)) AND parameter = ? AND ts_ist >= ? AND ts_ist < ? "
@@ -98,6 +103,7 @@ def plot(c, row, nbrs: dict[str, list[str]]) -> None:
     if len(nb):
         ax.plot(nb.ts_ist, nb.v, color="#9e9e9e", lw=1.2, label="neighbour median")
     for p, g in st.groupby("parameter"):
+        g = g.sort_values("ts_ist")
         ax.plot(g.ts_ist, g.value, lw=1.2, label=f"{row.station_id} {p}",
                 color="#1f5fa8" if p == row.parameter else "#8a6d00")
     if len(fl):

@@ -1,0 +1,107 @@
+id,label,note
+v000,fault,long runs of exact zeros in CO while neighbours near 2
+v001,ok,PM2.5 well below PM10 values plausible
+v002,unsure,station much lower and flatter than neighbour NO2 swing but no flags
+v003,fault,lone O3 spike to 124 while neighbours calm
+v004,fault,near constant 0.27 CO while grey swings widely
+v005,fault,zero runs and flat segments in CO
+v006,fault,PM10 pinned at exactly 1000
+v007,fault,exact zeros all centre day while neighbours 40-80
+v008,ok,noisy O3 with plausible afternoon peak
+v009,fault,PM2.5 spike to 278 above PM10
+v010,fault,SO2 perfectly constant 9.2 for three days while grey swings
+v011,ok,noisy high PM2.5 no flags on centre day
+v012,unsure,CO far above neighbours all three days could be siting not fault
+v013,fault,O3 constant 13.92 flat line
+v014,fault,PM2.5 spike 368 exceeds PM10
+v015,ok,PM10 spike shared with a neighbour spike
+v016,ok,noisy O3 in same range as neighbours
+v017,fault,O3 constant 13.92 flat line
+v018,fault,PM2.5 pinned flat at 57 while grey near 20
+v019,ok,noisy O3 flags fall outside the centre day
+v020,fault,CO flat at zero all centre day while grey near 2
+v021,unsure,CO well above neighbours with scattered spikes could be roadside site
+v022,ok,PM2.5 tracks neighbour band
+v023,unsure,NO2 oddly damped near 40 while neighbours swing 5-90
+v024,ok,PM2.5 noisy but in neighbour range
+v025,fault,PM10 pinned at 1000 repeatedly while grey near 50
+v026,ok,O3 diurnal peaks plausible
+v027,ok,noisy O3 same envelope on all three days
+v028,ok,CO close to neighbour levels
+v029,ok,NO2 noisy and plausible no neighbour line drawn
+v030,fault,PM10 spikes to exactly 1000 while grey near 200
+v031,ok,PM10 noisy no neighbour line nothing clearly broken
+v032,ok,PM2.5 tracks neighbour median
+v033,ok,noisy PM2.5 flag falls outside centre day
+v034,fault,short run of exact zeros in CO while grey near 0.5
+v035,fault,PM10 pinned at 1000 above a 250 baseline
+v036,ok,PM2.5 tracks neighbour median
+v037,fault,lone PM10 spikes near 400 while grey stays near 120
+v038,ok,PM2.5 noisy neighbour data missing over centre day
+v039,fault,run of exact zeros in CO at midday
+v040,ok,PM2.5 tracks neighbour median
+v041,fault,lone PM10 spike to exactly 1000 above a 200 baseline
+v042,fault,O3 excursions to 180 while neighbours stay near 15
+v043,ok,O3 tracks neighbour median
+v044,ok,NO2 tracks neighbour median
+v045,fault,PM2.5 pinned at a floor for half a day while grey near 200
+v046,fault,CO drops to exact zero mid afternoon
+v047,ok,NO2 noisy and below neighbours but plausible
+v048,ok,CO tracks neighbours flag falls outside centre day
+v049,fault,PM10 pinned at 1000 at the start of the centre day
+v050,fault,PM2.5 spike to 920 far above PM10
+v051,unsure,PM2.5 just above PM10 at moderate values could be harmless noise
+v052,fault,SO2 wildly noisy to 190 while neighbours stay near 10
+v053,unsure,NO2 sits five times the neighbour median all three days looks like an offset not a one-day break
+v054,ok,O3 tracks neighbour median
+v055,ok,PM10 moves with grey at a constant offset
+v056,fault,PM2.5 spike to 750 above PM10
+v057,ok,NO2 no flags on centre day values plausible
+v058,ok,NO2 peaks line up with neighbour peaks
+v059,fault,PM2.5 above PM10 at 235
+v060,ok,PM10 follows the neighbour shape
+v061,fault,O3 pinned near 4 all day while neighbours peak at 100
+v062,fault,CO sits on flat steps at 0.27 and 0.75 while grey moves
+v063,fault,long run of exact zeros in CO
+v064,ok,PM10 spike to 720 shared with a neighbour spike
+v065,fault,NO2 flat at 36.5 for hours while grey swings
+v066,fault,PM2.5 reaches PM10 levels near 430
+v067,fault,run of exact zeros in CO at end of centre day
+v068,ok,CO noisy flags fall outside centre day
+v069,ok,NO2 below neighbours but noisy and plausible
+v070,fault,SO2 constant 7.8 across long stretches while grey swings
+v071,ok,PM2.5 noisy but broadly follows the neighbour band
+v072,unsure,O3 sits near zero with odd decaying sawteeth while neighbours run 20-35
+v073,unsure,NO2 held in a narrow band above neighbours with little diurnal shape
+v074,fault,CO repeated ramps from 2 to 9 while neighbours stay near 1
+v075,ok,NO2 inside the neighbour envelope
+v076,ok,O3 noisy and close to neighbours
+v077,ok,NO2 high but noisy with plausible structure
+v078,ok,PM2.5 tracks neighbour median
+v079,ok,CO below neighbours but noisy no flags
+v080,fault,CO zero runs plus a lone spike to 8
+v081,fault,PM2.5 spike to exactly 1000 while grey near 200
+v082,ok,NO2 below neighbours but noisy no flags
+v083,ok,O3 noisy flags fall outside centre day
+v084,fault,O3 spikes to 195 in December while neighbours sit near 15
+v085,unsure,PM10 damped near 100 while grey runs 150-600
+v086,fault,PM10 spike to exactly 1000
+v087,fault,PM10 pinned at 1000 for about twelve hours
+v088,ok,PM10 loosely tracks neighbours
+v089,fault,NO2 stuck in a narrow band near 15 while grey swings 20-140
+v090,fault,PM10 spike to exactly 1000 while grey near 400
+v091,fault,NO2 pinned near 11 while grey swings 25-90
+v092,ok,NO2 tracks neighbour median
+v093,fault,lone PM10 spikes to 790 while grey stays near 150
+v094,fault,run of exact zeros in CO at midday
+v095,fault,CO near 3.5 all day against a neighbour median of 0.5 with drops to zero
+v096,fault,run of exact zeros in CO inside the centre day
+v097,unsure,PM2.5 touches PM10 at low values which may be harmless noise
+v098,ok,PM10 noisy and above neighbours but structured
+v099,ok,CO low and noisy no flags
+v100,ok,CO slightly above neighbours but noisy
+v101,ok,PM10 follows the neighbour trend
+v102,fault,PM2.5 spike to 150 above PM10
+v103,unsure,O3 nearly flat near 7 while neighbours show a 55 diurnal peak
+v104,ok,NO2 above neighbours but noisy with diurnal shape
+v105,ok,NO2 noisy and plausible
