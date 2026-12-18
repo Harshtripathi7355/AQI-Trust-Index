@@ -168,7 +168,8 @@ with tab_board:
                                     aggfunc="sum", fill_value=0))
 
 with tab_method:
-    for doc in ["trust_score.md", "fault_taxonomy.md"]:
+    for doc in ["trust_score.md", "fault_taxonomy.md", "validation.md", "live_feed.md",
+                "benchmark.md"]:
         p = ROOT / "docs" / doc
         if p.exists():
             with st.expander(doc, expanded=doc == "trust_score.md"):
