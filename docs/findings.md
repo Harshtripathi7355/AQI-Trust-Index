@@ -61,11 +61,73 @@ matches field experience.
 
 ## 4. What the trust score finds
 
-<!-- pending: jobs.build_trust after the 2025 rebuild -->
+411,637 station-parameter-days over 2023–2025. Mean score 95.5. Grades: A 378,983 (92.1%),
+B 26,452, C 670, D 204, F 5,328.
+
+**Most of the network is fine, and the index's job is to find the exceptions.** That 92% grade A
+is not a calibration failure so much as the finding itself: flags touch well under 1% of
+readings, so validity is 1.00 on 95% of the days it is defined. F is almost entirely "too little
+data to judge" — those days average 0.194 completeness, with validity and consistency null.
+
+**The lens matters more than the score.** Of the known-bad stations, site_5395 PM2.5 (1,876
+impossible-reading flags in 2024) is obvious at an annual mean of 81.0 against the network's
+95.5. But site_111, which produced 1,636 of 2023's impossible-reading flags, has an annual mean
+of 94.5 — indistinguishable from the network. Its flags sit on 41 of its 337 days, and **no
+per-day scoring rule can surface a 41-day fault through a 337-day average.**
+
+Looked at correctly it is unmissable:
+
+| Lens on site_111 PM2.5 2023 | Value |
+|---|---|
+| Annual mean score | 94.5 (network 95.5) — invisible |
+| Share of days graded C/D/F | 6.5%, 5th worst of 2023's PM2.5 stations |
+| **Worst rolling 30-day mean** | **60.9** — grade C/D |
+
+So the index is reported over a rolling 30 days and by each station's *worst* parameter, not as
+an annual average. That is a reporting decision, and it is doing more work here than any weight
+in the formula.
+
+**One weight did need fixing.** A critical flag means a reading that cannot be true. With
+critical weighted 1:1 against the flagged share, grade A required only `validity >= 0.625`, so a
+day could have 37.5% of its readings flagged physically impossible and still grade A — and the
+worst validity among all A-graded days was exactly 0.625, the algebraic bound. 770 station-days
+carrying a critical flag graded A. Weighting critical at 3x moved 365 of them out: A-graded
+critical days fell 770 -> 405, C rose 110 -> 327, D 80 -> 176. The network mean barely moved
+(95.5 -> 95.5), which is the intended shape: the change bites exactly where a sensor is
+producing impossible values and nowhere else.
 
 ## 5. Does cleaning change the headline AQI?
 
-<!-- pending: jobs.aqi_compare -->
+Yes, for about one day in thirty, and **almost always downward**.
+
+Across 62,587 station-days, 59,721 have a valid daily NAQI both before and after dropping
+flagged readings. Of those, **1,886 (3.16%) change category**. A further 238 raw-valid days lose
+validity entirely once flagged readings are removed, falling below the 16-of-24-hour
+completeness rule.
+
+The direction is lopsided: **1,849 of the 1,886 flips are to a *better* category, and only 37 to
+a worse one.** The faults this project detects are overwhelmingly high-biased — spikes, stuck
+ceilings, impossible values — so removing them lowers the headline.
+
+| Raw → clean | Days |
+|---|---:|
+| Moderate → Satisfactory | 643 |
+| Poor → Moderate | 432 |
+| Very Poor → Poor | 301 |
+| Very Poor → Moderate | 135 |
+| Severe → Very Poor | 118 |
+| all other downward | 220 |
+| **all upward** | **37** |
+
+Nearly every flip is one category, and the flips are concentrated in the middle and upper bands
+where Delhi actually spends its year.
+
+**What this does and does not mean.** It does not mean the official AQI is overstated by 3%: our
+"raw" figure is our own recomputation from every reading, not CPCB's published number, and the
+published hourly AQI is a different quantity (section 2). What it does mean is that **sensor
+faults in this network are not direction-neutral.** Anyone averaging the raw feed inherits a
+small upward bias concentrated on exactly the days that matter most — the Severe and Very Poor
+ones, where a category boundary can trigger a public health response.
 
 ## 6. Validation against the eye
 
