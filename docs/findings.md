@@ -36,7 +36,7 @@ each year.
 | R02 zero run (critical) | 0.028% | 0.021% | 0.017% |
 | R03 flatline (warning) | 0.079% | 0.066% | 0.047% |
 | R04 PM2.5 > PM10 (critical) | 0.010% | 0.013% | 0.001% |
-| R05 spike (warning) | 0.056% | 0.064% | see note |
+| R05 spike (warning) | 0.051% | 0.058% | 0.040% |
 | R06 spatial (warning) | 0.274% | 0.191% | 0.149% |
 
 Two things to be careful about before reading this as "the network is improving":
@@ -46,6 +46,13 @@ Two things to be careful about before reading this as "the network is improving"
   has 129. A single bad instrument dominates the rate, so the rate is a poor summary.
 - **The 2025 archive holds only 40 Delhi stations**, and lacks Nangloi, JNU and Chhawla. Fewer
   stations means fewer flags regardless of quality.
+
+A third caution, from the rule side rather than the data: **these rates are only as meaningful
+as the rules' own validity.** R05's spike rule went through four versions, and version 3 looked
+fine at the year level — it reduced flags by a uniform ~8% across all three years — while
+failing completely on the citywide events it had been written for. A year-level flag rate cannot
+show that. It took an event-window check to expose it. Treat every number in this table as a
+measurement of the rule as much as of the network.
 
 The faults are also concentrated, not spread. R07 drift flags come as long runs at a handful of
 stations — site_1429 CO on 314 days, site_1423 NO2 on 294, site_1420 O3 on 278 — which is what
