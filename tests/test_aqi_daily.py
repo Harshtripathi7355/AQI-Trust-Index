@@ -40,3 +40,22 @@ def test_ceiling_readings_stay_in_the_clean_series(spark):
                                       "parameter string")
     kept = trusted(readings, flags, drift).collect()
     assert [r.value for r in kept] == [1000.0]
+
+
+def test_drift_day_is_dropped_whole(spark):
+    """R07 is a verdict on the station-day, so no reading of that day feeds the clean AQI."""
+    from datetime import date as d
+
+    from engine.aqi.daily import trusted
+
+    t0 = datetime(2024, 1, 1)
+    rows = [("A", t0 + timedelta(minutes=15 * i), "CO", 1.0, d(2024, 1, 1)) for i in range(8)]
+    rows += [("A", datetime(2024, 1, 2), "CO", 1.0, d(2024, 1, 2))]
+    readings = spark.createDataFrame(rows, SCHEMA)
+    empty_flags = spark.createDataFrame(
+        [], "station_id string, ts_ist timestamp_ntz, parameter string, rule_id string, "
+            "severity string, rule_version int, details string")
+    drift = spark.createDataFrame([("A", t0, "CO")],
+                                  "station_id string, ts_ist timestamp_ntz, parameter string")
+    kept = trusted(readings, empty_flags, drift).collect()
+    assert [r.service_date_ist for r in kept] == [d(2024, 1, 2)]
