@@ -97,7 +97,11 @@ def main() -> None:
         t = time.time()
         flags = (flags.withColumn("year", F.year("ts_ist"))
                  .withColumn("month", F.month("ts_ist")))
-        writer = flags.write.format("delta").partitionBy("year", "month")
+        # One file per month per rule instead of one per shuffle partition: 48 partitions ×
+        # 36 months × 9 rules had grown gold/quality_flags to 12,373 tiny parquet files, which
+        # slows every read. jobs/maintain_lake.py compacts what is already there.
+        writer = (flags.repartition("year", "month").write.format("delta")
+                  .partitionBy("year", "month"))
         if first:
             writer = writer.mode("overwrite").option("replaceWhere", where) \
                 if where != "true" else writer.mode("overwrite")
