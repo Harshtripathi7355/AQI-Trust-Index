@@ -14,15 +14,23 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
 AQI_POLLUTANTS = ["PM2.5", "PM10", "NO2", "SO2", "NH3", "O3", "CO"]
+# Flags that do NOT remove a reading from the clean AQI:
+#   R01  info only, and completeness is handled by the 16-hour rule;
+#   R09  a station-month verdict, not a per-reading one;
+#   R02_ceiling  the analyser saturated at 1000 µg/m³, so the true value is >= 1000. The
+#     reading is censored, not wrong. Dropping it would delete the highest values of the
+#     dirtiest days, pushing the clean AQI down and inflating the headline flip rate. Kept at
+#     1000, which understates those days — a bound in the safe direction.
+KEEP_DESPITE_FLAG = ["R01_completeness", "R09_diurnal", "R02_ceiling"]
 EIGHT_HOUR = {"O3", "CO"}
 DAY = ["station_id", "parameter", "service_date_ist"]
 
 
 def trusted(readings: DataFrame, flags: DataFrame, drift: DataFrame) -> DataFrame:
     """Drop readings with a critical or warning flag, and whole station-days with R07 drift.
-    R09 (a station-month flag) and R01 (info) do not remove readings."""
+    KEEP_DESPITE_FLAG says which flags leave a reading in place, and why."""
     bad = (flags.where(F.col("severity").isin("critical", "warning")
-                       & (F.col("rule_id") != "R09_diurnal"))
+                       & ~F.col("rule_id").isin(KEEP_DESPITE_FLAG))
            .select("station_id", "ts_ist", "parameter").distinct())
     drift_days = drift.select("station_id", "parameter",
                               F.to_date("ts_ist").alias("service_date_ist")).distinct()
