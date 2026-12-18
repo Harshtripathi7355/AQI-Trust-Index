@@ -38,6 +38,48 @@ The earlier failure mode, for the record: the first rule of a run overwrites the
 `replaceWhere`, so an interrupted run leaves only the rules written before it died. That is why
 2024 and 2025 had to be re-run whole rather than topped up.
 
+## Done since (2026-12-18, evening)
+All of steps 1-9 below have now run on the full 2023-2025 history. Rules rebuilt on R05 v4,
+71 tests green, event check passing, lake compacted, trust score built, AQI comparison run,
+figures and key numbers regenerated, serving files exported, README and docs/findings.md
+written.
+
+## What is actually open
+1. **Validation labelling.** The sample is model-labelled, not human-labelled; see the warning
+   at the top of docs/validation.md before quoting any precision figure. `labels.csv` holds the
+   current run; `labels_unsorted_plots.csv` holds an earlier run made against plots with a
+   rendering bug (unsorted series) and is kept only for comparison. After labels exist, run
+   `python scripts/validation_score.py` and write docs/findings.md section 6.
+2. **R06 measures traffic, not faults** (docs/fault_taxonomy.md, 2026-12-18). 62% of its flags
+   are CO and NO2 at kerbside sites with near-perfect validity. The fix is to flag departures
+   from each station's own typical neighbour ratio, as R07 already does for drift, rather than
+   from parity. This is the largest known correctness issue in the project.
+3. **R05 on Diwali is still 4-7x baseline.** Gated at 8x as a regression guard, not a target.
+   The better fix, not built: weight a flag by how far it exceeds what the whole network is
+   doing that hour.
+4. **Dashboard screenshot** for the README (`streamlit run dashboard/app.py`). The app is
+   covered by a smoke test but has not been looked at since the rebuild.
+5. `python -m jobs.maintain_lake --vacuum` would reclaim ~13,600 tombstoned files. **Ask
+   first**: it destroys time travel past the retention window.
+6. **Ask the user before** the all-India download and backfill (heavy on 16 GB, no GPU) and
+   before running Airflow in Docker.
+
+## Hard-won operational notes
+- Run ONE Spark job at a time. Never pytest alongside a job: a Python worker spawn times out
+  ("Failed to connect back") and the job dies after writing some rules.
+- An interrupted `run_rules` leaves a PARTIAL year that looks complete, because the first rule
+  overwrites the whole year with `replaceWhere`. Always audit with
+  `select year, rule_id, count(*) ... group by 1,2` through `delta_scan`, not the job log.
+- Count files with DESCRIBE DETAIL, never `rglob('*.parquet')`: the latter counts tombstoned
+  files and can only rise.
+- `PYTHONUNBUFFERED=1` when redirecting a job log, or it looks hung.
+- On `Failed to delete: D:\tmp\airtrust\blockmgr-...`, `rm -rf /d/tmp/airtrust/blockmgr-*`
+  and retry that year.
+- Three defects this session were invisible to the test suite and found only by looking at
+  output: a README figure of 61 identical dots, a station graded F for having no data, and
+  validation plots drawn as unsorted spaghetti. Look at what you generate.
+
+## The original step list, for reference
 ## Resume in this order (local[4], 6g)
 1. ~~Finish the rebuild.~~ **Done**, see above. If a year ever needs re-running it is
    `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g PYTHONUNBUFFERED=1 \
