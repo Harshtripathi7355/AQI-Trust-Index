@@ -66,3 +66,21 @@ unchanged) followed by an explicit `flush()` and `close()`. It is selected with 
 - **Downgrade Python to 3.11:** would probably avoid #3, but not #1 or #2. It would also mean a
   second interpreter for one project.
 - **Patch `pyspark/worker.py` in the venv:** lost on reinstall and invisible in review.
+
+## 4. Python workers: the laptop's real limit (added 2026-12-18)
+
+Three year-long rules runs died with `Python worker failed to connect back` / `Accept timed
+out`, always at the first stage that touched a frame built by `spark.createDataFrame(list)`.
+A local Python list is shipped to the executor through a *new* Python process, and on Windows
+spawning one is slow; while a second Spark job (a test run) was competing, the connect-back
+exceeded its timeout and the stage failed.
+
+**Decisions:**
+1. Jobs never build a frame from a Python list. The neighbour graph is
+   `silver/station_neighbours.parquet` (written with pyarrow, read with `spark.read`), the
+   parameter catalogue and health rows are `spark.sql` literals. The JVM reads them directly.
+2. `spark.python.authenticate.socketTimeout` is raised to 120s (`AIRTRUST_WORKER_TIMEOUT`).
+3. **One Spark job at a time on this machine.** 12 cores sound like enough for a `local[4]` job
+   plus a test suite; the constraint is process spawning and the 16 GB of RAM, not cores.
+
+Tests follow the same rule: `tests/test_events.py` builds its fixtures with `spark.sql`.
