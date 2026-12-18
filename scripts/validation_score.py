@@ -36,8 +36,10 @@ def main() -> None:
     lab = pd.read_csv(V / "labels.csv")
     d = s.merge(lab, on="id", how="left")
     missing = d.label.isna().sum()
+    # A day flagged by several rules was labelled once; credit it to each of them.
+    per_rule = d.assign(rule=d.rule.str.split("+")).explode("rule")
     rows = []
-    for rule, g in d.groupby("rule"):
+    for rule, g in per_rule.groupby("rule"):
         f, o, u = (g.label == "fault").sum(), (g.label == "ok").sum(), (g.label == "unsure").sum()
         n = f + o
         if rule == "none":
@@ -48,7 +50,7 @@ def main() -> None:
             rows.append((rule, len(g), f, o, u, "precision", f / n if n else math.nan, lo, hi))
     t = pd.DataFrame(rows, columns=["rule", "sampled", "fault", "ok", "unsure", "metric",
                                     "value", "ci_low", "ci_high"])
-    flagged = d[d.rule != "none"]
+    flagged = d[d.rule != "none"]   # whole days, not rule-credits: no double counting
     fk, fn = (flagged.label == "fault").sum(), flagged.label.isin(["fault", "ok"]).sum()
     lo, hi = wilson(fk, fn)
     lines = ["# Validation scores", "",

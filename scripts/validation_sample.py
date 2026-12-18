@@ -69,7 +69,12 @@ def sample(c: duckdb.DuckDBPyConnection) -> pd.DataFrame:
             parameter, day)
         ORDER BY hash(station_id || parameter || cast(day AS varchar) || '{SEED}')
         LIMIT {N_CLEAN}""").df())
-    s = pd.concat(parts, ignore_index=True)
+    # One plot per station-day: two rules often flag the same day, and labelling it twice
+    # wastes effort and invites two different verdicts. The rules are joined with '+', and
+    # validation_score.py credits the day to each of them.
+    s = (pd.concat(parts, ignore_index=True)
+         .groupby(["station_id", "parameter", "day"], as_index=False)
+         .agg(rule=("rule", lambda v: "+".join(sorted(set(v))))))
     s = s.sample(frac=1, random_state=SEED).reset_index(drop=True)
     s.insert(0, "id", [f"v{i:03d}" for i in range(len(s))])
     return s
