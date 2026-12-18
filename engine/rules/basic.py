@@ -123,11 +123,19 @@ def r05_hampel(df: DataFrame, cfg: RuleConfig, edges: DataFrame | None = None) -
     Flags when |x − median| > n_sigmas × 1.4826 × MAD and the gap exceeds min_abs_diff, so a
     quiet series (tiny MAD) does not flag noise. MAD = 0 (flat neighbourhood) is left to R03.
 
-    v2 regional guard (with edges): a citywide event (Diwali) moves every station at once, so a
-    candidate is dropped when its neighbours departed from their own rolling medians in the same
-    direction by at least regional_share as much. Compared in log space, so a station falling to
-    a tenth of normal while its neighbours hold steady is still flagged — a plain ratio
-    comparison silently dropped those.
+    Regional guard (with edges): a citywide event (Diwali) moves every station at once, so a
+    candidate is dropped when its neighbours departed in the same direction by at least
+    regional_share as much. Compared in log space, so a station falling to a tenth of normal
+    while its neighbours hold steady is still flagged — a plain ratio comparison silently
+    dropped those (the v2 bug).
+
+    v4: the guard measures that departure against a *long* baseline median
+    (regional_baseline_hours), not the same ±half_window_hours median used to pick candidates.
+    With the short median a citywide spike sits inside every neighbour's own window and lifts
+    the very median it is compared against, so the neighbours looked unmoved and the guard
+    almost never fired: on Diwali 2024 it dropped 24% of candidates against 9% on an ordinary
+    night. Measured against a ±12 h median, which a 2–3 h event cannot contaminate, it drops
+    81% on Diwali against 22% on an ordinary night.
     """
     p = cfg.params
     secs = int(p["half_window_hours"] * 3600)
@@ -146,14 +154,19 @@ def r05_hampel(df: DataFrame, cfg: RuleConfig, edges: DataFrame | None = None) -
         & (F.col("_dev") > F.coalesce(min_abs, F.lit(0.0))))
     if edges is not None and p.get("regional_share"):
         floor = F.lit(1e-6)
-        lr = F.log(F.greatest(F.col("value"), floor)) - F.log(F.greatest(F.col("_med"), floor))
-        nb = mad.select(F.col("station_id").alias("neighbour_id"), "ts_ist", "parameter",
-                        lr.alias("_nlr"))
+        bsecs = int(p.get("regional_baseline_hours", p["half_window_hours"]) * 3600)
+        wb = (Window.partitionBy("station_id", "parameter").orderBy("_t")
+              .rangeBetween(-bsecs, bsecs))
+        base = mad.withColumn("_bmed", F.percentile_approx("value", 0.5, 200).over(wb))
+        lr = F.log(F.greatest(F.col("value"), floor)) - F.log(F.greatest(F.col("_bmed"), floor))
+        nb = base.select(F.col("station_id").alias("neighbour_id"), "ts_ist", "parameter",
+                         lr.alias("_nlr"))
         keys = ["station_id", "ts_ist", "parameter"]
         regional = (hit.select(*keys).join(F.broadcast(edges), "station_id")
                     .join(nb, ["neighbour_id", "ts_ist", "parameter"])
                     .groupBy(*keys).agg(F.percentile_approx("_nlr", 0.5).alias("_rlr")))
-        hit = hit.join(regional, keys, "left").withColumn("_slr", lr)
+        own = base.select(*keys, lr.alias("_slr"))
+        hit = hit.join(regional, keys, "left").join(own, keys, "left")
         same_way = F.signum("_rlr") == F.signum("_slr")
         regional_event = same_way & (F.abs("_rlr") >= p["regional_share"] * F.abs("_slr"))
         hit = hit.where(F.col("_rlr").isNull() | ~regional_event)

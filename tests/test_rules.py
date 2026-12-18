@@ -166,3 +166,49 @@ def test_r05_v2_still_flags_a_station_that_falls_alone(spark):
                                   "station_id string, neighbour_id string, distance_km double")
     flags = r05_hampel(df, load_rules()["R05_hampel"], edges).collect()
     assert [(f.station_id, f.ts_ist) for f in flags] == [("A", t0 + timedelta(minutes=300))]
+
+
+def test_r05_v4_drops_a_burst_riding_on_a_citywide_rise(spark):
+    """The v3 bug this fixes: the guard judged neighbours against the same +/-3 h median used to
+    pick candidates. During a slow citywide rise every neighbour's short median tracks the rise,
+    so the neighbours look unmoved and the guard never fires. Judged against a +/-12 h median the
+    rise is plainly visible in the neighbours too, and the candidate is dropped as regional.
+    """
+    import copy
+    from datetime import datetime, timedelta
+
+    from engine.rules import load_rules
+    from engine.rules.basic import r05_hampel
+
+    t0 = datetime(2024, 1, 1)
+    n = 240                                   # 60 h at 15 min, so +/-12 h has room
+
+    def level(i: int) -> float:
+        # A 10 h citywide plateau: flat on top, so the +/-3 h MAD stays small and the burst is
+        # still a candidate, but short enough that a +/-12 h median sits well below it.
+        if 110 <= i < 150:
+            return 400.0 + (i % 3)
+        return 60.0 + (i % 3)
+
+    rows = []
+    for s in ["A", "B", "C", "D"]:
+        for i in range(n):
+            v = level(i)
+            if i == 130 and s == "A":
+                v = 1500.0                    # A bursts on top of the shared peak
+            rows.append((s, t0 + timedelta(minutes=15 * i), "PM2.5", v))
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                     "parameter string, value double")
+    edges = spark.createDataFrame([(a, b, 1.0) for a in "ABCD" for b in "ABCD" if a != b],
+                                  "station_id string, neighbour_id string, distance_km double")
+
+    cfg = load_rules()["R05_hampel"]
+    assert cfg.params["regional_baseline_hours"] == 12
+    v4 = {f.station_id for f in r05_hampel(df, cfg, edges).collect()}
+
+    short = copy.deepcopy(cfg)
+    short.params["regional_baseline_hours"] = short.params["half_window_hours"]
+    v3 = {f.station_id for f in r05_hampel(df, short, edges).collect()}
+
+    assert "A" in v3, "the v3 guard should fail to drop this, which is the bug"
+    assert "A" not in v4, "v4 judges the neighbours against a long baseline and drops it"

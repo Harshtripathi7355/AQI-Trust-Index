@@ -27,7 +27,8 @@ from engine.rules.basic import RULES, r05_hampel
 from engine.rules.spatial import r06_spatial, r09_diurnal
 from engine.spark import get_spark
 
-CONTEXT_HOURS = 24      # ≥ the longest look-back of any reading-level rule (R03: 6 h runs)
+CONTEXT_HOURS = 24      # ≥ the longest look-back of any reading-level rule. The binding one is
+                        # now R05 v4, whose regional guard reads a ±12 h baseline median.
 
 
 def period(year: int | None, month: int | None) -> tuple[datetime, datetime] | None:
