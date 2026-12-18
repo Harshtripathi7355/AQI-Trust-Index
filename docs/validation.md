@@ -10,7 +10,31 @@ The sample does not say which rule picked a day, so the labeller is not anchored
 
 Labels go in `docs/validation/labels.csv` as `id,label,note`, with label one of `fault`, `ok` or `unsure`. `scripts/validation_score.py` then computes per-rule precision, a miss-rate estimate from the unflagged days, and 95% Wilson intervals, into `docs/validation/scores.md`.
 
-**Status: not yet labelled.** Blocked on the rules re-run with R05 v2, since labelling against flags that are about to change would waste the effort.
+**Status (2026-12-18): labelled by a model, not by a person.** The rules re-run finished (R05
+reached v4), the sample was regenerated against the final flags, and 106 plots were labelled.
+
+**This matters for what the precision and miss-rate numbers can claim, so read it before
+quoting them.** The protocol above was written for a human labeller, and the value of a human
+label is that it is *independent evidence*: a person looking at a plot does not share the
+assumptions baked into the rules. A model labelling the same plots is not independent in that
+way. It is working from the same written heuristics the rules encode — flat means stuck, a lone
+spike means fault, moving with the neighbours means real — so where a rule's premise is wrong,
+the labeller is likely to be wrong in the same direction and the error will not show up as
+disagreement.
+
+What the exercise still buys, and it is not nothing:
+
+- It catches **gross** failures: a rule firing on plainly normal data, or missing something
+  obvious, will still show up.
+- It gives a **rough** precision figure and a sense of which rules are noisiest.
+- The 30 unflagged days still test for misses, and that part is less assumption-bound: either
+  something visibly wrong is there or it is not.
+
+What it cannot do is settle whether the rules' *premises* are right. For that the plots need a
+person, ideally one who knows these instruments. The labels file records its provenance, and
+any precision figure derived from it should be reported as model-labelled, never as human
+validation. Re-labelling by hand later would strengthen the claim, and the sample is fixed-seed,
+so the two could be compared directly.
 
 ### What counts as a fault
 
