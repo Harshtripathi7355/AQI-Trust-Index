@@ -281,8 +281,10 @@ PM readings flagged in event windows, against late-November 2024 nights (R06 0.3
 
 **R05 is the open problem.** It flags 3–4% of PM readings on every Diwali night, 12–15× its normal rate. A Hampel filter compares a station only with its own last 3 hours, so the citywide firecracker spike looks like a fault.
 
-Fix, R05 v2 (coded and unit-tested on 2026-12-17; not yet re-run on the data): drop an R05 flag when the station's neighbour median also departs from *its* own rolling median by a similar ratio at the same timestamp. That is a regional event, not a sensor fault. Then re-run, and the event check must pass for R05 too.
+Fix, R05 v2/v3 (v2 coded 2026-12-17, corrected to v3 on 2026-12-18 before any full run): drop an R05 flag when the station's neighbour median also departs from *its* own rolling median by a similar ratio at the same timestamp. That is a regional event, not a sensor fault. Then re-run, and the event check must pass for R05 too.
 
 R06 on Diwali 2023 is a marginal fail. Look at it station by station after the R05 fix.
 
 **R05's blind spot, found while writing tests/test_events.py.** A spike lasting longer than the ±3 h window sits inside its own rolling median, so Hampel cannot see it: a station tripling for 4 hours is flagged at the edges at most. Short spikes are R05's job; a sustained wrong level is R03's (if flat), R06's (if neighbours disagree) or R07's (if it lasts days). Worth stating because it shapes what R05's precision can mean.
+
+**R05 v3 (2026-12-18).** v2's regional guard compared the station's `value / rolling median` with its neighbours' and dropped the flag when the neighbours' ratio was at least half the station's. For a station falling *below* its neighbours that comparison inverts: a station collapsing to a tenth of normal has a ratio of 0.1, its steady neighbours have about 1.0, and 1.0 ≥ 0.5 × 0.1 held, so the flag was discarded. Every downward excursion was silently lost. v3 compares log-ratios and drops a flag only when the neighbours moved **in the same direction** by at least `regional_share` as much. Caught by code review before any full run, and now covered by a test.

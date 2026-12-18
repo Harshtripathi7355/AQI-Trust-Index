@@ -123,9 +123,11 @@ def r05_hampel(df: DataFrame, cfg: RuleConfig, edges: DataFrame | None = None) -
     Flags when |x − median| > n_sigmas × 1.4826 × MAD and the gap exceeds min_abs_diff, so a
     quiet series (tiny MAD) does not flag noise. MAD = 0 (flat neighbourhood) is left to R03.
 
-    v2 regional guard (with edges): a citywide event (Diwali) lifts every station at once, so a
-    candidate is dropped when its neighbours' median departure ratio value/rolling-median at the
-    same timestamp is at least regional_share × the station's own ratio.
+    v2 regional guard (with edges): a citywide event (Diwali) moves every station at once, so a
+    candidate is dropped when its neighbours departed from their own rolling medians in the same
+    direction by at least regional_share as much. Compared in log space, so a station falling to
+    a tenth of normal while its neighbours hold steady is still flagged — a plain ratio
+    comparison silently dropped those.
     """
     p = cfg.params
     secs = int(p["half_window_hours"] * 3600)
@@ -143,16 +145,18 @@ def r05_hampel(df: DataFrame, cfg: RuleConfig, edges: DataFrame | None = None) -
         & (F.col("_dev") > p["n_sigmas"] * 1.4826 * F.col("_mad"))
         & (F.col("_dev") > F.coalesce(min_abs, F.lit(0.0))))
     if edges is not None and p.get("regional_share"):
-        ratio = F.col("value") / F.greatest(F.col("_med"), F.lit(1e-6))
+        floor = F.lit(1e-6)
+        lr = F.log(F.greatest(F.col("value"), floor)) - F.log(F.greatest(F.col("_med"), floor))
         nb = mad.select(F.col("station_id").alias("neighbour_id"), "ts_ist", "parameter",
-                        ratio.alias("_nr"))
+                        lr.alias("_nlr"))
         keys = ["station_id", "ts_ist", "parameter"]
         regional = (hit.select(*keys).join(F.broadcast(edges), "station_id")
                     .join(nb, ["neighbour_id", "ts_ist", "parameter"])
-                    .groupBy(*keys).agg(F.percentile_approx("_nr", 0.5).alias("_rr")))
-        hit = (hit.join(regional, keys, "left").withColumn("_sr", ratio)
-               .where(F.col("_rr").isNull()
-                      | (F.col("_rr") < p["regional_share"] * F.col("_sr"))))
+                    .groupBy(*keys).agg(F.percentile_approx("_nlr", 0.5).alias("_rlr")))
+        hit = hit.join(regional, keys, "left").withColumn("_slr", lr)
+        same_way = F.signum("_rlr") == F.signum("_slr")
+        regional_event = same_way & (F.abs("_rlr") >= p["regional_share"] * F.abs("_slr"))
+        hit = hit.where(F.col("_rlr").isNull() | ~regional_event)
     return to_flags(hit, cfg, F.struct(F.col("value"), F.col("_med").alias("median"),
                                        F.col("_mad").alias("mad")))
 

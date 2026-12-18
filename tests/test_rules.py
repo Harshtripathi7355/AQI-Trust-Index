@@ -142,3 +142,27 @@ def test_r05_v2_ignores_citywide_spike(spark):
     flags = r05_hampel(df, load_rules()["R05_hampel"], edges).collect()
     # A, B, C: neighbours spiked too → regional, dropped. E: its neighbour D stayed flat → kept.
     assert sorted({f.station_id for f in flags}) == ["E"]
+
+
+def test_r05_v2_still_flags_a_station_that_falls_alone(spark):
+    """The regional guard must not swallow downward excursions: comparing plain ratios made
+    a station dropping to a tenth of normal look like a shared event."""
+    from datetime import datetime, timedelta
+
+    from engine.rules import load_rules
+    from engine.rules.basic import r05_hampel
+
+    t0 = datetime(2024, 1, 1)
+    rows = []
+    for s in ["A", "B", "C", "D"]:
+        for i in range(40):
+            v = 300.0 + (i % 5)
+            if i == 20 and s == "A":
+                v = 20.0                       # A alone collapses; neighbours hold steady
+            rows.append((s, t0 + timedelta(minutes=15 * i), "PM2.5", v))
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                     "parameter string, value double")
+    edges = spark.createDataFrame([(a, b, 1.0) for a in "ABCD" for b in "ABCD" if a != b],
+                                  "station_id string, neighbour_id string, distance_km double")
+    flags = r05_hampel(df, load_rules()["R05_hampel"], edges).collect()
+    assert [(f.station_id, f.ts_ist) for f in flags] == [("A", t0 + timedelta(minutes=300))]
