@@ -1,5 +1,7 @@
 # AirTrust: can you trust this AQI?
 
+[![ci](https://github.com/Harshtripathi7355/AQI-Trust-Index/actions/workflows/ci.yml/badge.svg)](https://github.com/Harshtripathi7355/AQI-Trust-Index/actions/workflows/ci.yml)
+
 A transparent **reliability score for India's air-quality monitoring stations**. AirTrust automatically detects stuck sensors, physically impossible readings, gaps and calibration drift in CPCB data, scores each station, and re-computes AQI on trusted data only to measure **how often the official AQI category changes**.
 
 > AirTrust does not claim that CPCB is wrong. It publishes reproducible data-quality signals, and every flag carries its rule, reason and evidence.
@@ -111,4 +113,4 @@ What this project does **not** establish:
 
 ## Data licence and attribution
 
-Air-quality data comes from the [india-cpcb-aqi](https://github.com/Vonter/india-cpcb-aqi) dataset by Vonter, sourced from the Central Pollution Control Board (CPCB) and made available under the [Open Database License (ODbL) 1.0](http://opendatacommons.org/licenses/odbl/1.0/). Some individual contents are under copyright by CPCB. Any derived database published by this project is offered under the same ODbL terms.
+Code: MIT ([LICENSE](LICENSE)). Air-quality data comes from the [india-cpcb-aqi](https://github.com/Vonter/india-cpcb-aqi) dataset by Vonter, sourced from the Central Pollution Control Board (CPCB) and made available under the [Open Database License (ODbL) 1.0](http://opendatacommons.org/licenses/odbl/1.0/). Some individual contents are under copyright by CPCB. Any derived database published by this project is offered under the same ODbL terms.
