@@ -368,3 +368,30 @@ validation step is what adjudicates the rest.
 One caution for anyone repeating this: a first pass used a placeholder `min_abs_diff` of 10
 instead of the configured 100/200, which inflated the candidate count and made ±12 h look far
 weaker than it is. The thresholds have to match the rule.
+
+## R05 v4 on real data: the event check passes (2026-12-18)
+
+2024 was rebuilt with v4 first, on purpose: it holds both the Diwali window and the
+late-November baseline nights, so it settles the question before spending an hour on the other
+two years. And because only 2024 was rebuilt, the run is a controlled comparison — 2023 and 2025
+still carried v3 flags, and their numbers did not move at all.
+
+| Window | v3 | v4 | × baseline |
+|---|---:|---:|---:|
+| Diwali 2024 | 3.537% | **0.905%** | 15.8× → **4.0×** |
+| Stubble peak 2024 | 0.648% | **0.392%** | 2.9× → **1.8×** |
+| baseline (late Nov 2024 nights) | 0.252% | 0.224% | — |
+| Diwali 2023 (not rebuilt) | 2.698% | 2.698% | unchanged |
+| Diwali 2025 (not rebuilt) | 2.617% | 2.617% | unchanged |
+
+Over the whole of 2024, R05 goes 22,734 (v1) → 20,934 (v3) → 18,938 (v4), a 0.058% flag rate.
+The whole-year figure moves only 9.5%, while the Diwali figure falls by 74%. That contrast is
+the point: a guard aimed at region-wide events should barely touch an ordinary year and should
+gut the events, and the year-level number alone would have hidden whether it worked. It was
+exactly this that made v3's uniform ~8% annual reduction look like success.
+
+R05 is no longer the open problem. **R06 on Diwali 2023 is**, still at 0.955% against a 0.300%
+baseline and the only remaining FAIL. A spatial rule firing on the one night when firecracker
+plumes are genuinely local is not obviously wrong — plumes are a real, local phenomenon — so the
+question is whether those flags cluster at a few stations (a microsite effect) or spread across
+the network (an event effect). That is the next thing to look at, station by station.
