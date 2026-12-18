@@ -99,4 +99,9 @@ The CPCB report leaves three things open; the choices made here:
 2. **Severe band.** It is open-ended. The Very Poor slope is extended and capped at 500.
 3. **Rounding.** Round half up.
 
+4. **8-hour windows do not cross midnight.** For O3 and CO the daily sub-index uses the
+   largest 8-hour running mean *within* the IST day (windows with at least 6 hours of data).
+   CPCB's running mean would also cover windows starting the previous evening. Both peaks are
+   afternoon phenomena, so the difference is small, but a late-evening CO peak is understated.
+
 Validity rules: a sub-index needs at least 16 hours of data; an AQI needs at least 3 sub-indices, one of them PM2.5 or PM10. Breakpoints are in `seeds/aqi_breakpoints.csv`.
