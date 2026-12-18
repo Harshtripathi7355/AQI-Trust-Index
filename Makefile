@@ -6,7 +6,7 @@ MASTER ?= local[4]
 MEM ?= 6g
 SPARK_ENV = AIRTRUST_SPARK_MASTER=$(MASTER) AIRTRUST_DRIVER_MEMORY=$(MEM) PYTHONIOENCODING=utf-8
 
-.PHONY: setup lint test ingest silver rules drift trust aqi serve dashboard live events benchmark validate all clean-bench
+.PHONY: setup lint test ingest silver contract rules drift trust aqi serve dashboard live events benchmark validate all clean-bench
 
 setup:            ## install the package and fetch the Spark jars
 	$(PY) -m pip install -e ".[dev,dashboard]"
@@ -23,6 +23,9 @@ ingest:           ## raw files -> Bronze (hard links + manifest)
 
 silver:           ## Bronze -> Silver, data contract first
 	$(SPARK_ENV) $(PY) -m jobs.bronze_to_silver
+
+contract:         ## run the data contract against the stored Silver table
+	$(SPARK_ENV) $(PY) -m jobs.check_contract $(if $(YEAR),--year $(YEAR),)
 
 rules:            ## rules for one year (YEAR=2024) or add MONTH=11
 	$(SPARK_ENV) $(PY) -m jobs.run_rules --year $(YEAR) $(if $(MONTH),--month $(MONTH),)

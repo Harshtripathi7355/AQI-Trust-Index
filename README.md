@@ -64,6 +64,7 @@ python scripts/setup_spark.py                  # Delta + helper jars, SHA-1 chec
 python scripts/download_data.py                # 2023–2025 source files
 python -m jobs.bronze_ingest
 python -m jobs.bronze_to_silver                # runs the data contract first
+python -m jobs.check_contract --year 2024      # re-check the contract against what is stored
 python -m jobs.run_rules --year 2024           # or --year 2024 --month 11 (incremental)
 python -m jobs.run_drift
 python -m jobs.build_trust --year 2024
