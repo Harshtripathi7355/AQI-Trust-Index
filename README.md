@@ -96,7 +96,7 @@ Thresholds live in `config/rules.yaml`; this table is generated from it by `scri
 | [docs/validation.md](docs/validation.md) | How the rules are checked: labelling protocol and the event test |
 | [docs/benchmark.md](docs/benchmark.md) | Spark vs DuckDB on the same transform |
 | [docs/live_feed.md](docs/live_feed.md) | Live-feed coverage, and the stations the history cannot score |
-| [docs/adr/](docs/adr/) | Architecture decisions: Windows Spark, Delta over Parquet, rules over ML, partitioning |
+| [docs/adr/](docs/adr/) | Architecture decisions: Windows Spark, Delta over Parquet, rules over ML, partitioning, spatial baselines over parity, what validation can establish |
 
 ## How to run
 

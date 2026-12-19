@@ -549,3 +549,36 @@ R06 v2 made, caught this time before shipping.
 The threshold is provisional. It was chosen from the distribution and from three known cases,
 which is not the same as being validated: R10 needs its own sample of ten labelled days like
 every other rule.
+
+
+## R06 v3 measured (2026-12-19)
+
+The fix proposed in the section above, built and measured on November 2024 by running both
+versions over the same month in memory, writing nothing to the lake, so the comparison is exact.
+
+| | v2 (vs parity) | v3 (vs own baseline) | v3 + hour of day |
+|---|---:|---:|---:|
+| All flags | 7,245 | 4,790 | **3,144** |
+| CO | 1,880 | 1,326 | 924 |
+| NO2 | 1,642 | 743 | **461** |
+| O3 | 2,543 | 2,021 | 1,213 |
+| PM10 | 441 | 236 | 149 |
+| PM2.5 | 739 | 464 | 397 |
+| ITO (site_117) NO2 | 349 | 259 | **141** |
+
+NO2 falling hardest (−72%) is the signature to look for: it is the kerbside gas where siting
+offsets dominate, so it is where a parity comparison was most wrong.
+
+**Why the hour-of-day key was added.** With a flat monthly baseline ITO's NO2 fell only 26%
+against 55% for NO2 overall. A kerbside station is not uniformly 3x its neighbours — it is
+about 3x in the morning peak and near parity at 03:00 — so a single monthly scalar leaves the
+peaks still flagged. Keying the baseline by hour as well as month absorbs that. It does not
+steal R09's job: R09 asks whether the diurnal *shape* disagrees with the neighbours, and R06
+now simply stops asking the same question badly.
+
+**The hole this leaves, stated plainly.** A station that is wrong in the *same way* for a whole
+month has its error absorbed into that month's baseline and becomes invisible to R06 by
+construction. That is R07's job, and R07 needs months of history to do it, so a freshly
+installed or freshly broken station is covered by neither for its first month. Buckets with
+fewer than `min_baseline_points` readings fall back to parity, which is v2 behaviour and v2's
+defect; sparse station-parameter-months are therefore still measuring siting.
