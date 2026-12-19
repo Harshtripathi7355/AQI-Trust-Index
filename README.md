@@ -62,7 +62,7 @@ data.gov.in live snapshot (hourly) ─► Bronze JSON ─► silver.live_reading
 | `R03_flatline` v2 | warning | a value repeated for hours (stuck sensor), resolution-aware | min_hours 6.0 |
 | `R04_pm25_gt_pm10` v1 | critical | PM2.5 above PM10, which is physically impossible | tolerance 0.1 |
 | `R05_hampel` v4 | warning | a spike its own neighbours did not see | n_sigmas 5.0 |
-| `R06_spatial` v2 | warning | a reading far from its neighbours at the same minute | z_threshold 5.0, min_ratio 3.0 |
+| `R06_spatial` v3 | warning | a reading far from its neighbours at the same minute | z_threshold 5.0, min_ratio 3.0 |
 | `R07_drift` v2 | warning | a sustained offset from neighbours, with the season removed | min_ratio 1.5 |
 | `R09_diurnal` v2 | warning | a daily shape inverted against its neighbours' | min_hours 20, max_corr -0.2 |
 

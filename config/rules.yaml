@@ -70,7 +70,7 @@ rules:
       max_corr: -0.2        # v2: clearly anti-correlated only (v1 0.3 flagged flat NO2)
 
   - id: R06_spatial
-    version: 2
+    version: 3
     severity: warning
     applies_to: [PM2.5, PM10, NO2, O3, CO]
     # Robust z = (x - neighbour median) / (1.4826 × neighbour MAD). Both conditions must hold,
@@ -79,11 +79,19 @@ rules:
     # min_abs_diff (in each parameter's unit_std): at low concentrations a 3x ratio is routine
     # (roadside vs park O3, NO2), so a flag also needs a difference that matters. v1 on Nov 2024
     # without it: O3 11.5k, NO2 6.6k, CO 3.9k flags, typically 53 vs 12 µg/m³ for O3.
+    # v3: compare against each station's usual relation to its neighbours that month, not
+    # against parity. At parity R06 mostly measured siting -- 62% of its flags were kerbside CO
+    # and NO2 at stations whose own data was clean (validity 0.999), and a blind labelled sample
+    # put its precision at 56%. The baseline is the median log-ratio over the
+    # station-parameter-month; R07 separately asks whether that baseline is itself moving.
     params:
       min_neighbours: 3
       z_threshold: 5.0
       min_ratio: 3.0
       min_abs_diff: {PM2.5: 100, PM10: 200, NO2: 100, O3: 100, CO: 2.0}
+      offset: {PM2.5: 10, PM10: 20, NO2: 10, O3: 10, CO: 0.3}   # as R07, damps low-conc ratios
+      baseline_by_hour: true     # the offset is diurnal: ~3x at the morning peak, ~1x at 03:00
+      min_baseline_points: 40    # ~10 days of that hour of day before a baseline is trusted
 
 neighbours:
   radius_km: 10

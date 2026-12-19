@@ -84,3 +84,35 @@ def test_r09_flags_shifted_diurnal_shape(spark):
                                   "station_id string, neighbour_id string, distance_km double")
     flags = r09_diurnal(df, load_rules()["R09_diurnal"], edges).collect()
     assert [f.station_id for f in flags] == ["A"]
+
+
+def test_r06_v3_ignores_a_steady_offset_but_catches_a_departure(spark):
+    """A kerbside station reliably reading 3x its neighbours is a siting fact, not a fault, and
+    v2 flagged it every time. v3 compares against the station's own usual relation, so the
+    steady offset is unremarkable and only a departure from it fires."""
+    from datetime import datetime, timedelta
+
+    from engine.rules import load_rules
+    from engine.rules.spatial import r06_spatial
+
+    t0 = datetime(2024, 1, 1)
+    n = 96 * 20            # 20 days, so every hour-of-day bucket clears min_baseline_points
+    spike_at = 96 * 10
+    rows = []
+    for i in range(n):
+        base = 40.0 + (i % 7)
+        for s_id in ["B", "C", "D"]:                  # neighbours sit at the background
+            rows.append((s_id, t0 + timedelta(minutes=15 * i), "NO2", base))
+        mult = 3.0 if i != spike_at else 12.0         # A is always 3x; once it jumps to 12x
+        rows.append(("A", t0 + timedelta(minutes=15 * i), "NO2", base * mult))
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                     "parameter string, value double")
+    edges = spark.createDataFrame([(a, b, 1.0) for a in "ABCD" for b in "ABCD" if a != b],
+                                  "station_id string, neighbour_id string, distance_km double")
+
+    cfg = load_rules()["R06_spatial"]
+    assert cfg.params["offset"]["NO2"] == 10
+    flags = r06_spatial(df, cfg, edges).collect()
+    hits = {(f.station_id, f.ts_ist) for f in flags}
+    assert hits == {("A", t0 + timedelta(minutes=15 * spike_at))}, (
+        "only the departure from A's own 3x baseline should flag, not the baseline itself")
