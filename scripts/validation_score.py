@@ -53,7 +53,15 @@ def main() -> None:
     flagged = d[d.rule != "none"]   # whole days, not rule-credits: no double counting
     fk, fn = (flagged.label == "fault").sum(), flagged.label.isin(["fault", "ok"]).sum()
     lo, hi = wilson(fk, fn)
+    # This file is the most quotable artifact in the repo, so its provenance travels with it
+    # rather than living one document away.
     lines = ["# Validation scores", "",
+             "> **These labels were produced by a model, not a person.** A model works from the",
+             "> same heuristics the rules encode, so where a rule's premise is wrong both tend to",
+             "> fail the same way and it shows up as agreement rather than disagreement. Treat",
+             "> these as a smoke test, not a certification, and read the caveat at the top of",
+             "> [../validation.md](../validation.md) before quoting any figure here.",
+             "",
              f"{len(d)} station-days sampled, {missing} unlabelled.", "",
              "| Rule | Sampled | Fault | OK | Unsure | Metric | Value | 95% CI |",
              "|---|---|---|---|---|---|---|---|"]

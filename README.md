@@ -62,10 +62,11 @@ data.gov.in live snapshot (hourly) ─► Bronze JSON ─► silver.live_reading
 | `R02_ceiling` v1 | warning | readings pinned at the analyser's 1000 µg/m³ ceiling | ceiling 1000.0 |
 | `R03_flatline` v2 | warning | a value repeated for hours (stuck sensor), resolution-aware | min_hours 6.0 |
 | `R04_pm25_gt_pm10` v1 | critical | PM2.5 above PM10, which is physically impossible | tolerance 0.1 |
-| `R05_hampel` v4 | warning | a spike its own neighbours did not see | n_sigmas 5.0 |
-| `R06_spatial` v3 | warning | a reading far from its neighbours at the same minute | z_threshold 5.0, min_ratio 3.0 |
+| `R05_hampel` v4 | warning | a spike its own neighbours did not see | n_sigmas 5.0, regional_baseline_hours 12 |
+| `R06_spatial` v3 | warning | a reading further from its neighbours than that station usually is, for that month and hour | z_threshold 5.0, min_ratio 3.0 |
 | `R07_drift` v2 | warning | a sustained offset from neighbours, with the season removed | min_ratio 1.5 |
 | `R09_diurnal` v2 | warning | a daily shape inverted against its neighbours' | min_hours 20, max_corr -0.2 |
+| `R10_damped` v1 | warning | a day that barely moves while its neighbours do | max_damping 0.15 |
 
 R08 (timestamps) is not a flag: the source labels IST as UTC, and Silver fixes it once, with the evidence in [docs/fault_taxonomy.md](docs/fault_taxonomy.md).
 <!-- rules:end -->
