@@ -38,11 +38,23 @@ The earlier failure mode, for the record: the first rule of a run overwrites the
 `replaceWhere`, so an interrupted run leaves only the rules written before it died. That is why
 2024 and 2025 had to be re-run whole rather than topped up.
 
-## Done since (2026-12-18, evening)
-All of steps 1-9 below have now run on the full 2023-2025 history. Rules rebuilt on R05 v4,
-71 tests green, event check passing, lake compacted, trust score built, AQI comparison run,
-figures and key numbers regenerated, serving files exported, README and docs/findings.md
-written.
+## Done since (2026-12-19)
+R06 v3 (per-station-parameter-month-and-hour neighbour baseline) and the new R10 (damped
+variance) are built and the whole 2023-2025 history was rebuilt on them, then the full
+downstream chain re-ran via `scripts/refresh_all.sh`. Current state:
+
+| | |
+|---|---|
+| Flags | 262,167 total. R06 83,089 (was 192,227 under v2, -57%), R03 60,059, R05 46,671, R01 39,118, R02_zero_run 20,726, R04 7,893, R10 3,832, R02_ceiling 709, R09 70 |
+| Trust | 360,942 station-parameter-days (NH3 no longer scored), mean 95.3; A 329,001 / B 26,427 / C 624 / D 188 / F 4,702 |
+| AQI flips | 1,576 of 59,738 (2.64%), 1,539 down / 37 up; 221 days lose validity |
+| Event check | all five events PASS; baseline R06 0.114%, R05 0.224% |
+| Lake | quality_flags compacted 306 -> 36 active files (4.2 MB) |
+
+Earlier numbers (3.16% flips, 411,637 trust rows, mean 95.5) are superseded; docs are updated.
+
+**Open after this run:** `scores.md`'s R06 row describes v2 and is superseded; the validation
+sample covers neither R06 v3 nor R10, so both need re-sampling and re-labelling.
 
 ## What is actually open
 1. **Validation labelling.** The sample is model-labelled, not human-labelled; see the warning
@@ -50,10 +62,11 @@ written.
    current run; `labels_unsorted_plots.csv` holds an earlier run made against plots with a
    rendering bug (unsorted series) and is kept only for comparison. After labels exist, run
    `python scripts/validation_score.py` and write docs/findings.md section 6.
-2. **R06 measures traffic, not faults** (docs/fault_taxonomy.md, 2026-12-18). 62% of its flags
-   are CO and NO2 at kerbside sites with near-perfect validity. The fix is to flag departures
-   from each station's own typical neighbour ratio, as R07 already does for drift, rather than
-   from parity. This is the largest known correctness issue in the project.
+2. ~~**R06 measures traffic, not faults.**~~ **Fixed** as R06 v3 (2026-12-19): the rule now
+   baselines each station-parameter's median log-ratio to its neighbours by month *and* hour of
+   day and flags departures from that, not from parity. Flags fell 61% / 57% / 49% across the
+   three years; NO2 fell 72%. See ADR 0005 and docs/fault_taxonomy.md. What is still open is
+   **validating it** — the labelled sample describes v2.
 3. **R05 on Diwali is still 4-7x baseline.** Gated at 8x as a regression guard, not a target.
    The better fix, not built: weight a flag by how far it exceeds what the whole network is
    doing that hour.

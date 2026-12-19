@@ -36,7 +36,9 @@ Each point lost can be traced to a rule and a reading: "−20 because 24 of 48 r
 ## First run on real data, and a grading problem it exposed (2026-12-18)
 
 411,637 station-parameter-days across 2023–2025. Mean score 95.5. Grades: A 379,348 (92.2%),
-B 26,444, C 453, D 108, F 5,284.
+B 26,444, C 453, D 108, F 5,284. *(Numbers in this dated section are the first run's, kept as
+written. The current run, after critical was reweighted to 3x and NH3 dropped from scoring, is
+360,942 station-parameter-days, mean 95.3: A 329,001, B 26,427, C 624, D 188, F 4,702.)*
 
 **The distribution is bimodal, and that is a clue, not a feature.** F is almost entirely
 "too little data to judge": those days average 0.194 completeness with validity and consistency
@@ -55,7 +57,7 @@ misses one entirely:
 |---|---:|---|
 | site_5395 PM2.5 2024 (1,876 R04 flags) | 81.6 | surfaced — 53 graded C/D/F, 2nd worst in the network |
 | site_1429 CO (314 R07 drift days) | 88.8–92.2 | mildly surfaced |
-| site_111 PM2.5 2023 (1,636 R04 flags) | **95.3** | **missed — the network mean is 95.5** |
+| site_111 PM2.5 2023 (1,636 R04 flags) | **94.5** | **missed — the network mean is 95.3** |
 
 site_111's flags are concentrated on 41 of its 337 days, so an annual average hides them. But the
 deeper issue shows up when the days themselves are examined: **770 station-days that contain a

@@ -252,7 +252,10 @@ Share of all readings flagged, per year:
 | R02 zero run (critical) | 8,771 (0.028%) | 6,947 (0.021%) | 5,008 (0.017%) |
 | R03 flatline (warning) | 24,962 (0.079%) | 21,465 (0.066%) | 13,632 (0.047%) |
 | R04 PM2.5 > PM10 (critical) | 3,181 (0.010%) | 4,275 (0.013%) | 437 (0.001%) |
-| R06 spatial (warning) | 86,339 (0.274%) | 62,306 (0.191%) | 43,582 (0.149%) |
+| R05 hampel (warning) | 16,096 (0.051%) | 18,938 (0.058%) | 11,637 (0.040%) |
+| R06 spatial v3 (warning) | 33,889 (0.108%) | 27,036 (0.083%) | 22,164 (0.076%) |
+| R09 diurnal (warning) | 25 | 26 | 19 |
+| R10 damped (warning, per station-day) | 1,368 | 1,355 | 1,109 |
 
 Every rule flags less each year, so the network seems to be getting cleaner. R04 falls about 10× in 2025, which needs a look before it is believed.
 
@@ -318,7 +321,8 @@ R06 on Diwali 2023 is a marginal fail. Look at it station by station after the R
 **R05 v3 on 2024 (2026-12-18).** 20,934 flags, 0.064% of readings, against v1's 22,734 (0.070%).
 The same ~8% reduction as 2023, which is reassuring: the guard is not year-specific. The rest of
 2024's rules came out unchanged from the earlier run, so the rebuild is reproducible —
-R01 13,451, R02_ceiling 301, R02_zero_run 6,947, R03 21,465, R04 4,275, R06 62,306, R09 26.
+R01 13,451, R02_ceiling 301, R02_zero_run 6,947, R03 21,465, R04 4,275, R05 18,938,
+R06 27,036, R09 26, R10 1,355.
 R09 finding only 26 inverted station-months in a full year, against 2 in a single November, is
 the expected order of magnitude.
 

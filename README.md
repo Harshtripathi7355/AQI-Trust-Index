@@ -17,7 +17,7 @@ fire" into "the rules are right". Resume notes: `NEXT_SESSION.md`.
 ## Headline finding
 
 Dropping readings that fail the quality rules changes the daily AQI **category** on
-**3.16%** of station-days — and **1,849 of those 1,886 changes are to a better category,
+**2.64%** of station-days — and **1,539 of those 1,576 changes are to a better category,
 against 37 to a worse one.**
 
 The faults this project detects are overwhelmingly high-biased: spikes, stuck ceilings,
@@ -33,9 +33,9 @@ boundary can trigger a public health response. Full numbers and caveats:
 | Readings processed (long format, Delhi NCR 2023–2025) | 93.4 M |
 | Stations | 62 (61 with coordinates) |
 | Rules | R01–R07, R09, R10 as flags; R08 (timestamps) fixed in Silver. Thresholds in `config/rules.yaml` |
-| Flagged readings | 367,473 (0.39% of all readings) |
-| Trust scores | 411,637 station-parameter-days, mean 95.5 |
-| AQI category flips when cleaned | 3.16% of station-days, 98% of them downward |
+| Flagged readings | 262,167 (0.28% of all readings) |
+| Trust scores | 360,942 station-parameter-days, mean 95.3 |
+| AQI category flips when cleaned | 2.64% of station-days, 98% of them downward |
 | Our daily NAQI vs CPCB's published daily mean | correlation 0.924, median difference +1.0 |
 | Bronze→Silver, Delhi 2024 | DuckDB 44.8 s vs Spark 231.8 s, identical 32,616,535 rows |
 | Tests | 71, green in GitHub Actions; `ruff` clean |
