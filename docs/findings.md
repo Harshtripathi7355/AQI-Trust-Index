@@ -159,7 +159,8 @@ Ten days per rule is a small sample and the intervals say so: nothing here disti
 from 80%. What the numbers do support is a ranking, and the ranking is informative.
 
 **The rules that look at one reading are reliable.** R02 and R03 ask a self-contained question —
-is this value stuck, zero, or pinned at a ceiling — and they are right essentially every time.
+is this value stuck, zero, or pinned at a ceiling — and showed no errors across ten sampled
+days each. Ten days cannot support more than that.
 R04 is close behind, and its two errors are both the known low-concentration case where PM2.5
 and PM10 are near enough for noise to invert them harmlessly.
 
@@ -167,25 +168,28 @@ and PM10 are near enough for noise to invert them harmlessly.
 labeller's own notes explain R06 without prompting: a large group of days sit 2–5x above or
 below their neighbours for 72 hours straight while keeping a perfectly normal, noisy, diurnal
 shape. It called them `ok`. That is exactly the microsite population identified independently
-from the flag counts — kerbside CO and NO2 at ITO, Anand Vihar, IGI. **Two different methods, a
-hand-labelled sample and a concentration analysis, found the same defect.**
+from the flag counts — kerbside CO and NO2 at ITO, Anand Vihar, IGI. A model-labelled sample and a concentration analysis point the same way. They are **not
+independent** evidence — both read the same flag population — but the agreement is what a
+microsite effect would produce.
 
 **R07's 22% is not a measure of R07.** It is an artifact of the protocol. Each plot shows three
 days; R07 detects calibration drift across *months*. Inside a 3-day window a drifting sensor
 looks exactly like a steady offset, so the labeller called 7 of 10 R07 days `ok` — correctly,
 on the evidence it was given. Checking one of them directly settles it: site_118's NO2, labelled
 `ok` as "a constant ~5x offset", has a monthly ratio to its neighbours of 0.33, then 3.02, then
-0.27, then 2.20, then 2.69. That is a tenfold swing in its relationship to its neighbours. R07
-is right and the validation could not see it. **A month-scale rule needs a month-scale plot**;
+0.27, then 2.20, then 2.69. That is a tenfold swing in its relationship to its neighbours. The protocol could not see what R07 is looking
+for. One re-checked day does not prove the rule correct; it does show the test was incapable. **A month-scale rule needs a month-scale plot**;
 until the protocol provides one, R07's precision here should be disregarded rather than quoted.
 
 **What the misses point at.** All three missed days are NO2, and all three show the same shape:
 a smooth, low-amplitude, almost perfectly repeating oscillation, or a square-wave plateau with
 flat tops, while the neighbours swing freely. The labeller described it as "a sensor outputting
 a canned pattern". No rule catches it: R03 does not fire because the value is not constant, and
-R06 does not fire because the level is plausible. A rule for *implausibly regular* behaviour —
-low variance in the residual against neighbours, or an autocorrelation test — is the clearest
-gap this exercise found, and it is not built.
+R06 does not fire because the level is plausible. A rule for *implausibly regular* behaviour was the
+clearest gap this exercise found, and it is **now built as R10** (see
+[fault_taxonomy.md](fault_taxonomy.md)), measuring the day's variability against the
+neighbours'. Two honest consequences: its threshold was chosen from these very three days, so
+this sample cannot validate it, and the 11% miss rate cannot be re-used to credit it.
 
 ## Caveats
 
@@ -193,7 +197,7 @@ gap this exercise found, and it is not built.
   so its high NO2 is plausibly real. Persistent station-level offsets are reported as `info`
   and never dominate the trust score.
 - **No ground truth.** There is no reference-grade co-located instrument to check against. The
-  validation in section 6 is a human reading plots, which measures plausibility, not accuracy.
+  validation in section 6 is a *model* reading plots, which measures plausibility, not accuracy.
 - **Absence is not a fault.** 32 of the live stations have no history in the archive files at
   all; they are missing from the source, not broken.
 - **The index ranks, it does not certify.** A low score means "look at this station", not

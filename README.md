@@ -8,7 +8,8 @@ A transparent **reliability score for India's air-quality monitoring stations**.
 
 **Status (2026-12-18):** Phases 0–6 built and run on the full 2023–2025 Delhi NCR history.
 The trust score and the AQI comparison have both been computed; the remaining open item is the
-hand-labelled validation sample (`docs/validation/HOW_TO_LABEL.md`), which turns "the rules
+validation sample, which was labelled by a model rather than a person
+(`docs/validation/HOW_TO_LABEL.md`); a human pass is what would turn "the rules
 fire" into "the rules are right". Resume notes: `NEXT_SESSION.md`.
 
 ![overview](docs/figures/overview.png)
@@ -31,7 +32,7 @@ boundary can trigger a public health response. Full numbers and caveats:
 |---|---|
 | Readings processed (long format, Delhi NCR 2023–2025) | 93.4 M |
 | Stations | 62 (61 with coordinates) |
-| Rules | R01–R07, R09 as flags; R08 (timestamps) fixed in Silver. Thresholds in `config/rules.yaml` |
+| Rules | R01–R07, R09, R10 as flags; R08 (timestamps) fixed in Silver. Thresholds in `config/rules.yaml` |
 | Flagged readings | 367,473 (0.39% of all readings) |
 | Trust scores | 411,637 station-parameter-days, mean 95.5 |
 | AQI category flips when cleaned | 3.16% of station-days, 98% of them downward |
@@ -125,7 +126,7 @@ On a laptop: `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g`. Add `PY
 What this project does **not** establish:
 
 - **Scope.** Delhi NCR's 62 stations, 2023–2025. Nothing here generalises to all of India yet; the all-India backfill is Phase 5 work.
-- **No ground truth.** Nobody publishes a list of when a CPCB analyser was broken. The labels in `docs/validation/` are a reading of plots by the author, so precision and recall come with wide confidence intervals on about 100 station-days.
+- **No ground truth.** Nobody publishes a list of when a CPCB analyser was broken. The labels in `docs/validation/` were produced by a **model**, not a person (see `docs/validation.md`), so they are a smoke test rather than validation, and the intervals on 106 station-days are wide.
 - **Rules only see faults someone named.** Known blind spots: R05 cannot see a spike lasting more than its ±3 h window; R07's seasonal baseline absorbs a drift that lasts most of the record; R09 needs 20 of 24 hours in a month.
 - **Neighbours are assumed independent.** A calibration error shared across a whole region, or a region-wide siting problem, passes every neighbour-based check.
 - **Station identity and coverage.** Coordinates come from the live data.gov.in feed, which lists stations under today's names; renames are handled by a reviewed alias list (`seeds/station_aliases.csv`) and one station still has no coordinates. The live feed also carries 32 Delhi NCR stations that the 2023–2025 source does not contain at all, so they are recorded but never scored ([docs/live_feed.md](docs/live_feed.md)).

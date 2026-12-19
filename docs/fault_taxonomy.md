@@ -42,7 +42,7 @@ is in the dated sections at the end of this file.
 | R04_pm25_gt_pm10 | 1 | — |
 | R10_damped | 1 | New. The blind validation sample missed exactly three days, all NO2 with a plausible level and a changing value but almost no amplitude, so neither R03 nor R06 could see them. R10 compares the day's standard deviation with the median of the neighbours' same-day standard deviations; that ratio has a median of ~1.0 for every parameter, and the rule fires under 0.15. |
 | R05_hampel | 4 | v2 added the regional guard, because v1 flagged 3–4% of PM readings on every Diwali night. v3 compares log-ratios after v2 was found to discard every *downward* excursion. v4 judges the guard against a ±12 h baseline median, after v3 failed the event check: measured against the same ±3 h median used to pick candidates, a citywide event lifts the reference it is compared against and the guard cannot see it. |
-| R06_spatial | 2 | v1 flagged ordinary low-concentration differences (roadside vs park O3 at 53 vs 12 µg/m³). v2 also requires an absolute difference that matters. |
+| R06_spatial | 3 | v1 flagged ordinary low-concentration differences (roadside vs park O3 at 53 vs 12 µg/m³). v2 also requires an absolute difference that matters. v3 compares a reading against the station's own usual log-ratio to its neighbours for that month and hour of day, instead of against parity, because v2 was mostly measuring kerbside siting. |
 | R07_drift | 2 | v1 flagged 9% of station-days, mostly low-concentration gas channels where a small absolute gap is a large ratio. v2 adds a per-parameter offset to the ratio. |
 | R09_diurnal | 2 | v1 (corr < 0.3) flagged 31 station-months in one November, 22 of them NO2, whose profile is genuinely flat then. v2 requires a real shape in both profiles and clear anti-correlation. |
 
@@ -489,7 +489,9 @@ And the named sites are exactly the ones a Delhi commuter would predict: ITO (on
 busiest junctions in the country), Anand Vihar (an interstate bus terminal), CRRI Mathura Road,
 IGI Airport T3, Vikas Sadan Gurugram.
 
-**This is costing those stations trust, and the components prove it is undeserved.**
+**This is costing those stations trust, and the components are what a microsite would look
+like.** (High validity with low consistency does not strictly rule out a neighbour-relative
+bias, but it does rule out their own data being malformed.)
 
 | Station | Param | Trust | Validity | Consistency |
 |---|---|---:|---:|---:|
@@ -522,7 +524,7 @@ against the sensor, and treat the trust scores of the kerbside stations above as
 
 ## R10: the rule the validation asked for (2026-12-19)
 
-The hand-labelled sample missed three days out of thirty unflagged ones, and all three were the
+The model-labelled sample missed three days out of thirty unflagged ones, and all three were the
 same thing: NO2 with a believable level and a value that kept changing, but almost no amplitude,
 while the neighbours swung freely. The labeller described it as "a sensor outputting a canned
 pattern". Nothing caught them. R03 needs the value to repeat and these drift by tenths; R06

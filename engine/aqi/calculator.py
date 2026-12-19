@@ -5,7 +5,11 @@ Choices where the documents are silent (docs/domain_notes.md §9), stated once h
   linearly from the lower band's top to the upper band's bottom, so the sub-index is
   continuous and monotonic.
 * Above the last published breakpoint (the open "Severe" band) the sub-index is reported as
-  "401+" capped at 500 by extending the Very Poor slope; `severe_open=True` marks it.
+  "401+" capped at 500 by extending the Very Poor slope. (seeds/aqi_breakpoints.csv has no
+  Severe row for any pollutant, so this is the last-band branch; for PM2.5 the extrapolated
+  slope is within 1% of CPCB's published Severe slope. There is deliberately no marker on the
+  result saying the value was extrapolated -- a consumer cannot tell a real 500 from an
+  extension, which is a known gap.)
 * Integer AQI by rounding half up.
 """
 
@@ -87,7 +91,8 @@ def daily_aqi(concentrations: dict[str, float], hours: dict[str, int]) -> DailyA
     """concentrations: averaged per pollutant (24-h mean, or 8-h max for O3/CO).
     hours: hours of data behind each average; < 16 h → that sub-index is not computed."""
     subs = {p: round_half_up(sub_index(p, c)) for p, c in concentrations.items()
-            if c is not None and hours.get(p, 0) >= MIN_HOURS and p in BREAKPOINTS}
+            if c is not None and not math.isnan(c)
+            and hours.get(p, 0) >= MIN_HOURS and p in BREAKPOINTS}
     if len(subs) < MIN_POLLUTANTS:
         return DailyAQI(None, None, None, subs, f"only {len(subs)} sub-indices (need 3)")
     if not REQUIRED_ANY & subs.keys():

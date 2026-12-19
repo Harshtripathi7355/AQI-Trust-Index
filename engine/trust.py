@@ -48,14 +48,22 @@ def trust_daily(readings: DataFrame, flags: DataFrame, drift: DataFrame,
 
     sev = F.create_map(*[x for k, v in cfg["severity_weight"].items()
                          for x in (F.lit(k), F.lit(float(v)))])[F.col("severity")]
+    # R10 is excluded here for the same reason as R07 and R09: it is a verdict on a whole
+    # station-day, not on one reading. Left in the per-reading sum it was worth 0.5/96 of
+    # validity -- 0.2 points of trust for a sensor that had stopped responding entirely -- and
+    # because it is stamped at midnight, which is a real 15-minute slot, F.max(sev) silently
+    # absorbed it whenever another rule also flagged 00:00. It is applied to consistency below.
     per_reading = (flags.where(~F.col("rule_id").isin(*cfg["consistency_rules"], "R09_diurnal",
-                                                      "R01_completeness"))
+                                                      "R01_completeness", "R10_damped"))
                    .groupBy(*DAY, "ts_ist").agg(F.max(sev).alias("w")))
     validity = per_reading.groupBy(*DAY).agg(F.sum("w").alias("bad_w"))
 
     spatial = (flags.where(F.col("rule_id").isin(*cfg["consistency_rules"]))
                .select(*DAY, "ts_ist").distinct()
                .groupBy(*DAY).agg(F.count("*").alias("n_spatial")))
+    damped = (flags.where(F.col("rule_id") == "R10_damped")
+              .select("station_id", "parameter", F.to_date("ts_ist").alias("service_date_ist"))
+              .distinct().withColumn("damped", F.lit(True)))
     drift_days = drift.select("station_id", "parameter",
                               F.to_date("ts_ist").alias("service_date_ist")).distinct() \
         .withColumn("drift", F.lit(True))
@@ -69,7 +77,7 @@ def trust_daily(readings: DataFrame, flags: DataFrame, drift: DataFrame,
                    lambda s: s["rule_id"]), 1, 3).alias("top_reasons")))
 
     d = (counts.join(validity, DAY, "left").join(spatial, DAY, "left")
-         .join(drift_days, DAY, "left")
+         .join(drift_days, DAY, "left").join(damped, DAY, "left")
          .withColumn("m", F.date_trunc("month", F.col("service_date_ist").cast("timestamp")))
          .join(diurnal, ["station_id", "parameter", "m"], "left")
          .join(reasons, DAY, "left")
@@ -85,6 +93,7 @@ def trust_daily(readings: DataFrame, flags: DataFrame, drift: DataFrame,
                          F.lit(0.0), 1 - F.coalesce(F.col("bad_w"), F.lit(0.0)) / n)))
     cons = 1 - F.coalesce(F.col("n_spatial"), F.lit(0)) / n
     cons = cons * F.when(F.col("drift"), cfg["drift_penalty"]).otherwise(1.0)
+    cons = cons * F.when(F.col("damped"), cfg["damped_penalty"]).otherwise(1.0)
     cons = cons * F.when(F.col("diurnal"), cfg["diurnal_penalty"]).otherwise(1.0)
     checked = F.col("parameter").isin(cfg["consistency_parameters"])
     d = d.withColumn("consistency", F.when(F.col("has_nb") & checked & enough, cons))

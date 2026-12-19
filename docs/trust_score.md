@@ -25,7 +25,9 @@ Grades: A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40, F below that. `top_reasons` list
 - **Validity has the largest weight (0.4).** A critical fault such as a zero run or PM2.5 > PM10 means the number is wrong, whatever the neighbours say.
 - **Completeness has less (0.3).** Missing data makes a day less useful, but it does not make the readings that exist wrong.
 - **Consistency (0.3)** catches what a single series cannot show: bias and drift. It is capped below validity because a neighbour disagreement can be a real local source, such as ITO traffic or a firecracker plume.
-- **Severity weights:** critical 1.0, warning 0.5. R01 has weight 0 inside validity because completeness already counts missing data, and counting it twice would punish gaps double.
+- **Severity weights:** critical 3.0, warning 0.5. Critical is weighted above a warning, and
+  above 1.0, because at 1:1 a day could have 37.5% of its readings flagged physically
+  impossible and still grade A. See the dated section below. R01 has weight 0 inside validity because completeness already counts missing data, and counting it twice would punish gaps double.
 
 ## Why not a machine-learning score
 

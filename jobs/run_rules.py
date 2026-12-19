@@ -73,6 +73,10 @@ def main() -> None:
     parser.add_argument("--year", type=int)
     parser.add_argument("--month", type=int)
     args = parser.parse_args()
+    if args.month and not args.year:
+        # Without --year the period is None and `where` stays "true", so the first rule's
+        # mode("overwrite") replaces all three years. A typo must not cost the whole table.
+        raise SystemExit("--month requires --year")
 
     spark = get_spark("run_rules", shuffle_partitions=48)
     df = spark.read.format("delta").load(uri(silver("readings_long")))
