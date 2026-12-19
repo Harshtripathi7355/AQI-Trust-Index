@@ -21,6 +21,7 @@ figure shows the suspect series against the **same-timestamp median of all Delhi
 | R03 | Flatline (stuck sensor) | warning | ≥ 4 h runs: PM2.5 376, PM10 145, NO2 73, O3 138, CO 1,781 | Threshold must depend on the station's **native resolution** |
 | R04 | Physical impossibility | critical | PM2.5 > 1.1 × PM10: 10,152 readings (0.28%); NOx regime breaks | NOx check per station-month regime |
 | R05 | Spike / jump | warning | IGI Airport 952 µg/m³ vs city median 8 | Spike alone is not enough; needs R06 |
+| R10 | Damped response | warning | site_5345 NO2 sd 0.04 while neighbours swing 27.8 | Added after validation found the gap; O3 excluded (NO titration) |
 | R06 | Spatial inconsistency | warning | same IGI example; Diwali is the counter-example | Region-wide spikes must **not** fire |
 | R07 | Calibration drift | info (candidate) | NSIT Dwarka 12-month station/city ratio 1.40 → 0.89 (annual 1.30, 1.05, 0.87) | Must remove seasonality first; cannot separate from real local change, so report rather than penalise heavily |
 | R08 | Timestamp issues | pipeline-level | Source labels IST as UTC; 0 duplicates; 0 off-grid | Fixed in Silver, not a per-reading flag |
@@ -39,6 +40,7 @@ is in the dated sections at the end of this file.
 | R02_ceiling | 1 | — |
 | R03_flatline | 2 | v1 chained consecutive hourly blocks into month-long "runs" and flagged 6.2% of readings. v2 breaks a run whenever the value changes. |
 | R04_pm25_gt_pm10 | 1 | — |
+| R10_damped | 1 | New. The blind validation sample missed exactly three days, all NO2 with a plausible level and a changing value but almost no amplitude, so neither R03 nor R06 could see them. R10 compares the day's standard deviation with the median of the neighbours' same-day standard deviations; that ratio has a median of ~1.0 for every parameter, and the rule fires under 0.15. |
 | R05_hampel | 4 | v2 added the regional guard, because v1 flagged 3–4% of PM readings on every Diwali night. v3 compares log-ratios after v2 was found to discard every *downward* excursion. v4 judges the guard against a ±12 h baseline median, after v3 failed the event check: measured against the same ±3 h median used to pick candidates, a citywide event lifts the reference it is compared against and the guard cannot see it. |
 | R06_spatial | 2 | v1 flagged ordinary low-concentration differences (roadside vs park O3 at 53 vs 12 µg/m³). v2 also requires an absolute difference that matters. |
 | R07_drift | 2 | v1 flagged 9% of station-days, mostly low-concentration gas channels where a small absolute gap is a large ratio. v2 adds a per-parameter offset to the ratio. |
@@ -516,3 +518,34 @@ flag departures from that baseline rather than from parity. A kerbside station t
 
 Until that is done, read a persistent R06 stream as a microsite signature and not as evidence
 against the sensor, and treat the trust scores of the kerbside stations above as understated.
+
+
+## R10: the rule the validation asked for (2026-12-19)
+
+The hand-labelled sample missed three days out of thirty unflagged ones, and all three were the
+same thing: NO2 with a believable level and a value that kept changing, but almost no amplitude,
+while the neighbours swung freely. The labeller described it as "a sensor outputting a canned
+pattern". Nothing caught them. R03 needs the value to repeat and these drift by tenths; R06
+needs the level to be implausible and the level is fine. The faulty quantity was the
+*responsiveness*, which no rule measured.
+
+R10 measures it directly: the day's standard deviation over the median of the neighbours'
+same-day standard deviations. Across November 2024 that ratio has a median of 0.96-1.05 for
+every parameter, so it is naturally centred on 1 and needs no per-parameter calibration of the
+scale itself.
+
+Where the missed days sit on it: site_5345 NO2 at 0.001-0.003 (sd 0.04 against neighbours at
+27.8 - a sensor that has effectively stopped responding while still emitting plausible
+numbers), site_103 NO2 at 0.015-0.022, site_118 NO2 at 0.147-0.176.
+
+The threshold is 0.15, about seven times below typical response. At that level November 2024
+would flag 100 NO2 station-days, 33 CO, 1 PM10 and 0 PM2.5.
+
+**O3 is excluded.** At 0.25, 17% of O3 station-days qualify, and that is chemistry rather than
+instrumentation: near traffic, NO titration genuinely flattens the ozone cycle. A rule that
+flags one parameter on one in six days is measuring the city, not the sensor - the same mistake
+R06 v2 made, caught this time before shipping.
+
+The threshold is provisional. It was chosen from the distribution and from three known cases,
+which is not the same as being validated: R10 needs its own sample of ten labelled days like
+every other rule.

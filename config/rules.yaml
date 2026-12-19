@@ -93,6 +93,21 @@ rules:
       baseline_by_hour: true     # the offset is diurnal: ~3x at the morning peak, ~1x at 03:00
       min_baseline_points: 40    # ~10 days of that hour of day before a baseline is trusted
 
+  - id: R10_damped
+    version: 1
+    severity: warning
+    # O3 excluded: NO titration near traffic genuinely flattens ozone, so 17% of O3
+    # station-days fall under a 0.25 damping ratio and most of that is chemistry.
+    applies_to: [PM2.5, PM10, NO2, CO]
+    # Found by validation: all three missed days were low-amplitude NO2 while neighbours
+    # swung freely. The ratio of the day's sd to the neighbours' median day sd has a median
+    # of ~1.0 for every parameter, so 0.15 is about seven times below typical response.
+    params:
+      min_slots: 64             # >= 16 h of 15-min readings
+      min_neighbours: 3
+      max_damping: 0.15
+      min_neighbour_sd: {PM2.5: 10, PM10: 20, NO2: 5, CO: 0.2}
+
 neighbours:
   radius_km: 10
   top_up_to: 3            # if fewer than this within radius_km, add the nearest ...

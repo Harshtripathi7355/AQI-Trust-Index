@@ -116,3 +116,35 @@ def test_r06_v3_ignores_a_steady_offset_but_catches_a_departure(spark):
     hits = {(f.station_id, f.ts_ist) for f in flags}
     assert hits == {("A", t0 + timedelta(minutes=15 * spike_at))}, (
         "only the departure from A's own 3x baseline should flag, not the baseline itself")
+
+
+def test_r10_flags_a_damped_station_but_not_a_calm_neighbourhood(spark):
+    """The gap the validation sample found: a station whose level is plausible and whose value
+    keeps changing, so neither R06 nor R03 fires, but which barely responds while its
+    neighbours swing. And the converse: when nobody moves, nobody is at fault."""
+    import math
+    from datetime import datetime, timedelta
+
+    from engine.rules import load_rules
+    from engine.rules.spatial import r10_damped
+
+    t0 = datetime(2024, 1, 1)
+
+    def rows_for(day_offset: int, station_amp: float, neighbour_amp: float):
+        out = []
+        for i in range(96):
+            t = t0 + timedelta(days=day_offset, minutes=15 * i)
+            wave = math.sin(2 * math.pi * i / 96)
+            out.append(("A", t, "NO2", 40.0 + station_amp * wave))
+            for s_id in ["B", "C", "D"]:
+                out.append((s_id, t, "NO2", 40.0 + neighbour_amp * wave * (1 + 0.05 * ord(s_id))))
+        return out
+
+    rows = rows_for(0, 1.0, 30.0)      # day 0: A barely moves, neighbours swing
+    rows += rows_for(1, 1.0, 1.2)      # day 1: nobody moves -- a calm day, not a fault
+    df = spark.createDataFrame(rows, "station_id string, ts_ist timestamp_ntz, "
+                                     "parameter string, value double")
+    edges = spark.createDataFrame([(a, b, 1.0) for a in "ABCD" for b in "ABCD" if a != b],
+                                  "station_id string, neighbour_id string, distance_km double")
+    flags = r10_damped(df, load_rules()["R10_damped"], edges).collect()
+    assert [(f.station_id, f.ts_ist.date()) for f in flags] == [("A", t0.date())]

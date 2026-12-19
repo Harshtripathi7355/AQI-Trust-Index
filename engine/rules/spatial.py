@@ -120,3 +120,45 @@ def r09_diurnal(df: DataFrame, cfg: RuleConfig, edges: DataFrame) -> DataFrame:
                 & (F.col("corr") < p["max_corr"])))
     s = s.withColumn("ts_ist", F.col("m").cast("timestamp_ntz"))
     return to_flags(s, cfg, F.struct(F.round("corr", 2).alias("corr"), "hours"))
+
+
+def r10_damped(df: DataFrame, cfg: RuleConfig, edges: DataFrame) -> DataFrame:
+    """R10: a station-day that barely moves while its neighbours do.
+
+    Found by the hand-labelled validation sample, which missed nothing else: all three
+    unflagged days a labeller called faulty were NO2 series with a smooth, low-amplitude,
+    almost repeating shape while the neighbours swung freely. No existing rule sees them.
+    R03 needs the value to actually repeat, and these drift by a few tenths; R06 needs the
+    *level* to be implausible, and the level is fine. What is wrong is the amplitude.
+
+    The measure is the day's standard deviation over the median of the neighbours' same-day
+    standard deviations. Across November 2024 that ratio has a median of ~1.0 for every
+    parameter, so it is naturally centred and a small value means a real loss of response:
+    site_5345's NO2 reads 0.04 against neighbours at 27.8, a ratio of 0.001.
+
+    O3 is excluded. Near traffic, NO titration genuinely flattens ozone, so 17% of O3
+    station-days fall under a 0.25 ratio and most of them are chemistry, not instruments.
+
+    One flag per station x parameter x day, at the day's start.
+    """
+    p = cfg.params
+    sub = df.where(F.col("parameter").isin(list(cfg.applies_to))) if cfg.applies_to else df
+    d = (sub.withColumn("day", F.to_date("ts_ist"))
+         .groupBy("station_id", "parameter", "day")
+         .agg(F.stddev("value").alias("sd"), F.count("*").alias("n"))
+         .where(F.col("n") >= p["min_slots"]))
+    nb = d.select(F.col("station_id").alias("neighbour_id"), "parameter", "day",
+                  F.col("sd").alias("_nsd"))
+    j = (d.join(F.broadcast(edges), "station_id")
+         .join(nb, ["neighbour_id", "parameter", "day"])
+         .groupBy("station_id", "parameter", "day", "sd", "n")
+         .agg(F.percentile_approx("_nsd", 0.5).alias("nsd"), F.count("*").alias("n_nb"))
+         .where(F.col("n_nb") >= p["min_neighbours"]))
+    # The neighbours must actually be moving, or a calm day everywhere would flag everyone.
+    s = j.where((F.col("nsd") >= _param_map(p["min_neighbour_sd"]))
+                & (F.col("sd") < p["max_damping"] * F.col("nsd")))
+    s = s.withColumn("ts_ist", F.col("day").cast("timestamp_ntz"))
+    return to_flags(s, cfg, F.struct(F.round("sd", 2).alias("sd"),
+                                     F.round("nsd", 2).alias("neighbour_sd"),
+                                     F.round(F.col("sd") / F.col("nsd"), 3).alias("damping"),
+                                     "n_nb"))

@@ -24,7 +24,7 @@ from engine.neighbours import load_edges_spark
 from engine.paths import gold, silver, uri
 from engine.rules import load_rules
 from engine.rules.basic import RULES, r05_hampel
-from engine.rules.spatial import r06_spatial, r09_diurnal
+from engine.rules.spatial import r06_spatial, r09_diurnal, r10_damped
 from engine.spark import get_spark
 
 CONTEXT_HOURS = 24      # ≥ the longest look-back of any reading-level rule. The binding one is
@@ -53,6 +53,7 @@ def compute_flags(df, cfg, edges, start: datetime | None = None):
     outputs.append(("R05_hampel", r05_hampel(df, cfg["R05_hampel"], edges)))
     outputs.append(("R06_spatial", r06_spatial(df, cfg["R06_spatial"], edges)))
     outputs.append(("R09_diurnal", r09_diurnal(df, cfg["R09_diurnal"], edges)))
+    outputs.append(("R10_damped", r10_damped(df, cfg["R10_damped"], edges)))
     if start:
         outputs = [(rid, f.where(F.col("ts_ist") >= ntz(start))) for rid, f in outputs]
     return outputs
