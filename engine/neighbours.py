@@ -24,7 +24,10 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 def build_edges(stations: list[dict], radius_km: float, top_up_to: int,
                 top_up_max_km: float) -> list[tuple[str, str, float]]:
-    located = [s for s in stations if s.get("lat") not in (None, "")]
+    # Both, not just lat: a row with one coordinate would reach float("") and crash the
+    # whole build. No seed row is half-located today, so this is a guard, not a fix.
+    located = [s for s in stations
+               if s.get("lat") not in (None, "") and s.get("lon") not in (None, "")]
     edges = []
     for a in located:
         dists = sorted(

@@ -41,6 +41,16 @@ def main() -> int:
         for f in result.failed:
             print(f"  FAILED: {f}")
         run.failed = bool(result.failed)
+
+    # station_dim must hold one row per station. Several serving queries join it to the
+    # per-day tables without aggregating, so a duplicate would not error -- it would
+    # silently double that station's rows in every exported file.
+    dim = spark.read.format("delta").load(uri(silver("station_dim")))
+    rows, ids = dim.count(), dim.select("station_id").distinct().count()
+    print(f"station_dim: {rows} rows, {ids} distinct station_id")
+    if rows != ids:
+        print(f"  FAILED: station_dim has {rows - ids} duplicate station_id rows")
+        return 1
     return 1 if result.failed else 0
 
 

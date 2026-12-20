@@ -8,7 +8,8 @@ not drift. Steps, at daily resolution:
    concentrations (night O3, clean-day NO2) do not make huge ratios;
    clim = the station's median lr for that calendar month
    over all years; d = lr − clim.
-4. Rolling median of d over window_days; a day is flagged when |rolling| ≥ ln(min_ratio)
+4. Rolling median of d over a centred window of window_days//2 on each side (so 31 days
+   for window_days: 30); a day is flagged when |rolling| ≥ ln(min_ratio)
    with ≥ min_valid_days in the window.
 Limit (v1): the climatology includes any drift itself, so a drift lasting most of the record
 is damped. Needs ≥ 2 years of history to mean anything.
@@ -53,6 +54,9 @@ def r07_drift(df: DataFrame, cfg: RuleConfig, edges: DataFrame) -> DataFrame:
          .withColumn("mon", F.month("service_date_ist")))
     clim = Window.partitionBy("station_id", "parameter", "mon")
     x = x.withColumn("dev", F.col("lr") - F.percentile_approx("lr", 0.5).over(clim))
+    # Centred, so the window spans 2*half+1 days: window_days 30 gives 31. Kept as is --
+    # a centred window of an even width has no honest centre -- but said plainly, because
+    # "window_days: 30" reads like 30 and the extra day is real.
     half = int(p["window_days"]) // 2
     roll = (Window.partitionBy("station_id", "parameter")
             .orderBy(F.col("service_date_ist").cast("timestamp").cast("long"))
