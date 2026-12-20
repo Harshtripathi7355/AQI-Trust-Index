@@ -1,117 +1,117 @@
 id,label,note
-v000,,
-v001,,
-v002,,
-v003,,
-v004,,
-v005,,
-v006,,
-v007,,
-v008,,
-v009,,
-v010,,
-v011,,
-v012,,
-v013,,
-v014,,
-v015,,
-v016,,
-v017,,
-v018,,
-v019,,
-v020,,
-v021,,
-v022,,
-v023,,
-v024,,
-v025,,
-v026,,
-v027,,
-v028,,
-v029,,
-v030,,
-v031,,
-v032,,
-v033,,
-v034,,
-v035,,
-v036,,
-v037,,
-v038,,
-v039,,
-v040,,
-v041,,
-v042,,
-v043,,
-v044,,
-v045,,
-v046,,
-v047,,
-v048,,
-v049,,
-v050,,
-v051,,
-v052,,
-v053,,
-v054,,
-v055,,
-v056,,
-v057,,
-v058,,
-v059,,
-v060,,
-v061,,
-v062,,
-v063,,
-v064,,
-v065,,
-v066,,
-v067,,
-v068,,
-v069,,
-v070,,
-v071,,
-v072,,
-v073,,
-v074,,
-v075,,
-v076,,
-v077,,
-v078,,
-v079,,
-v080,,
-v081,,
-v082,,
-v083,,
-v084,,
-v085,,
-v086,,
-v087,,
-v088,,
-v089,,
-v090,,
-v091,,
-v092,,
-v093,,
-v094,,
-v095,,
-v096,,
-v097,,
-v098,,
-v099,,
-v100,,
-v101,,
-v102,,
-v103,,
-v104,,
-v105,,
-v106,,
-v107,,
-v108,,
-v109,,
-v110,,
-v111,,
-v112,,
-v113,,
-v114,,
-v115,,
+v000,fault,O3 pinned at 13.92 for the whole shaded day (and nearly all 3 days); only excursion is a square step to 14.11 on 05-08. Constant to 3 decimals = stuck sensor. No neighbour data but a flat line this exact is not real.
+v001,unsure,"NO2 tracks neighbours in timing but the shaded day has three narrow needles to ~118/110/100 with dips to ~25 between, vs station's usual ~40 peak. Neighbours were genuinely elevated (~130) at the same time, so could be real plumes; also reads 0 at day end, as it does on the other days too."
+v002,fault,"PM10 spike with a flat top at exactly 1000 around 11-27 20:00 while neighbour median sits near 200-280. Clipped at a round ceiling = range limit, not a real reading."
+v003,ok,"NO2 20-38 with normal noise, same amplitude and roughly same band as the neighbour median (15-42); phase differs by a few hours but nothing broken."
+v004,fault,"O3 sits at 2-5 all shaded day with no diurnal cycle while neighbour median runs the usual ozone arc 5 -> 100. Not an offset: the shape is gone entirely. Same on the flanking days, so a dead/heavily damped channel."
+v005,ok,"CO follows the neighbour shape closely, just about 2x higher, on all three days alike; peak 8.4 ppm at 11-27 00:00 against a neighbour peak of 3.8. Steady calibration/siting offset, not a broken day."
+v006,fault,"CO drops to exactly 0.0 in several long blocks during the shaded day (roughly 08-10h, 14-18h, flagged) while the neighbour median holds 1.3-2.5. Zero CO for hours is not physical; square-edged dropouts."
+v007,fault,"Two square pulses to exactly 1000 PM10 just before 11-18 00:00, from a baseline near 150, with the neighbour median flat at 40-60. Flat-topped at the same round value both times = clipping."
+v008,ok,"PM10 spike to 790 at 05-25 ~19:00 is mirrored by the neighbour median peaking at 510 in the same hour, and both decay together. Regional dust event, not a sensor fault."
+v010,ok,PM2.5 50-90 sits well under the station's own PM10 (115-200) all day and overlays the neighbour median almost exactly. Nothing wrong.
+v009,ok,"PM2.5 runs 40-140, always below the station's PM10 (100-430), and follows the neighbour median within ~20 ug/m3. Believable."
+v011,fault,"NO2 holds 6-8 with barely any movement (one small bump to 12) all shaded day while the neighbour median runs a full diurnal 7 -> 50 twice. Amplitude is ~2 units against the neighbours' ~43. Damped/dead channel, same on both flanking days."
+v012,fault,"CO is random hash around 0.5 (0.35-0.75) with no diurnal shape, and shows nothing when the neighbour median climbs to 3.3 just before 05-21 00:00. Noise without signal: the channel is not responding."
+v013,fault,"SO2 is a perfectly straight line at 9.2 for the whole 3-day window, every point flagged, while the neighbour median swings 3-20. Stuck value."
+v014,ok,"CO peaks 5.9 at 12-20 01:00 against a neighbour median of ~5.3 in the same hour, then both fall together; smooth winter-night build-up. Believable."
+v015,unsure,"Through the shaded day CO is ~3x the neighbour median but with the same shape (both dip to a minimum around 15:00 and rise at 18:00), which reads as a steady offset. What I cannot settle is the plateau pinned at 5.9 from about 22:00 which then holds dead flat for ~8 more hours past midnight - could be a real saturated night or a stuck top."
+v016,ok,"CO 1.0-4.0 on the shaded day, same timing as the neighbour median (1.0-2.1) with roughly twice the amplitude; every feature in the grey line has a matching one in blue."
+v017,ok,"CO runs 2.5-5.8, about 3x the neighbour median (1.0-1.5), with the same steady offset on the flanking days and the station's usual morning peak. Siting/calibration offset, not a broken day."
+v018,ok,"NO2 6-12 against a neighbour median of 15-27 - a consistent low offset present on all three days, and the station still varies by a factor of two with real structure."
+v019,ok,"O3 follows the neighbour median's diurnal arc closely, peaking 140 at 03-04 13:00 while neighbours peak 88 in the same hour. Higher amplitude but same shape and timing; one brief dip to 88 at the peak is a single-sample wobble."
+v020,ok,"PM10 500-600 overnight falling to 220-350 in the afternoon on 2023-11-04, with real sample-to-sample variation. No neighbour data, but the values and shape are plausible for a severe-smog day; several gaps in coverage."
+v021,fault,"CO forms repeating straight-line ramps that climb then reset - two inside the shaded day (up to 4.0 at ~13:00 and 3.7 at ~22:00), more on the flanking days reaching 9.0. Perfectly linear rises with vertical resets are a drifting/accumulating instrument, and the neighbour median stays flat near 1.0 throughout."
+v022,fault,"O3 shows no diurnal arc at all on the shaded day (erratic 4-18) while the neighbour median runs 10 -> 40, and there is a lone needle to 72 at 08-21 00:00 with neighbours at 15 - the same midnight needle appears at 08-20 (80). Spikes nobody else sees plus a dead daytime response."
+v023,ok,"PM2.5 brushes just above its own PM10 for a few samples near 06-28 06:00, but both are down at 15-25 ug/m3 where noise can invert them. Otherwise PM2.5 tracks the neighbour median closely all day."
+v024,fault,"O3 is in anti-phase: the station peaks 140 around 03:00-06:00 and bottoms at 25 at midday, while the neighbour median does the normal thing (minimum 25 at dawn, 90 at 14:00). Night-maximum ozone is not physical - looks like a timestamp or channel problem, repeated on 04-21."
+v025,ok,PM2.5 40-70 lies on top of the neighbour median all day and well under the station's own PM10 (120-270). Nothing anomalous in the shaded window.
+v026,fault,NO2 is pinned in a 46-52 band with only hairline noise for the whole shaded day while the neighbour median swings 20-66. Station amplitude ~5 against the neighbours' ~45; flat across all three days.
+v027,fault,"NO2 creeps between 2 and 13 with an almost smooth, noiseless trace while the neighbour median runs 22-97 with strong structure. Damped to roughly a tenth of the regional amplitude and far too smooth for a real NO2 monitor."
+v028,ok,"PM10 250-630 and the neighbour median 240-540 move together point for point all day, including the sharp evening climb to the 11-11 00:00 peak. Small consistent positive offset only."
+v029,fault,"PM2.5 jumps from ~60 to ~920 and back inside about two hours just before 02-14 00:00 while the neighbour median never leaves 50-80. PM10 makes the identical excursion to the same value, so PM2.5 equals PM10 at the peak. Lone spike, no regional support."
+v030,ok,"O3 runs the normal daytime arc, peaking 50 at 07-22 15:00 while the neighbour median peaks ~30 in the same hours. Same timing and shape, modestly higher amplitude; the same relationship holds on both flanking days."
+v031,fault,"After the morning fall PM2.5 settles at 75-90 and stays there in small flat steps for the rest of the shaded day, while the station's own PM10 keeps moving (100-220) and the neighbour median varies 100-150. The PM2.5 channel stops responding while PM10 on the same instrument does not."
+v032,fault,"CO reads exactly 0.0 for two long blocks on the shaded day (roughly 03:00-09:00 and 10:00-13:00, flagged), then fires single-sample needles to 4.7 and 8.1 before falling straight back. Hours of exact zero plus instant spikes; no neighbour data but neither behaviour is physical."
+v033,ok,"NO2 100-230 against a neighbour median of 10-50 - about 4-5x high, but the same multiple and the same shape on all three days, including the shared rise into 11-23 00:00. Reads as a roadside siting/calibration offset rather than a broken day."
+v034,fault,"O3 is a dead-flat 13.92 for the entire shaded day and the days either side, with one isolated vertical step to 14.11 on 09-23. Constant to three decimals with only a square artefact for variation; no neighbour data but the trace alone is not real."
+v035,fault,PM2.5 falls off a cliff from ~200 to a dead-flat ~20 at 12-31 11:00 and holds that exact level for about 22 hours (all flagged) before jumping straight back to 200. Meanwhile the station's own PM10 runs 250-480 and the neighbour median 170-260. A PM2.5/PM10 ratio of 0.05 on a Delhi New Year's Eve is impossible.
+v036,ok,"Inside the shaded day PM10 tracks the neighbour median (240-400 vs 300-500) with the same shape; the station then stops reporting after ~13:00, which is missing data rather than bad data. The flat-topped 1000 clip sits on 01-08, just before the window."
+v037,ok,"O3 8-18 through the shaded day, overlapping the neighbour median almost everywhere and sharing its midday bump. Low winter ozone, normal noise."
+v038,ok,"Coverage is heavily broken up - maybe a dozen separate fragments across the shaded day - but every fragment that exists sits between 0.2 and 1.9 CO against a neighbour median of 0.5-1.2, with plausible local excursions. Missing data, not bad readings."
+v039,fault,CO holds 0.5-1.2 for the whole shaded day while the neighbour median collapses from 6.3 to 0.8 and then climbs to 7.6. The station shows no trace of a regional event that moved CO by 7 ppm; its own range is under 0.7. Flat across all three days.
+v040,ok,"PM10 90-220 follows every feature of the neighbour median (100-300) - the morning peak, the midday collapse to ~80, the evening bump - at roughly 0.75x. Consistent offset on the flanking days too."
+v041,fault,"NO2 only ever takes a handful of discrete levels - about 11.5, 14.3, 20.5 and 23.0 - with square vertical transitions between them and near-zero noise on each plateau, and the identical pattern repeats on all three days. The neighbour median meanwhile moves smoothly over 25-38. Quantised/stuck output."
+v042,ok,"NO2 runs at roughly a third of the neighbour median all day with the same timing: both bottom out in the morning and both peak early afternoon (station 95, neighbours 145). Spiky but the structure lines up."
+v043,ok,"PM10 50-130 against a neighbour median of 110-600 - a consistent low reading also present on the flanking days, and the station does reproduce the shape (midday minimum, rise into 02-23 00:00)."
+v044,ok,"O3 traces the neighbour median's diurnal arc exactly in timing, peaking 137 at 05-06 16:00 against a neighbour peak of 93. Higher amplitude, same shape, same on the days either side."
+v045,unsure,"The sampled parameter, PM2.5, has no data at all on the shaded day - the blue line stops at 08-14 06:00 and does not reappear until after 08-16. There is nothing to judge. (The station's PM10 is present and sane apart from one single-sample drop to ~5 at 08-15 12:00.)"
+v046,fault,"PM10 is pinned at exactly 1000 from 05-15 00:00 to about 10:00, with square notches dipping briefly below and back, before falling to 870 and then tracking the neighbour median normally for the rest of the day. The flat top at a round 1000 is the instrument's ceiling, not a reading."
+v047,fault,"PM2.5 needles from ~70 to 750 and back inside about an hour at 12-30 03:00 while the station's own PM10 stays around 110 and the neighbour median around 100. PM2.5 roughly 7x its own PM10 is impossible, and nobody nearby sees it."
+v048,ok,"NO2 matches the neighbour median overnight and in the morning (15-21) then steps down to 4-7 each afternoon while neighbours hold 20-24 - but the same pattern repeats identically on 05-14 and 05-16, so it is this station's standing behaviour, not something that broke on the shaded day."
+v049,fault,"Four isolated needles to exactly 1000 PM10 (00:00, 02:00, 07:00, 12:00) rising from and returning to a 230-450 baseline, with the neighbour median unmoved at 250-480 throughout. Same round ceiling value every time."
+v050,fault,"O3 swings sample to sample across almost its whole range - 10 to 95 and back within minutes, repeatedly, all day - plus needles to 178 and 193 at the two day boundaries, while the neighbour median moves smoothly over 10-75. Ozone cannot change that fast; this is instrument hash."
+v051,fault,"NO2 sits at 1-5 for the whole shaded day, varying by about 4 units, while the neighbour median runs 18-72 with a clear double peak. No response whatsoever to a 50-unit regional swing."
+v052,fault,"PM10 needles to exactly 1000 at 10-08 06:00 from a baseline of ~150, with the neighbour median flat at 150-180. A near-identical needle to 650 appears at the same hour on 10-07. Isolated, unshared, round-numbered."
+v053,fault,"O3 on a December day swings between ~25 and 198 in isolated gapped bursts while the neighbour median stays at 10-35 all three days. A needle to 198 at 12-06 10:00 with neighbours at 12 is 16x the regional value, and 198 ug/m3 ozone in Delhi mid-winter is not credible. Same erratic bursts on the flanking days."
+v054,ok,"CO 0.25-1.35 through the shaded day, overlapping the neighbour median's range and sharing its evening rise into 08-23 00:00. Coverage is patchy but the readings that exist look fine."
+v055,fault,"PM10 tracks the neighbour median (150-420 vs 150-320) until about 20:00, then steps vertically from ~280 to 790 and holds a square-topped 550-750 plateau to the end of the day while neighbours stay near 300. The same station makes an identical step to 790 on 05-12 and clips at exactly 1000 on 05-14 - a recurring square artefact, not a local plume."
+v056,fault,"O3 holds 40-85 right through the night (neighbour median 10-25, correctly falling to near 10 overnight) and fires a needle to 167 at 01-28 17:00 that collapses to 12 within the hour. No diurnal shape, 4-6x the neighbours, and an unshared spike."
+v057,fault,"NO2 is a perfectly straight line at 36.5 from 01-20 00:00 to about 09:00, every point flagged, while the neighbour median moves over 18-32. After a gap the station resumes with an unnaturally smooth noiseless ramp from 5 to 40. Stuck value followed by an implausibly clean trace."
+v058,ok,PM2.5 tracks neighbour median closely all shaded day (~150-350); PM10 gold always well above PM2.5; red dot is on 12-13 outside shaded day
+v059,ok,blue follows grey closely through the dip to ~75 and rise to ~200; PM10 consistently above PM2.5
+v060,fault,CO drops to exactly 0.0 from ~10:00 on 03-04 and stays pinned at zero for the rest of the window while neighbour median runs 0.6-1.0
+v061,fault,CO pinned flat at ~0.27 for the whole shaded day (only two brief dropouts) while neighbour median swings 0.7-2.1
+v062,fault,short run of readings pinned at exactly 0.0 around 12:30-13:30 on 08-22 (red) while neighbour median is 0.5-0.7; rest of the shaded day is missing data and what exists tracks grey
+v063,fault,"lone 1-hour spike ~19:00 on 07-24: PM2.5 jumps 50 -> 278 while neighbour median stays flat near 70; at the peak PM2.5 (278) exceeds the station's own PM10 (~170), physically impossible"
+v064,fault,"CO sits at exactly 0.0 for roughly 11:30-13:00 then jumps straight to 1.1; exact zeros are not credible for CO in Delhi. No neighbour data, but the zero run is self-evident"
+v065,ok,"NO2 tracks the neighbour median through the whole shaded day, 35-135, with normal noise; the 02-09 01:00 blip to 120 is matched by grey"
+v066,fault,single-sample spike at the 08-03 00:00 edge of the shaded day: PM2.5 jumps ~20 -> 150 and back within an hour while neighbour median sits flat at ~25; PM2.5 150 exceeds the station's own PM10 (~110)
+v067,fault,"isolated flagged PM2.5 point at 1000 near 01-19 12:00, roughly 4x the neighbour median (~270) and about 2x the station's own PM10 (~530); the surrounding blue trace is 60-180. Note the station also runs a steady ~2x below its neighbours, which is a separate calibration question"
+v068,fault,spike at 01-10 12:00 to ~410 while the station's own PM10 is only ~200 and the neighbour median ~150; PM2.5 above PM10 is impossible. Rest of the shaded day is missing or tracks grey
+v069,fault,"single-sample excursion at ~01:30 on 10-09: PM10 goes 190 -> 415 -> 50 in two samples while the neighbour median is flat near 110. The station shows similar isolated spikes on the neighbouring days too, so this may be a chronically noisy unit rather than a one-day break"
+v070,fault,CO square-waves between ~0.3 and 4-5 with near-instantaneous transitions all through 07-22 (and the flanking days) while the neighbour median stays flat at 0.5-0.7; classic switching/telemetry fault
+v071,ok,"PM10 follows the neighbour median shape through the shaded day, sitting a steady ~30-40 ug/m3 below it (120-190 vs 150-210); consistent offset, not a broken day"
+v072,unsure,"06-30 is heavily fragmented - most of the shaded day is missing. What exists is 0-50 while the neighbour median is 50-100, with a couple of points at ~0 near 00:00, but there is too little continuous data to judge confidently"
+v073,ok,"NO2 runs about 2x the neighbour median, but with the same shape and timing of peaks on all three days (steady offset, not a one-day change); amplitude is large and noisy as expected"
+v074,ok,"O3 shows a normal daytime peak, ~2x the neighbour median in amplitude but with the same diurnal timing on all three days; noisy and plausible"
+v075,ok,PM2.5 tracks the neighbour median closely all shaded day (250-450) and stays well below the station's own PM10; the flagged mid-day points are only ~50 above grey
+v076,ok,PM2.5 overlays the neighbour median almost exactly through 06-08 (55-100) and PM10 is consistently ~80-100 higher; nothing anomalous
+v077,ok,"classic O3 diurnal cycle, peak ~180 vs neighbour median ~110, same shape and timing as the flanking days; night values near 5 on both traces"
+v078,fault,"PM2.5 is dead flat at ~54 from 06-20 00:00 to about 12:00 (half the shaded day, no noise at all) while the neighbour median moves between 20 and 40; the trace resumes normal variation after ~13:00"
+v079,fault,"NO2 only ever takes a handful of discrete levels (~12.4, 14.2, 19.5, 22.3) with square steps and essentially no within-level noise, while the neighbour median varies smoothly 4-11; quantised/stuck output, same on all three days"
+v080,fault,"CO baseline sits at exactly 0.0 for long stretches of 04-17 (flagged run ~12:00-14:00) with impulsive spikes to 3.2 in between; exact zeros are not credible. No neighbour data, but the zero floor is self-evident"
+v081,unsure,"PM2.5 (blue) and the station's own PM10 (gold) are almost the same curve for all three days, with PM2.5 slightly above PM10 at the 07-11 14:00 peak (~110 vs ~105); blue otherwise follows grey with extra noise and a dip to ~0 near 07-11 00:30. Could be a PM10 channel problem rather than a bad PM2.5 day"
+v082,fault,PM10 jumps from ~150 to exactly 1000 for two samples at 04-05 12:00 and straight back; neighbour median is unchanged at ~150. Looks like a value pinned at a 1000 ceiling
+v083,fault,"single-sample PM10 spike to exactly 1000 at ~06:00 on 11-01 (neighbour median ~550 and falling), identical ceiling spikes recur on 11-02; the rest of the day tracks grey shape at a lower level"
+v084,ok,"NO2 follows the neighbour median shape through both morning and evening peaks on 10-15; the 11:00 peak is 163 vs grey 105, a shared event amplified, not an isolated spike"
+v085,fault,"O3 stays flat at 5-10 for essentially the whole shaded day while the neighbour median runs the normal diurnal hump up to 65; the station shows no daytime response at all, only two brief fragments touching 63 and 23. Same damped behaviour on the flanking days"
+v086,ok,"NO2 sits 2-3x above the neighbour median but with realistic noise and the same evening rise, identically on all three days; steady offset / siting difference, not a broken day"
+v087,ok,O3 follows the neighbour median closely through the diurnal peak (station 75 vs grey 85) and the night floor near 5; normal
+v088,fault,"NO2 is a smooth, almost sinusoidal 36-54 oscillation with near-zero noise for the whole shaded day while the neighbour median swings 20-86; the amplitude is heavily damped and the waveform repeats identically on the flanking days"
+v089,fault,"CO is pinned at exactly 0.33 for several hours and then at exactly 0.77 for several more during 09-30, perfectly constant, while the neighbour median varies 1.1-2.4; classic stuck-value output"
+v090,ok,PM2.5 tracks the neighbour median through 10-17 (20-120) and the station's PM10 stays well above PM2.5 throughout; the evening rise is shared with grey
+v091,ok,"CO is heavily fragmented on 03-04 but what exists follows the neighbour median shape, including the evening rise to ~1.0 as grey peaks at 1.75; the station sits at a steady ~1/3 of grey on all three days"
+v092,ok,"SO2 spike to 113 at ~08:00 on 04-07 coincides in time with a neighbour-median bump to ~37, and the station shows the same amplified excursions on the flanking days; shared event at a local source, not an isolated artefact"
+v093,fault,"PM10 is wild on 07-10: several near-instant excursions pinned at exactly 1000 (and plateaus at ~310) alternating with drops to ~10, while the neighbour median stays flat at 40-90 all day; ceiling values plus impossible swings"
+v094,fault,on 03-12 NO2 swings 0 to 100 sample-to-sample and touches exactly 0 four or five times while the neighbour median is a smooth 25-90; the running mean follows grey but the noise and the zero readings are not credible
+v095,fault,PM2.5 is almost flat at 45-80 for the whole shaded day while the neighbour median swings 100-470; amplitude is heavily damped rather than merely offset (the station's own PM10 is similarly flat at 100-160). Same behaviour on flanking days
+v096,fault,NO2 is pinned at ~23 with negligible noise for the entire shaded day (and the flanking days) while the neighbour median swings 20-120 including a peak of 118 at 01-28 18:00; flat line while the region moves
+v097,fault,SO2 is pinned at exactly 7.8 for nearly the whole shaded day (the long red run) while the neighbour median varies 3-25; only a short mid-day burst 12:00-16:00 shows real variation
+v098,fault,"narrow lone spike at ~16:00 on 05-21: PM2.5 goes 70 -> 370 -> 80 while the neighbour median stays at ~80; the peak also exceeds the station's own PM10 (~230), which is impossible"
+v099,fault,NO2 is a nearly straight line at 17-19 for the whole shaded day while the neighbour median swings 15-90 (and 140 the day before); no response to the regional cycle at all
+v100,ok,CO follows the neighbour median shape through 07-26 at a steady ~0.4x (0.3-0.55 vs grey 0.7-1.3) with realistic noise; consistent offset on all three days
+v101,fault,"the station's offset steps: until 03-29 20:00 PM2.5 matched the neighbour median at 20-35, then it jumps to ~120 and stays 60-150 for the whole shaded day while grey remains 15-50. A changed, not steady, offset"
+v102,ok,PM10 follows the neighbour median shape through 12-03 at roughly 1.5-2x (peaks and troughs line up); steppy quantisation but real variation
+v103,fault,PM10 is flat at 58 +/- 5 for the whole shaded day while the neighbour median runs 95-260 with a clear diurnal shape; same flat ~55 on the flanking days
+v104,ok,"PM10 tracks the neighbour median closely all day including the shared 09:30 peak (station 720, grey 700); the flagged points sit on a region-wide event"
+v105,fault,"narrow O3 spike to 123 at about 20:00 on 10-27 while the neighbour median is ~15 and falling; night-time ozone that high is not physical, and a similar 141 spike sits at the 00:00 edge. Blue is otherwise well below grey"
+v106,ok,no neighbour data. NO2 varies 30-105 with realistic high-frequency noise and the same character as the flanking days; nothing in the trace itself looks broken
+v107,fault,NO2 is a smooth near-flat line at 64-68 with almost no noise from 00:00 to about 09:00 on 03-12 while the neighbour median moves 20-50 and then up to 85; the station only starts varying after 09:00
+v108,fault,"PM2.5 runs to 237 at 11:00 on 08-28 (about equal to the station's own PM10 and 5x the neighbour median ~50), then decays steadily to exactly 0 by 19:00 and stays near 0 while grey holds at 50-55"
+v109,fault,"a one-sample drop to exactly 0.0 at about 06:00 on 08-19 (from 0.6, neighbour median 0.55), and a flagged run of zeros from roughly 19:30 on 08-19 into 08-20 while grey is 1.0-1.1. NOTE: in the 19:30-00:00 window the blue line is also drawn at ~1.1, so the red zero markers and the line disagree - possible rendering issue"
+v110,fault,CO is exactly 0.0 from 10-04 00:00 to about 09:00 then jumps to a near-constant 1.75-1.80 for the rest of the day; the neighbour median is a varying 0.6-0.9 throughout. Zeros plus a stuck high plateau
+v111,fault,"PM2.5 oscillates in a tight 50-62 band for the whole shaded day while the neighbour median swings 30-175; heavily damped amplitude, and the station's own PM10 is similarly locked at 150-190"
+v112,fault,CO is exactly 0.0 for the entire shaded day (and the two days after) while the neighbour median runs 1.2-2.0; the sensor died after a burst of 5-13 spikes on 01-24
+v113,fault,"no neighbour data, but the trace is self-evidently broken: CO sits in a 0.46-0.53 band with no real diurnal variation, then drops to exactly 0.0 for roughly 08:00-13:30 and once more at 15:00"
+v114,ok,O3 overlays the neighbour median almost exactly through the 10-20 diurnal peak (173 vs 160) and the night floor near 7; textbook believable day
+v115,fault,CO is pinned at exactly 0.0 from 00:00 to about 02:30 on 06-07 while the neighbour median is 0.45-0.55; after that the trace recovers and follows grey at ~0.4x before going missing at 13:30

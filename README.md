@@ -127,7 +127,7 @@ On a laptop: `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g`. Add `PY
 What this project does **not** establish:
 
 - **Scope.** Delhi NCR's 62 stations, 2023–2025. Nothing here generalises to all of India yet; the all-India backfill is Phase 5 work.
-- **No ground truth.** Nobody publishes a list of when a CPCB analyser was broken. The labels in `docs/validation/` were produced by a **model**, not a person (see `docs/validation.md`), so they are a smoke test rather than validation, and the intervals on 106 station-days are wide.
+- **No ground truth.** Nobody publishes a list of when a CPCB analyser was broken. The labels in `docs/validation/` were produced by a **model**, not a person (see `docs/validation.md`), so they are a smoke test rather than validation, and the intervals on 116 station-days are wide.
 - **Rules only see faults someone named.** Known blind spots: R05 cannot see a spike lasting more than its ±3 h window; R07's seasonal baseline absorbs a drift that lasts most of the record; R09 needs 20 of 24 hours in a month.
 - **Neighbours are assumed independent.** A calibration error shared across a whole region, or a region-wide siting problem, passes every neighbour-based check.
 - **Station identity and coverage.** Coordinates come from the live data.gov.in feed, which lists stations under today's names; renames are handled by a reviewed alias list (`seeds/station_aliases.csv`) and one station still has no coordinates. The live feed also carries 32 Delhi NCR stations that the 2023–2025 source does not contain at all, so they are recorded but never scored ([docs/live_feed.md](docs/live_feed.md)).

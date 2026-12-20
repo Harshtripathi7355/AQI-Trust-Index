@@ -134,9 +134,10 @@ ones, where a category boundary can trigger a public health response.
 
 ## 6. Validation against the eye
 
-106 station-days were sampled with a fixed seed — 10 per rule plus 30 carrying no flag at all —
+116 station-days were sampled with a fixed seed — 10 per rule plus 30 carrying no flag at all —
 plotted blind, and labelled `fault` / `ok` / `unsure` without the labeller knowing which rule
-picked each day. Result: 53 fault, 44 ok, 9 unsure.
+picked each day. Result: 66 fault, 45 ok, 5 unsure. This is the second round: the first was
+discarded because the plots themselves were defective (below).
 
 **Read the caveat first.** These labels were produced by a model, not a person. A human label is
 worth having because it is *independent* of the rules; a model works from the same heuristics
@@ -146,53 +147,86 @@ error shows up as agreement. See the warning at the top of
 
 | Rule | Precision | 95% CI |
 |---|---:|---|
+| R02 zero run | 100% | 72–100% |
 | R03 flatline | 100% | 72–100% |
-| R02 zero run | 100% | 70–100% |
+| R10 damped | 100% | 72–100% |
 | R02 ceiling | 90% | 60–98% |
-| R04 PM2.5 > PM10 | 80% | 49–94% |
-| R09 diurnal | 62% | 31–86% |
-| R05 spike | 56% | 27–81% |
-| R06 spatial | 56% | 27–81% |
-| R07 drift | 22% | 6–55% |
-| **all flagged days** | **71%** | **60–81%** (n = 70) |
+| R04 PM2.5 > PM10 | 88% | 53–98% |
+| R06 spatial **v3** | 70% | 40–89% |
+| R05 spike | 50% | 24–76% |
+| **day- and reading-scale rules** | **85%** | **74–91%** (n = 65) |
+| R07 drift, R09 diurnal | *not assessable by this protocol* | |
 
-Miss rate on the 30 unflagged days: **11%** (4–28%).
+Miss rate on the 30 unflagged days: **20%** (10–37%).
 
-Ten days per rule is a small sample and the intervals say so: nothing here distinguishes 56%
-from 80%. What the numbers do support is a ranking, and the ranking is informative.
+Ten days per rule is a small sample and the intervals say so: nothing here separates 70% from
+88%. What the numbers support is a ranking, and the ranking is informative.
 
-**The rules that look at one reading are reliable.** R02 and R03 ask a self-contained question —
-is this value stuck, zero, or pinned at a ceiling — and showed no errors across ten sampled
-days each. Ten days cannot support more than that.
-R04 is close behind, and its two errors are both the known low-concentration case where PM2.5
-and PM10 are near enough for noise to invert them harmlessly.
+**The plots had to be fixed before the labels meant anything.** Two labellers working
+independently on different halves reported the same three rendering defects. PM10 was drawn
+only on R04 days, which made the second line a tell — so the sample was not blind for R04, and
+a PM2.5-above-PM10 day drawn from the unflagged stratum had nothing to be spotted against.
+Gaps were bridged by a straight line, so an outage looked like a slow smooth ramp and one
+labeller called six such days `fault` on that basis. Stations with no neighbours drew no grey
+line and said nothing, leaving "the area was calm" indistinguishable from "there is nothing to
+compare against". All three were fixed and the sample re-labelled from scratch. The first
+round's labels were not kept: they describe pictures that no longer exist.
 
-**The rules that compare against neighbours are not.** R05 and R06 both land at 56%, and the
-labeller's own notes explain R06 without prompting: a large group of days sit 2–5x above or
-below their neighbours for 72 hours straight while keeping a perfectly normal, noisy, diurnal
-shape. It called them `ok`. That is exactly the microsite population identified independently
-from the flag counts — kerbside CO and NO2 at ITO, Anand Vihar, IGI. A model-labelled sample and a concentration analysis point the same way. They are **not
-independent** evidence — both read the same flag population — but the agreement is what a
-microsite effect would produce.
+**R06 v3 is better than v2, and this is the one place that can say so.** v2 scored 56%
+(27–81%); v3 scores 70% (40–89%) on a fresh sample of its own flags. The intervals overlap
+heavily, so this is not proof — but it points the same way as the flag counts, which fell 57%,
+and as the reason for the change: v2 was flagging kerbside siting, and the labeller kept
+calling those days `ok`. v3 asks whether a station departed from *its own* usual relation to
+its neighbours, and fewer of its flags are now the microsite population.
 
-**R07's 22% is not a measure of R07.** It is an artifact of the protocol. Each plot shows three
-days; R07 detects calibration drift across *months*. Inside a 3-day window a drifting sensor
-looks exactly like a steady offset, so the labeller called 7 of 10 R07 days `ok` — correctly,
-on the evidence it was given. Checking one of them directly settles it: site_118's NO2, labelled
-`ok` as "a constant ~5x offset", has a monthly ratio to its neighbours of 0.33, then 3.02, then
-0.27, then 2.20, then 2.69. That is a tenfold swing in its relationship to its neighbours. The protocol could not see what R07 is looking
-for. One re-checked day does not prove the rule correct; it does show the test was incapable. **A month-scale rule needs a month-scale plot**;
-until the protocol provides one, R07's precision here should be disregarded rather than quoted.
+**The rules that look at one reading remain the reliable ones.** R02 and R03 ask a
+self-contained question — is this value stuck, zero, or pinned at a ceiling — and showed no
+errors across ten sampled days each. R04's single error is the known low-concentration case
+where PM2.5 and PM10 are near enough for noise to invert them harmlessly.
 
-**What the misses point at.** All three missed days are NO2, and all three show the same shape:
-a smooth, low-amplitude, almost perfectly repeating oscillation, or a square-wave plateau with
-flat tops, while the neighbours swing freely. The labeller described it as "a sensor outputting
-a canned pattern". No rule catches it: R03 does not fire because the value is not constant, and
-R06 does not fire because the level is plausible. A rule for *implausibly regular* behaviour was the
-clearest gap this exercise found, and it is **now built as R10** (see
-[fault_taxonomy.md](fault_taxonomy.md)), measuring the day's variability against the
-neighbours'. Two honest consequences: its threshold was chosen from these very three days, so
-this sample cannot validate it, and the 11% miss rate cannot be re-used to credit it.
+**R05 is now the weakest day-scale rule at 50%.** Its five `ok` days are isolated excursions
+that the labeller judged plausible because the same station throws similar spikes on the
+flanking days. That is a real signature — a chronically noisy unit — and it argues the rule
+should ask whether a spike is unusual *for that station*, which is the same correction R06 just
+received.
+
+**R10 flagged ten days and the labeller called all ten faults** — but this sample cannot be
+used to credit it. R10's threshold was chosen from the three missed days of the previous round,
+so the rule and the evidence share an origin. What this round does establish is weaker and
+still worth having: the days R10 selects are visibly abnormal to someone who does not know why
+they were selected.
+
+**R07 and R09 are not measured here.** Both make a claim about a month — a drifting ratio to
+neighbours, a diurnal profile — and the plots show three days. Inside a 3-day window a drifting
+sensor looks exactly like a steady offset. Checking one R07 day directly settles it: site_118's
+NO2, labelled `ok` as a constant offset, has a monthly ratio to its neighbours of 0.33, then
+3.02, then 0.27, then 2.20, then 2.69 — a tenfold swing in its relationship to its neighbours.
+The protocol could not see what R07 is looking for, so its 11% here measures the plot format.
+R09 is worse served still: one of its sampled days had three readings in it. **A month-scale
+rule needs a month-scale plot**, which does not exist yet; `scripts/validation_score.py` now
+reports both apart from the headline rather than letting the number travel.
+
+**The miss rate doubled, and that is the fix working.** 11% became 20% — not because the
+pipeline got worse, but because last round a PM2.5-above-PM10 day in the unflagged stratum had
+no PM10 drawn and could not be caught. A miss rate measured against incomplete plots was
+flattering.
+
+**What the six misses point at.** They are not level errors; every one is a *texture* error,
+and they split into two mirror-image families that no current rule covers:
+
+| Missed day | What the labeller saw |
+|---|---|
+| site_146 O3, site_117 NO2 | sample-to-sample swings across almost the whole range — 10 to 95 and back within minutes, all day |
+| site_118 NO2, site_5395 NO2, site_5393 PM2.5 | a smooth, almost noiseless line — a near-sinusoidal 36–54 oscillation, or a flat 64–68 for nine hours |
+| site_1434 O3 | no diurnal arc at all while neighbours ran 10 → 40 |
+
+The first family is **too much** high-frequency variance, the second **too little**. R10
+measures the day's standard deviation, which catches neither: a 36→54 sinusoid has a healthy
+standard deviation and no measurement noise at all, while a 0↔100 hash has an enormous one.
+Both would be caught by a lag-1 difference statistic — how far a reading moves from the one
+before it — against what that station's own neighbours do. That is the clearest gap this round
+found, and it is **not built**; writing it from these six days would repeat R10's mistake of
+fitting the rule to the evidence meant to test it.
 
 ## Caveats
 

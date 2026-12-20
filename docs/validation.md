@@ -4,14 +4,24 @@ How well do the rules actually find faults? Two checks the plan asks for: hand l
 
 ## 1. Hand-labelled station-days
 
-`scripts/validation_sample.py` samples 110 station-days with a fixed seed: 10 per rule, plus 30 with no flag at all (to catch misses). It plots each with three days of context, the neighbour median in grey, and flagged readings as red dots, then writes `docs/validation/sample.csv`.
+`scripts/validation_sample.py` samples 116 station-days with a fixed seed: 10 per rule, plus 30 with no flag at all (to catch misses). It plots each with three days of context, the neighbour median in grey, PM10 alongside on every PM2.5 day, and flagged readings as red rings, then writes `docs/validation/sample.csv`. Gaps break the line rather than being bridged, and a station with no neighbours says so on the plot.
 
 The sample does not say which rule picked a day, so the labeller is not anchored by it.
 
 Labels go in `docs/validation/labels.csv` as `id,label,note`, with label one of `fault`, `ok` or `unsure`. `scripts/validation_score.py` then computes per-rule precision, a miss-rate estimate from the unflagged days, and 95% Wilson intervals, into `docs/validation/scores.md`.
 
-**Status (2026-12-18): labelled by a model, not by a person.** The rules re-run finished (R05
-reached v4), the sample was regenerated against the final flags, and 106 plots were labelled.
+**Status (2026-12-20): labelled by a model, not by a person.** The sample was redrawn after
+R06 reached v3 and R10 was added — the previous sample described R06 v2, a rule that no longer
+exists — and 116 plots were labelled.
+
+**Round one of this sample was discarded.** Two labellers working independently on different
+halves reported the same three rendering defects, and all three could change a label: PM10 was
+drawn only on R04 days (so the sample was not blind for R04, and R04 misses were undetectable
+in the unflagged stratum), gaps were bridged by a straight line (so an outage looked like a
+drifting instrument — one labeller called six such days `fault`), and a station with no
+neighbours drew no grey line and said nothing. Fixed, re-rendered, re-labelled from scratch.
+The lesson worth keeping: the plotting code is part of the instrument, and nothing in the test
+suite could have caught any of this.
 
 **This matters for what the precision and miss-rate numbers can claim, so read it before
 quoting them.** The protocol above was written for a human labeller, and the value of a human

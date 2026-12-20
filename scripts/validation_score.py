@@ -21,6 +21,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 V = ROOT / "docs" / "validation"
 
+# Rules whose claim is about a month, not a day or a reading. A 3-day plot cannot show a
+# monthly ratio or a monthly diurnal profile, so a labeller judging one is judging the
+# picture, not the rule. R07's first measured "precision" of 22% was traced to exactly this:
+# site_118's monthly ratio to its neighbours runs 0.33 -> 3.02 -> 0.27 -> 2.20 -> 2.69, a
+# tenfold swing that no three consecutive days reveal. Their rows are reported apart from
+# the headline so the number is not quoted as if it meant the same thing.
+MONTH_SCALE = {"R07_drift", "R09_diurnal"}
+
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -60,7 +68,9 @@ def main() -> None:
             rows.append((rule, len(g), f, o, u, "precision", f / n if n else math.nan, lo, hi))
     t = pd.DataFrame(rows, columns=["rule", "sampled", "fault", "ok", "unsure", "metric",
                                     "value", "ci_low", "ci_high"])
-    flagged = d[d.rule != "none"]   # whole days, not rule-credits: no double counting
+    # The headline covers day- and reading-scale rules only; see MONTH_SCALE.
+    month_only = d.rule.str.split("+").apply(lambda rs: set(rs) <= MONTH_SCALE)
+    flagged = d[(d.rule != "none") & ~month_only]   # whole days: no double counting
     fk, fn = (flagged.label == "fault").sum(), flagged.label.isin(["fault", "ok"]).sum()
     lo, hi = wilson(fk, fn)
     # This file is the most quotable artifact in the repo, so its provenance travels with it
@@ -82,8 +92,14 @@ def main() -> None:
     for r in t.itertuples():
         lines.append(f"| {r.rule} | {r.sampled} | {r.fault} | {r.ok} | {r.unsure} | {r.metric} "
                      f"| {r.value:.0%} | {r.ci_low:.0%}–{r.ci_high:.0%} |")
-    lines += ["", f"All flagged days together: precision {fk / fn:.0%} "
-                  f"(95% CI {lo:.0%}–{hi:.0%}, n = {fn})."]
+    lines += ["", f"Day- and reading-scale rules together: precision {fk / fn:.0%} "
+                  f"(95% CI {lo:.0%}–{hi:.0%}, n = {fn}).", "",
+              "**" + " and ".join(sorted(MONTH_SCALE)) + " are excluded from that figure.**",
+              "Both make a claim about a whole month — a drifting ratio to neighbours, a",
+              "diurnal profile — and the plots show three days. A labeller cannot see a",
+              "monthly pattern in three days, so their rows above measure the plot format",
+              "rather than the rule, and their precision should not be quoted as if it were",
+              "comparable. Validating them needs a month-scale view that does not exist yet."]
     (V / "scores.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

@@ -136,10 +136,15 @@ def plot(c, row, nbrs: dict[str, list[str]]) -> None:
                 ha="center", va="top", fontsize=8, color="#9e9e9e")
     for p, g in st.groupby("parameter"):
         g = broken(g)
-        ax.plot(g.ts_ist, g.value, lw=1.2, label=f"{row.station_id} {p}",
+        ax.plot(g.ts_ist, g.value, lw=1.2, label=f"{row.station_id} {p}", zorder=4,
                 color="#1f5fa8" if p == row.parameter else "#8a6d00")
     if len(fl):
-        ax.scatter(fl.ts_ist, fl.value, s=10, color="#c62828", zorder=3, label="flagged")
+        # Hollow rings under the line, not filled dots over it. Solid markers hid the series
+        # wherever a long run was flagged: a 33-reading zero run came out as a red bar with
+        # no blue line beneath it, and a labeller reasonably read that as the line and the
+        # flags disagreeing about the data.
+        ax.scatter(fl.ts_ist, fl.value, s=16, facecolors="none", edgecolors="#c62828",
+                   linewidths=0.7, zorder=3, label="flagged")
     ax.axvspan(row.day, row.day + pd.Timedelta(days=1), color="#fff3c4", zorder=0)
     ax.set_title(f"{row.id}: {row.station_id} {row.parameter} {row.day:%Y-%m-%d} "
                  "(shaded day is the one to label)", fontsize=10)
