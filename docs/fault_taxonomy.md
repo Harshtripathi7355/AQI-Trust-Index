@@ -1,7 +1,8 @@
 # Fault taxonomy, with real examples
 
 Phase 0 evidence for the AirTrust rules engine. Every example below is a real Delhi station and
-date from the india-cpcb-aqi 15-minute data (2023–2025, 40 stations, 4.10 M wide rows). Each
+date from the india-cpcb-aqi 15-minute data (2023–2025, 40 stations — Delhi city only, before
+NCR was added to scope; see domain_notes 7a — 4.10 M wide rows). Each
 figure shows the suspect series against the **same-timestamp median of all Delhi stations**
 (grey), so a reader can judge "fault or real event" without taking our word for it.
 

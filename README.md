@@ -31,14 +31,14 @@ boundary can trigger a public health response. Full numbers and caveats:
 | | |
 |---|---|
 | Readings processed (long format, Delhi NCR 2023–2025) | 93.4 M |
-| Stations | 62 (61 with coordinates) |
+| Stations | 62 in scope, 61 with coordinates, 60 still reporting ([why four numbers](docs/domain_notes.md)) |
 | Rules | R01–R07, R09, R10 as flags; R08 (timestamps) fixed in Silver. Thresholds in `config/rules.yaml` |
 | Flagged readings | 262,167 (0.28% of all readings) |
 | Trust scores | 360,942 station-parameter-days, mean 95.3 |
 | AQI category flips when cleaned | 2.64% of station-days, 98% of them downward |
 | Our daily NAQI vs CPCB's published daily mean | correlation 0.924, median difference +1.0 |
 | Bronze→Silver, Delhi 2024 | DuckDB 44.8 s vs Spark 231.8 s, identical 32,616,535 rows |
-| Tests | 71, green in GitHub Actions; `ruff` clean |
+| Tests | 74, green in GitHub Actions; `ruff` clean |
 
 ## Architecture
 

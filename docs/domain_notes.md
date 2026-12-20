@@ -76,10 +76,27 @@ So, per station-day:
 - **Native resolution differs.** At most DPCC stations, 76–85% of PM2.5 readings equal the previous one (hourly values repeated into 15-min slots). At IMD stations it is ~0.2%. In 2023 DPCC also reported CO at 0.1 mg/m³ (Bawana: 49 distinct values in 2023, 460 in 2024), which alone explains most of the 1,353 CO runs of 4 h or more that year. R03 thresholds must allow for both.
 - **PM ceiling at exactly 1000 µg/m³** (2023–25: PM10 648×, mostly DTU; PM2.5 47×). This is analyser saturation (censored), not a placeholder: R02 `warning`, not `critical`.
 - No duplicate (station, ts) rows and no off-grid timestamps in 2023–25. 99.9% of consecutive rows are 15 min apart (4,258 are 30 min): missing data shows up as **null values in rows that exist**, not as missing rows.
-- **Scope is Delhi NCR core** (`config/scope.yaml`, read by `engine/scope.py`): Delhi plus Gurugram, Faridabad, Ballabgarh, Manesar, Bahadurgarh, Sonipat, Noida, Greater Noida and Ghaziabad. That is **62 stations** in 2023–25. Source city names can carry trailing spaces ("Palwal "), so the filter trims them.
+- **Scope is Delhi NCR core** (`config/scope.yaml`, read by `engine/scope.py`): Delhi plus Gurugram, Faridabad, Ballabgarh, Manesar, Bahadurgarh, Sonipat, Noida, Greater Noida and Ghaziabad. That is **62 stations** in 2023–25. Four different station counts appear in these docs; see
+"How many stations?" below. Source city names can carry trailing spaces ("Palwal "), so the filter trims them.
 - **Station coordinates** come from data.gov.in's real-time AQI resource (`seeds/stations.csv`, built by `scripts/build_stations.py`; raw responses per state in `data/raw/stations/`). 61 of 62 are located: 52 by exact name (some only after ignoring whitespace: "Sector - 125" vs "Sector-125"), 9 through reviewed renames in `seeds/station_aliases.csv` (the live feed lists IMD-operated stations under IITM). **Sector-16A, Faridabad (HSPCB)** reported in 2023–24 but is gone from the live feed; it has no coordinates, and is never guessed. "Pusa, Delhi - IMD" sits **83 m** from Pusa DPCC: a co-located instrument pair, useful as a reference for R07 drift and for validation. data.gov.in stalls Python's default `urllib` User-Agent; send a generic one.
 - **R06 neighbours.** Within 10 km the median station has 10 neighbours, but 10 of 61 have fewer than 3. Adding NCR fixed Aya Nagar (Gurugram is next door). Najafgarh (nearest 10.6 km) and Dwarka Sector 8 remain short because south-west Delhi is thinly monitored, and Murthal (Sonipat) has nothing within 23 km. Neighbour rule for Phase 3: **all stations within 10 km, topped up to the 3 nearest within 15 km**; anything still below 3 is marked "insufficient neighbours", not checked. A global wider radius would dilute the check in the dense centre.
 - **Station/city ratios are seasonal.** Drift (R07) must be judged on de-seasonalised residuals; see `docs/fault_taxonomy.md` R07.
+
+## 7a. How many stations? (four numbers, all correct)
+
+Four different counts appear in these docs and in the code's output. They are not
+inconsistent; they answer different questions.
+
+| Count | What it is | Where it comes from |
+|---:|---|---|
+| **62** | stations in scope — the headline figure | `config/scope.yaml`, Delhi NCR core, 2023–2025 |
+| **61** | of those with coordinates, so eligible for the spatial rules | `seeds/stations.csv`; Sector-16A, Faridabad left 2023–24 and has no location |
+| **60** | still reporting in the live feed | `docs/live_feed.md`, 2026-12-17 snapshot |
+| **40** | stations inside **Delhi city** alone | `docs/profile/`, written before NCR was added to scope; `docs/fault_taxonomy.md`'s header is the same extract |
+
+So: a spatial rule can reach 61 stations, a trust grade today can be shown for 60,
+and any sentence that says "40" is about Delhi city, not the NCR scope.
+
 
 ## 8. Open questions (to settle with data, not assumptions)
 

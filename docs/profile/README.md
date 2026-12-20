@@ -2,6 +2,9 @@
 
 4,097,678 wide 15-min rows, 40 stations, 2023-01-01 00:00:00 to 2025-12-31 23:45:00 IST.
 
+*(This profile is Delhi city alone. The project's scope is the 62 NCR stations;
+see `docs/domain_notes.md` section 7a for why four station counts all differ.)*
+
 ## 0. Timezone check (diurnal cycle)
 
 The source labels timestamps UTC. Sun-driven variables peak at clock hours **solar 12:00, O3 14:00, temperature 14:00**. Delhi solar noon is ≈ 12:15 IST (≈ 06:45 UTC), so the clock values are **IST wall-clock time**, not UTC. Every view below uses them as IST unchanged; adding +5:30 would shift ~23% of readings into the wrong IST day.
