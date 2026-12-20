@@ -6,11 +6,17 @@ A transparent **reliability score for India's air-quality monitoring stations**.
 
 > AirTrust does not claim that CPCB is wrong. It publishes reproducible data-quality signals, and every flag carries its rule, reason and evidence.
 
-**Status (2026-12-18):** Phases 0–6 built and run on the full 2023–2025 Delhi NCR history.
-The trust score and the AQI comparison have both been computed; the remaining open item is the
-validation sample, which was labelled by a model rather than a person
-(`docs/validation/HOW_TO_LABEL.md`); a human pass is what would turn "the rules
-fire" into "the rules are right". Resume notes: `NEXT_SESSION.md`.
+**Status (2026-12-20):** Phases 0–6 built and run on the full 2023–2025 Delhi NCR history,
+with every published number regenerated on the current rules. 116 station-days have been
+sampled blind and labelled; day- and reading-scale rules come out at 85% precision
+(74–91%), with a 20% miss rate on unflagged days.
+
+**The one thing still missing is a human.** Those labels were produced by a model
+(`docs/validation/HOW_TO_LABEL.md`), and a model works from the same heuristics the rules
+encode, so where a rule's premise is wrong both tend to fail the same way. The sample is
+fixed-seed, so a person's pass over the same plots can be compared directly against it. That
+is what would turn "the rules fire" into "the rules are right". Resume notes:
+`NEXT_SESSION.md`.
 
 ![overview](docs/figures/overview.png)
 
@@ -38,7 +44,8 @@ boundary can trigger a public health response. Full numbers and caveats:
 | AQI category flips when cleaned | 2.64% of station-days, 98% of them downward |
 | Our daily NAQI vs CPCB's published daily mean | correlation 0.924, median difference +1.0 |
 | Bronze→Silver, Delhi 2024 | DuckDB 44.8 s vs Spark 231.8 s, identical 32,616,535 rows |
-| Tests | 74, green in GitHub Actions; `ruff` clean |
+| Validation (model-labelled) | 85% precision on day/reading-scale rules, 20% miss rate, n = 116 |
+| Tests | 75, green in GitHub Actions; `ruff` clean |
 
 ## Architecture
 
