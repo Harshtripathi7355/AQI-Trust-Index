@@ -90,8 +90,15 @@ caught any of it.**
    doing that hour.
 7. **Dashboard screenshot** for the README (`streamlit run dashboard/app.py`). The app is
    covered by a smoke test but has not been looked at since the rebuild.
-8. `python -m jobs.maintain_lake --vacuum` would reclaim ~13,600 tombstoned files. **Ask
-   first**: it destroys time travel past the retention window.
+8. `python -m jobs.maintain_lake --vacuum` — **not yet worth running, and the reason is not
+   the obvious one.** gold/quality_flags holds 14,023 parquet files and 162 MB on disk against
+   4.2 MB active, so there is ~158 MB of tombstone to reclaim. But checked on 2026-12-20,
+   *every one of those files is under 7 days old*: they are all from this week's rebuilds.
+   Delta only deletes files that are both unreferenced and older than the retention window,
+   the job refuses a window under 168 h (Delta's safety threshold, since a running reader may
+   still be holding them), so a vacuum today walks the whole tree and frees nothing. Worth
+   running after 2026-12-27, or after the next rebuild cycle. **Still ask first** — it is
+   irreversible and ends time travel past the window.
 9. **Ask the user before** the all-India download and backfill (heavy on 16 GB, no GPU) and
    before running Airflow in Docker.
 
