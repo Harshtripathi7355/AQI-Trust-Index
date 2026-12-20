@@ -12,12 +12,15 @@ Writes docs/validation/scores.md.
 from __future__ import annotations
 
 import math
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 V = ROOT / "docs" / "validation"
+
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -29,6 +32,13 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     c = (p + z * z / (2 * n)) / d
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
     return (c - h, c + h)
+
+
+def versions() -> str:
+    """`R05 v4, R06 v3, ...` for the rules in this sample, read from config/rules.yaml."""
+    from engine.rules import load_rules
+    cfg = load_rules()
+    return ", ".join(f"{rid} v{cfg[rid].version}" for rid in sorted(cfg))
 
 
 def main() -> None:
@@ -63,6 +73,10 @@ def main() -> None:
              "> [../validation.md](../validation.md) before quoting any figure here.",
              "",
              f"{len(d)} station-days sampled, {missing} unlabelled.", "",
+             # Precision is a claim about a specific version of a rule. The previous run's
+             # R06 figure outlived the rule it described by a day and had to be retracted by
+             # hand; stamping the versions into the file makes that visible instead.
+             "Rule versions this sample was drawn against: " + versions() + ".", "",
              "| Rule | Sampled | Fault | OK | Unsure | Metric | Value | 95% CI |",
              "|---|---|---|---|---|---|---|---|"]
     for r in t.itertuples():

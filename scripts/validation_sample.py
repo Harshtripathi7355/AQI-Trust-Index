@@ -31,7 +31,7 @@ from engine.neighbours import load_edges  # noqa: E402
 LAKE = ROOT / "data" / "lake"
 OUT = ROOT / "docs" / "validation"
 RULES = ["R02_zero_run", "R02_ceiling", "R03_flatline", "R04_pm25_gt_pm10", "R05_hampel",
-         "R06_spatial", "R07_drift", "R09_diurnal"]
+         "R06_spatial", "R07_drift", "R09_diurnal", "R10_damped"]
 N_PER_RULE, N_CLEAN, SEED = 10, 30, 42
 
 
@@ -97,7 +97,11 @@ def plot(c, row, nbrs: dict[str, list[str]]) -> None:
                    [nbrs.get(row.station_id, []), row.parameter, lo, hi]).df()
     fl = c.execute("SELECT DISTINCT f.ts_ist, r.value FROM f JOIN r USING (station_id, "
                    "ts_ist, parameter) WHERE f.station_id = ? AND f.parameter = ? AND "
-                   "f.ts_ist >= ? AND f.ts_ist < ? AND f.rule_id <> 'R09_diurnal'",
+                   "f.ts_ist >= ? AND f.ts_ist < ? AND f.rule_id NOT IN "
+                   # Both are whole-day verdicts written at one timestamp. Drawn as dots they
+                   # would put a single red mark at midnight, which reads as "this reading is
+                   # wrong" when the claim is about the shape of the whole day.
+                   "('R09_diurnal', 'R10_damped')",
                    [row.station_id, row.parameter, lo, hi]).df()
     fig, ax = plt.subplots(figsize=(10, 3.6))
     if len(nb):
