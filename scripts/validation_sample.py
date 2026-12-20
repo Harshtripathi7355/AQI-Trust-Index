@@ -80,9 +80,31 @@ def sample(c: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     return s
 
 
+def broken(g: pd.DataFrame, col: str = "value") -> pd.DataFrame:
+    """Insert a NaN row at every gap, so matplotlib breaks the line instead of joining it.
+
+    A straight segment drawn across four missing hours looks like a slow, smooth ramp -- the
+    very shape a labeller reads as "instrument drifting". Absent data must look absent.
+    """
+    g = g.sort_values("ts_ist").copy()
+    gap = g.ts_ist.diff() > pd.Timedelta(minutes=20)
+    if not gap.any():
+        return g
+    cuts = g[gap].copy()
+    cuts[col] = float("nan")
+    cuts["ts_ist"] = cuts.ts_ist - pd.Timedelta(minutes=1)
+    return pd.concat([g, cuts]).sort_values("ts_ist")
+
+
 def plot(c, row, nbrs: dict[str, list[str]]) -> None:
     lo, hi = row.day - pd.Timedelta(days=1), row.day + pd.Timedelta(days=2)
-    params = [row.parameter] + (["PM10"] if row.rule == "R04_pm25_gt_pm10" else [])
+    # PM10 on EVERY PM2.5 day, not only R04's. Drawing it only for R04 made the second line
+    # a tell: a PM2.5 plot with an orange trace was an R04 day and nothing else, so the sample
+    # was not blind for that rule -- and worse, a PM2.5 > PM10 day drawn from the unflagged
+    # stratum had no PM10 to be spotted against, so R04 misses were invisible by construction.
+    # (It also missed real R04 days, since after days are merged the rule reads
+    # "R04_pm25_gt_pm10+R05_hampel" and the equality test failed.)
+    params = [row.parameter] + (["PM10"] if row.parameter == "PM2.5" else [])
     # ORDER BY is not cosmetic here: matplotlib joins points in row order, so an unsorted
     # frame draws the series as criss-crossing spaghetti instead of a time series. The first
     # labelling run was done on plots like that, which hid exactly the shapes -- flat runs,
@@ -105,9 +127,15 @@ def plot(c, row, nbrs: dict[str, list[str]]) -> None:
                    [row.station_id, row.parameter, lo, hi]).df()
     fig, ax = plt.subplots(figsize=(10, 3.6))
     if len(nb):
-        ax.plot(nb.ts_ist, nb.v, color="#9e9e9e", lw=1.2, label="neighbour median")
+        nbb = broken(nb, "v")
+        ax.plot(nbb.ts_ist, nbb.v, color="#9e9e9e", lw=1.2, label="neighbour median")
+    else:
+        # Silence is not the same as agreement. Without this the labeller cannot tell "the
+        # area was calm" from "this station has no neighbours to compare against".
+        ax.text(0.5, 0.94, "no neighbour data for this station", transform=ax.transAxes,
+                ha="center", va="top", fontsize=8, color="#9e9e9e")
     for p, g in st.groupby("parameter"):
-        g = g.sort_values("ts_ist")
+        g = broken(g)
         ax.plot(g.ts_ist, g.value, lw=1.2, label=f"{row.station_id} {p}",
                 color="#1f5fa8" if p == row.parameter else "#8a6d00")
     if len(fl):

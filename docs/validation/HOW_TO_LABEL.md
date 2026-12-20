@@ -26,7 +26,12 @@ Not "is the air unusual" — Delhi's air is genuinely extreme. The question is w
 - **Red dots** — readings some rule flagged. Some days carry a verdict about the day as a
   whole rather than about particular readings; those have no red dots, so a plot without them
   is not automatically one of the unflagged days.
-- For PM2.5 days, PM10 is drawn too, since PM2.5 can never exceed PM10 physically.
+- For PM2.5 days, PM10 is drawn too (gold), since PM2.5 can never exceed PM10 physically.
+- **A broken line means missing data, not a flat reading.** Gaps are left open rather than
+  joined, so an outage looks like an outage. A gap is not itself an instrument fault — judge
+  the readings that exist. (`R01` already counts missing data separately.)
+- Some stations have no neighbours to compare against; the plot says so in grey. There the
+  only evidence is the station's own trace, so `unsure` is often the honest answer.
 
 ## How to label
 
@@ -52,6 +57,10 @@ The `note` column is optional, for anything you want to flag in words.
   invert them harmlessly.
 - **A spike alone, neighbours calm → `fault`.** A spike shared with neighbours → `ok`.
 - **A long run of exact zeros → `fault`.** Pollution does not reach exactly zero in Delhi.
+- **A steady offset is not a day-level fault.** A station that sits 5x above or below its
+  neighbours every day, with the same shape, is a siting or calibration question, not a broken
+  day: label it `ok` and say so in the note. A station whose offset *changes* is a different
+  matter.
 - Don't try to be consistent with what you think the rules want. Disagreement is the useful
   signal — it tells me where a rule is wrong.
 
