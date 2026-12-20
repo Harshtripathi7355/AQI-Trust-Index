@@ -115,7 +115,7 @@ A second pattern is the **day-fill**: one value written into every slot of a day
 R03 will therefore (a) count runs in **distinct underlying values** (one hourly value repeated
 four times counts once), and (b) scale the threshold by the station-month's value resolution,
 or skip parameters whose resolution is too coarse to tell a stuck sensor from a real flat
-period. Both go in `rules.yaml`, and the unit tests will include a coarse-resolution series
+period. Both go in `config/rules.yaml`, and the unit tests will include a coarse-resolution series
 that must **not** be flagged.
 
 ## R04: Physical impossibility

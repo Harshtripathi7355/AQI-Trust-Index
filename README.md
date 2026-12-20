@@ -120,6 +120,12 @@ streamlit run dashboard/app.py
 python -m jobs.live_ingest                     # hourly; needs DATA_GOV_IN_API_KEY in .env
 ```
 
+![dashboard](docs/figures/dashboard.png)
+
+The map grades each station by its **worst** parameter, not its mean: a site with clean PM and
+a dead CO sensor is not trustworthy, and averaging across parameters turns every station green.
+`python scripts/dashboard_screenshot.py` regenerates the image above.
+
 On a laptop: `AIRTRUST_SPARK_MASTER=local[4] AIRTRUST_DRIVER_MEMORY=6g`. Add `PYTHONUNBUFFERED=1` when redirecting a job to a log file, or its progress sits in the buffer and the run looks stuck. Run one Spark job at a time: two at once starve each other's Python workers (`docs/adr/0001-local-spark-on-windows.md`).
 
 ## Limitations
