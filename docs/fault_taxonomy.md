@@ -554,8 +554,23 @@ flags one parameter on one in six days is measuring the city, not the sensor - t
 R06 v2 made, caught this time before shipping.
 
 The threshold is provisional. It was chosen from the distribution and from three known cases,
-which is not the same as being validated: R10 needs its own sample of ten labelled days like
-every other rule.
+which is not the same as being validated.
+
+**Sampled and labelled (2026-12-20).** Ten R10 days went into the blind sample and the labeller
+called all ten faults. That is worth something — the days R10 picks are visibly abnormal to
+someone who does not know why they were picked — but it is **not** a precision figure that can
+be quoted beside the others, because R10's threshold came from the previous round's misses.
+The rule and the evidence share an origin.
+
+**What the same round showed R10 does not catch.** Six of thirty unflagged days were called
+faults, and every one is a texture error in one of two mirror families: three days of
+sample-to-sample hash across almost the full range (O3 swinging 10 to 95 within minutes,
+NO2 0 to 100), and three of an almost noiseless line (a near-sinusoidal 36–54 oscillation,
+a flat 64–68 for nine hours). R10 measures the day's standard deviation, so it catches
+neither — the sinusoid has a healthy one and the hash an enormous one. A lag-1 difference
+statistic, how far a reading moves from the one before it against what the station's own
+neighbours do, would catch both families at once. Deliberately not built from these six days:
+that is exactly how R10 ended up unable to be validated by the sample that motivated it.
 
 
 ## R06 v3 measured (2026-12-19)

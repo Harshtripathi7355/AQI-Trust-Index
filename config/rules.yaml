@@ -82,7 +82,9 @@ rules:
     # v3: compare against each station's usual relation to its neighbours that month, not
     # against parity. At parity R06 mostly measured siting -- 62% of its flags were kerbside CO
     # and NO2 at stations whose own data was clean (validity 0.999), and a blind labelled sample
-    # put its precision at 56%. The baseline is the median log-ratio over the
+    # put its precision at 56%. A fresh blind sample of v3's own flags puts it at 70%
+    # (40-89%, n=10): overlapping intervals, but the same direction as the 57% fall in flag
+    # count. The baseline is the median log-ratio over the
     # station-parameter-month; R07 separately asks whether that baseline is itself moving.
     params:
       min_neighbours: 3

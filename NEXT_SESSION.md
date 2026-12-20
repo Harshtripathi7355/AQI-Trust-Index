@@ -53,28 +53,46 @@ downstream chain re-ran via `scripts/refresh_all.sh`. Current state:
 
 Earlier numbers (3.16% flips, 411,637 trust rows, mean 95.5) are superseded; docs are updated.
 
-**Open after this run:** `scores.md`'s R06 row describes v2 and is superseded; the validation
-sample covers neither R06 v3 nor R10, so both need re-sampling and re-labelling.
+**Validation redone (2026-12-20).** 116 plots, blind, two labellers on separate halves. Day-
+and reading-scale precision **85%** (74-91%, n=65); R06 v3 **70%** against v2's 56%; R10 10/10;
+R05 the weakest at 50%. Miss rate 11% -> **20%**, which is the plot fix working rather than a
+regression. R07 and R09 are now reported apart from the headline: both claim something about a
+month while the plots show three days.
+
+Round one was thrown away. Two labellers independently reported the same three rendering
+defects - PM10 drawn only on R04 days (so the sample was not blind for R04, and R04 misses in
+the unflagged stratum were undetectable), gaps bridged by a straight line (an outage looked
+like a drifting instrument; one labeller called six such days `fault`), and no-neighbour
+stations saying nothing. **The plotting code was part of the instrument and no test could have
+caught any of it.**
 
 ## What is actually open
-1. **Validation labelling.** The sample is model-labelled, not human-labelled; see the warning
-   at the top of docs/validation.md before quoting any precision figure. `labels.csv` holds the
-   current run; `labels_unsorted_plots.csv` holds an earlier run made against plots with a
-   rendering bug (unsorted series) and is kept only for comparison. After labels exist, run
-   `python scripts/validation_score.py` and write docs/findings.md section 6.
-2. ~~**R06 measures traffic, not faults.**~~ **Fixed** as R06 v3 (2026-12-19): the rule now
+1. **Validation is still model-labelled, not human-labelled.** This is the project's weakest
+   claim and the one place a person is worth most; see the warning at the top of
+   docs/validation.md before quoting any precision figure. The sample is fixed-seed, so a human
+   pass over the same 116 plots could be compared directly against the model's labels.
+   Roughly 40 minutes of looking at pictures.
+2. **The rule the misses ask for is not built.** A lag-1 difference statistic would catch both
+   families of texture fault the labellers found (hash, and implausible smoothness). Build it
+   from a *fresh* sample, not from the six days that found the gap - R10 was built that way and
+   as a result its own sample cannot credit it.
+3. **A month-scale validation plot.** R07 and R09 cannot be assessed by a 3-day plot, so their
+   precision is currently unmeasured rather than low.
+4. **Flag markers are now hollow rings** (solid dots hid the series under a long flagged run).
+   The change landed after round two was labelled, so it takes effect on the next sample.
+5. ~~**R06 measures traffic, not faults.**~~ **Fixed** as R06 v3 (2026-12-19): the rule now
    baselines each station-parameter's median log-ratio to its neighbours by month *and* hour of
    day and flags departures from that, not from parity. Flags fell 61% / 57% / 49% across the
    three years; NO2 fell 72%. See ADR 0005 and docs/fault_taxonomy.md. What is still open is
    **validating it** — the labelled sample describes v2.
-3. **R05 on Diwali is still 4-7x baseline.** Gated at 8x as a regression guard, not a target.
+6. **R05 on Diwali is still 4-7x baseline.** Gated at 8x as a regression guard, not a target.
    The better fix, not built: weight a flag by how far it exceeds what the whole network is
    doing that hour.
-4. **Dashboard screenshot** for the README (`streamlit run dashboard/app.py`). The app is
+7. **Dashboard screenshot** for the README (`streamlit run dashboard/app.py`). The app is
    covered by a smoke test but has not been looked at since the rebuild.
-5. `python -m jobs.maintain_lake --vacuum` would reclaim ~13,600 tombstoned files. **Ask
+8. `python -m jobs.maintain_lake --vacuum` would reclaim ~13,600 tombstoned files. **Ask
    first**: it destroys time travel past the retention window.
-6. **Ask the user before** the all-India download and backfill (heavy on 16 GB, no GPU) and
+9. **Ask the user before** the all-India download and backfill (heavy on 16 GB, no GPU) and
    before running Airflow in Docker.
 
 ## Hard-won operational notes
