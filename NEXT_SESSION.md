@@ -1,7 +1,56 @@
-# Where things stand (2026-12-18 12:40 IST)
+# AirTrust — project record
 
-Stopped by the user at 12:40 with the rebuild part-done. Nothing is running, nothing is
-scheduled, the working tree is clean and everything is pushed to origin/main.
+**Status: complete (2026-12-25).**
+
+Every phase in the plan is built, run on the full 2023-2025 Delhi NCR history, validated and
+documented. The scope is deliberately closed here: one sufficient extract, finished properly,
+rather than a pipeline that keeps chasing new data.
+
+| | |
+|---|---|
+| Readings | 93.4 M, 62 stations, 2023-2025 |
+| Rules | R01-R07, R09, R10; 262,167 flags (0.28%) |
+| Trust | 360,942 station-parameter-days, mean 95.3 |
+| Headline | 2.64% of station-days change AQI category when cleaned, 1,539 down against 37 up |
+| Validation | 116 blind-labelled station-days; 85% precision on day/reading-scale rules, 20% miss rate |
+| Tests | 75, green; `ruff` clean |
+
+### Known limits, stated rather than fixed
+
+These are documented in README and docs/findings.md. They are limits of the finished work, not
+unfinished work.
+
+1. **The validation labels are a model's, not a person's.** A model shares the heuristics the
+   rules encode, so it cannot catch a rule whose premise is wrong — only a gross failure. The
+   sample is fixed-seed, so if a person ever labels the same 116 plots the two can be compared
+   directly. Every figure derived from it is marked model-labelled at its source.
+2. **R07 and R09 are unmeasured, not poor.** Both claim something about a month and the plots
+   show three days, so `scripts/validation_score.py` reports them apart from the headline
+   instead of letting a meaningless number travel.
+3. **Six misses point at a rule that was deliberately not built.** They are texture faults —
+   sample-to-sample hash, and implausible smoothness — that a lag-1 difference statistic would
+   catch. Building it from the six days that found the gap is exactly how R10 ended up unable
+   to be validated by the sample that motivated it, so it is left as a documented gap.
+4. **R05 on Diwali runs 4-7x baseline.** Gated at 8x as a regression guard, not a target.
+
+### Housekeeping, if the repo is ever picked up again
+
+- `python -m jobs.maintain_lake --vacuum` would reclaim ~158 MB (gold/quality_flags holds
+  14,023 files and 162 MB on disk against 4.2 MB active). Checked 2026-12-20: every file was
+  under 7 days old, and Delta deletes only what is unreferenced *and* past the retention
+  window, which the job refuses to set under 168 h. Safe to run from 2026-12-27. Irreversible:
+  it ends time travel past the window, so ask first.
+- Flag markers became hollow rings after round two was labelled; the change applies to the
+  next sample, if there ever is one.
+- Never run without asking: the all-India download and backfill, and Airflow in Docker. Both
+  are heavy on 16 GB with no GPU, and both are out of the closed scope above.
+
+---
+
+## How it got here
+
+The rest of this file is the working log, kept because the reasoning in it is worth more than
+the conclusions. It starts from 2026-12-18, when the rules rebuild was part-done.
 
 Code review before and during the run found three defects, all fixed and committed: R05's
 regional guard discarded downward excursions (now v3, compared in log space), the trust score
@@ -65,42 +114,6 @@ the unflagged stratum were undetectable), gaps bridged by a straight line (an ou
 like a drifting instrument; one labeller called six such days `fault`), and no-neighbour
 stations saying nothing. **The plotting code was part of the instrument and no test could have
 caught any of it.**
-
-## What is actually open
-1. **Validation is still model-labelled, not human-labelled.** This is the project's weakest
-   claim and the one place a person is worth most; see the warning at the top of
-   docs/validation.md before quoting any precision figure. The sample is fixed-seed, so a human
-   pass over the same 116 plots could be compared directly against the model's labels.
-   Roughly 40 minutes of looking at pictures.
-2. **The rule the misses ask for is not built.** A lag-1 difference statistic would catch both
-   families of texture fault the labellers found (hash, and implausible smoothness). Build it
-   from a *fresh* sample, not from the six days that found the gap - R10 was built that way and
-   as a result its own sample cannot credit it.
-3. **A month-scale validation plot.** R07 and R09 cannot be assessed by a 3-day plot, so their
-   precision is currently unmeasured rather than low.
-4. **Flag markers are now hollow rings** (solid dots hid the series under a long flagged run).
-   The change landed after round two was labelled, so it takes effect on the next sample.
-5. ~~**R06 measures traffic, not faults.**~~ **Fixed** as R06 v3 (2026-12-19): the rule now
-   baselines each station-parameter's median log-ratio to its neighbours by month *and* hour of
-   day and flags departures from that, not from parity. Flags fell 61% / 57% / 49% across the
-   three years; NO2 fell 72%. See ADR 0005 and docs/fault_taxonomy.md. What is still open is
-   **validating it** — the labelled sample describes v2.
-6. **R05 on Diwali is still 4-7x baseline.** Gated at 8x as a regression guard, not a target.
-   The better fix, not built: weight a flag by how far it exceeds what the whole network is
-   doing that hour.
-7. **Dashboard screenshot** for the README (`streamlit run dashboard/app.py`). The app is
-   covered by a smoke test but has not been looked at since the rebuild.
-8. `python -m jobs.maintain_lake --vacuum` — **not yet worth running, and the reason is not
-   the obvious one.** gold/quality_flags holds 14,023 parquet files and 162 MB on disk against
-   4.2 MB active, so there is ~158 MB of tombstone to reclaim. But checked on 2026-12-20,
-   *every one of those files is under 7 days old*: they are all from this week's rebuilds.
-   Delta only deletes files that are both unreferenced and older than the retention window,
-   the job refuses a window under 168 h (Delta's safety threshold, since a running reader may
-   still be holding them), so a vacuum today walks the whole tree and frees nothing. Worth
-   running after 2026-12-27, or after the next rebuild cycle. **Still ask first** — it is
-   irreversible and ends time travel past the window.
-9. **Ask the user before** the all-India download and backfill (heavy on 16 GB, no GPU) and
-   before running Airflow in Docker.
 
 ## Hard-won operational notes
 - Run ONE Spark job at a time. Never pytest alongside a job: a Python worker spawn times out

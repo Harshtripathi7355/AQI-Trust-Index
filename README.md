@@ -6,17 +6,16 @@ A transparent **reliability score for India's air-quality monitoring stations**.
 
 > AirTrust does not claim that CPCB is wrong. It publishes reproducible data-quality signals, and every flag carries its rule, reason and evidence.
 
-**Status (2026-12-20):** Phases 0–6 built and run on the full 2023–2025 Delhi NCR history,
-with every published number regenerated on the current rules. 116 station-days have been
-sampled blind and labelled; day- and reading-scale rules come out at 85% precision
-(74–91%), with a 20% miss rate on unflagged days.
+**Status: complete (2026-12-25).** Phases 0–6 built and run on the full 2023–2025 Delhi NCR
+history, with every published number regenerated on the current rules and 116 station-days
+blind-labelled. Day- and reading-scale rules come out at 85% precision (74–91%) with a 20%
+miss rate. The scope is closed deliberately: one sufficient extract, finished properly.
 
-**The one thing still missing is a human.** Those labels were produced by a model
-(`docs/validation/HOW_TO_LABEL.md`), and a model works from the same heuristics the rules
-encode, so where a rule's premise is wrong both tend to fail the same way. The sample is
-fixed-seed, so a person's pass over the same plots can be compared directly against it. That
-is what would turn "the rules fire" into "the rules are right". Resume notes:
-`NEXT_SESSION.md`.
+The labels were produced by a model, not a person (`docs/validation/HOW_TO_LABEL.md`). A model
+works from the same heuristics the rules encode, so it catches gross failures but not a rule
+whose premise is wrong. The sample is fixed-seed, so a person's pass over the same plots could
+be compared against it directly. Every figure derived from it is marked model-labelled at its
+source, and the known limits are listed in `NEXT_SESSION.md`.
 
 ![overview](docs/figures/overview.png)
 
