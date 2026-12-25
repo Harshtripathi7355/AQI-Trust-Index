@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AirTrust — the whole project in plain words</title>
+<style>
+  /* Page size and margins come from build_pdf.py, and the page number from its footer
+     template. Setting them here too printed the number twice. */
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10pt; line-height: 1.5; color: #1a1a1a; margin: 0;
+    orphans: 3; widows: 3;
+  }
+  h1 { font-size: 26pt; line-height: 1.15; margin: 0 0 6pt; color: #14365c; }
+  h2 {
+    font-size: 15pt; margin: 2pt 0 8pt; color: #14365c;
+    border-bottom: 2px solid #d8e2ee; padding-bottom: 4pt;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 11.5pt; margin: 13pt 0 4pt; color: #1f5fa8; page-break-after: avoid; }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 4pt; }
+  strong { color: #000; }
+  code {
+    font-family: "Consolas", "Courier New", monospace; font-size: 9pt;
+    background: #f2f4f7; padding: 1px 4px; border-radius: 3px;
+  }
+  figure { margin: 10pt 0; page-break-inside: avoid; text-align: center; }
+  figure img { width: 100%; max-height: 108mm; object-fit: contain; }
+  figcaption { font-size: 8.5pt; color: #6b6b6b; margin-top: 4pt; text-align: left; }
+
+  table { width: 100%; border-collapse: collapse; margin: 10pt 0; font-size: 9.5pt; }
+  th {
+    text-align: left; background: #eef2f7; color: #14365c; font-weight: 600;
+    padding: 5pt 7pt; border-bottom: 1.5px solid #c3d2e3;
+  }
+  td { padding: 5pt 7pt; border-bottom: 1px solid #e6e9ee; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  .num { text-align: right; white-space: nowrap; }
+
+  .cover { height: 240mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover h1 { font-size: 40pt; }
+  .cover .sub { font-size: 14pt; color: #4a6fa5; margin-bottom: 28pt; }
+  .cover .meta { font-size: 10pt; color: #6b6b6b; margin-top: 28pt; }
+  .cover .promise {
+    background: #eef2f7; border-left: 4px solid #1f5fa8;
+    padding: 12pt 16pt; font-size: 11pt;
+  }
+
+  .callout {
+    background: #f7f9fb; border-left: 4px solid #1f5fa8;
+    padding: 9pt 13pt; margin: 12pt 0; page-break-inside: avoid;
+  }
+  .callout.warn { background: #fdf7ec; border-left-color: #b8860b; }
+  .callout.good { background: #f0f6f1; border-left-color: #2e7d32; }
+  .callout h4 { margin: 0 0 5pt; font-size: 10.5pt; color: #14365c; }
+  .callout.warn h4 { color: #8a6d00; }
+  .callout.good h4 { color: #2e7d32; }
+
+  .kv { display: flex; flex-wrap: wrap; gap: 8pt; margin: 12pt 0; }
+  .kv div {
+    flex: 1 1 28%; background: #eef2f7; padding: 9pt 11pt; border-radius: 4px;
+  }
+  .kv .big { font-size: 17pt; font-weight: 700; color: #14365c; display: block; }
+  .kv .lbl { font-size: 8.5pt; color: #6b6b6b; }
+
+  /* Forcing a new page before every part left four pages barely a fifth full, because a
+     part that overran by two lines pushed its last block onto a page of its own. Content
+     flows instead; only the cover and the closing summary get a forced break. */
+  .pagebreak { margin-top: 20pt; }
+  .newpage { page-break-before: always; }
+  .avoid { page-break-inside: avoid; }
+  .small { font-size: 9pt; color: #6b6b6b; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<section class="cover">
+  <h1>AirTrust</h1>
+  <div class="sub">Can you trust the air-quality number on your phone?</div>
+
+  <div class="promise">
+    <p style="margin:0"><strong>What this document is.</strong> The complete story of one
+    data-engineering project, written for somebody who has never seen it and knows nothing
+    about air quality, data pipelines or the tools involved.</p>
+    <p style="margin:8pt 0 0">Read it start to finish and you should be able to explain the
+    project to someone else — what problem it solves, how it works, what it found, and what it
+    deliberately does not claim.</p>
+  </div>
+
+  <div class="meta">
+    <strong>Project:</strong> AirTrust — a reliability index for India's air-quality
+    monitoring stations<br>
+    <strong>Scope:</strong> 62 stations across Delhi NCR, 93.4 million readings, 2023–2025<br>
+    <strong>Built by:</strong> Harsh Tripathi<br>
+    <strong>Status:</strong> complete
+  </div>
+</section>
+
+<!-- ============================================================ 30 SECONDS -->
+<section class="pagebreak newpage">
+<h2>The 30-second version</h2>
+
+<p>Every city in India publishes an <strong>AQI</strong> — one number that tells you how
+dirty the air is today. That number comes from machines sitting on rooftops and roadsides,
+measuring the air every 15 minutes.</p>
+
+<p>Machines break. A sensor can get stuck, report zero, max out, or quietly stop responding.
+When that happens, nobody announces it. The broken reading just flows into the average like
+any other, and the city publishes a number based partly on a machine that was not working.</p>
+
+<p><strong>AirTrust checks the machines.</strong> It reads three years of raw readings, applies
+ten rules that each catch a specific kind of malfunction, gives every station a daily
+trustworthiness score from 0 to 100, and then asks the question that matters:</p>
+
+<div class="callout good">
+  <h4>If we throw away the broken readings and recalculate the AQI, does the published answer
+  change?</h4>
+  <p style="margin:0">Yes — on <strong>2.64%</strong> of station-days the AQI moves into a
+  different category. And the change is almost never random: <strong>1,539 of those 1,576
+  changes make the air look better</strong> than the raw data said, against only 37 that make
+  it look worse.</p>
+</div>
+
+<p>In plain terms: broken sensors in this network mostly read <em>too high</em>. They do not
+cancel each other out. Anybody averaging the raw feed inherits a small upward bias — and it
+lands hardest on the worst days, exactly when a category boundary might trigger a public
+health response.</p>
+
+<div class="kv">
+  <div><span class="big">93.4 M</span><span class="lbl">readings processed</span></div>
+  <div><span class="big">62</span><span class="lbl">monitoring stations</span></div>
+  <div><span class="big">10</span><span class="lbl">fault-detection rules</span></div>
+  <div><span class="big">262,167</span><span class="lbl">readings flagged (0.28%)</span></div>
+  <div><span class="big">2.64%</span><span class="lbl">of days change AQI category</span></div>
+  <div><span class="big">75</span><span class="lbl">automated tests, all passing</span></div>
+</div>
+</section>
+
+<!-- ============================================================ PART 1 -->
+<section class="pagebreak">
+<h2>Part 1 · What is AQI, and why should anyone care?</h2>
+
+<p>Air has stuff floating in it that should not be there. The main ones:</p>
+
+<table>
+  <tr><th style="width:18%">Name</th><th style="width:34%">What it actually is</th>
+      <th>Where it comes from</th></tr>
+  <tr><td><strong>PM2.5</strong></td>
+      <td>Dust particles smaller than 2.5 micrometres — about 30× thinner than a human hair.
+          Small enough to go through your lungs and into your blood.</td>
+      <td>Burning things: vehicles, crop stubble, firecrackers, factories</td></tr>
+  <tr><td><strong>PM10</strong></td>
+      <td>Bigger dust, up to 10 micrometres. Gets caught in your nose and throat.</td>
+      <td>Construction, roads, wind-blown dust</td></tr>
+  <tr><td><strong>NO₂</strong></td>
+      <td>Nitrogen dioxide, a gas</td>
+      <td>Mostly vehicle exhaust — so it peaks in traffic hours</td></tr>
+  <tr><td><strong>O₃</strong></td>
+      <td>Ozone. Useful high in the sky, harmful at street level.</td>
+      <td>Not emitted directly — sunlight cooks it out of other pollutants, so it peaks
+          in the afternoon</td></tr>
+  <tr><td><strong>CO</strong></td>
+      <td>Carbon monoxide</td>
+      <td>Incomplete burning — engines, stoves</td></tr>
+  <tr><td><strong>SO₂</strong></td>
+      <td>Sulphur dioxide</td>
+      <td>Coal and diesel</td></tr>
+</table>
+
+<p>Six different pollutants, six different units, and no ordinary person can hold all that in
+their head. So the government squashes them into <strong>one number from 0 to 500</strong>
+called the National Air Quality Index, and gives each band a name:</p>
+
+<table>
+  <tr><th>AQI</th><th>Category</th><th>What it means for you</th></tr>
+  <tr><td class="num">0–50</td><td>Good</td><td>Nothing to worry about</td></tr>
+  <tr><td class="num">51–100</td><td>Satisfactory</td><td>Minor discomfort for a few people</td></tr>
+  <tr><td class="num">101–200</td><td>Moderate</td><td>Trouble for asthma and heart patients</td></tr>
+  <tr><td class="num">201–300</td><td>Poor</td><td>Most people feel it on long exposure</td></tr>
+  <tr><td class="num">301–400</td><td>Very Poor</td><td>Respiratory illness on prolonged exposure</td></tr>
+  <tr><td class="num">401–500</td><td>Severe</td><td>Affects healthy people; serious for the ill</td></tr>
+</table>
+
+<p>The rule for calculating it is simple in spirit: take each pollutant's 24-hour average,
+convert it to a 0–500 sub-index using a published lookup table, and <strong>the worst
+pollutant wins</strong>. If PM2.5 gives you 320 and everything else is under 100, the AQI is
+320 — Very Poor.</p>
+
+<div class="callout">
+  <h4>Why the category matters more than the number</h4>
+  <p style="margin:0">Schools close, construction stops, and emergency plans switch on at
+  <em>category boundaries</em>, not at specific numbers. The difference between AQI 399 and
+  401 is nothing in terms of air; it is the difference between "Very Poor" and "Severe" in
+  terms of what the city does about it. That is why this project counts <em>category
+  changes</em> and not average differences.</p>
+</div>
+</section>
+
+<!-- ============================================================ PART 2 -->
+<section class="pagebreak">
+<h2>Part 2 · The problem: who checks the machines?</h2>
+
+<p>Those six pollutant numbers come from Continuous Ambient Air Quality Monitoring Stations.
+Each one is a cabin full of analysers, reporting every 15 minutes, all day, every day. Delhi
+NCR has about 62 of them.</p>
+
+<p>They are machines left outdoors in one of the harshest environments imaginable — heat,
+monsoon, dust, and the very pollution they are measuring coating their internals. They need
+calibration, filter changes and servicing. Sometimes they do not get it.</p>
+
+<h3>What "broken" actually looks like</h3>
+
+<p>The useful thing is that a broken sensor does not produce random nonsense. It produces a
+small number of <strong>recognisable shapes</strong>, and a human can spot them instantly in a
+picture. Here are four, taken straight out of the real data:</p>
+
+<figure>
+  <img src="figures/faults.png" alt="Four examples of broken sensors">
+  <figcaption><strong>Figure 1.</strong> Red is the station in question; grey is the median of
+  the nearby stations — in other words, what the air was actually doing in that area. Top left
+  has no grey line because that station has no neighbours close enough to compare against.
+  These are real station-days from the dataset, not illustrations.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Stuck.</strong> The reading never changes. Real air is turbulent; a genuine
+      measurement always wobbles. A line flat to two decimal places for 24 hours is a frozen
+      instrument, not calm air.</li>
+  <li><strong>Dead zeros.</strong> Long blocks of exactly 0.0. Delhi's air never truly reaches
+      zero for anything. A clean zero means the analyser has stopped and is reporting its
+      floor.</li>
+  <li><strong>Hit the ceiling.</strong> The value rises, touches exactly 1000, and goes flat.
+      That is the analyser's maximum. The real dust level that hour might have been 1000 or
+      1600 — the machine cannot tell you, so the number is censored, not wrong.</li>
+  <li><strong>Half asleep.</strong> The sneakiest one. The value changes, the level looks
+      plausible, nothing is obviously wrong — but it barely moves while every neighbouring
+      station swings widely. The sensor has lost its responsiveness.</li>
+</ul>
+
+<div class="callout warn">
+  <h4>The gap this project fills</h4>
+  <p style="margin:0">Nobody publishes a list of which station was broken on which day. CPCB
+  does its own internal quality control, but the result is not public, and the published AQI
+  carries no "confidence" marker. So a researcher, a journalist or an app developer pulling
+  this data has no way to know whether Tuesday's number at a given station came from a healthy
+  machine or a dying one. <strong>AirTrust produces that missing layer</strong> — openly, with
+  every judgement traceable to a rule and a reading.</p>
+</div>
+</section>
+
+<!-- ============================================================ PART 3 -->
+<section class="pagebreak">
+<h2>Part 3 · The idea, in one picture</h2>
+
+<p>The whole project is a <strong>pipeline</strong>: data goes in one end, passes through
+stages that each do one job, and answers come out the other end. Nothing jumps a stage, and
+every stage can be re-run on its own.</p>
+
+<figure>
+  <img src="figures/pipeline.png" alt="The data pipeline from source to dashboard">
+  <figcaption><strong>Figure 2.</strong> The medallion pattern: Bronze (raw), Silver (clean),
+  Gold (answers). It is an industry-standard layout, and the reason for it is discipline —
+  each layer is allowed to assume the previous one is finished.</figcaption>
+</figure>
+
+<h3>Why three layers instead of one script?</h3>
+
+<p>You could write one program that reads the files and prints the answer. People do. It goes
+wrong in a specific way: six months later something in the output looks odd, and you cannot
+tell whether the source was odd, your cleaning was odd, or your analysis was odd — because
+they all happened in one breath and nothing in between was kept.</p>
+
+<ul>
+  <li><strong>Bronze</strong> is the raw data, copied and never edited. If anything downstream
+      is ever questioned, you can go back to exactly what arrived.</li>
+  <li><strong>Silver</strong> is the cleaned, standardised version. One row = one station, one
+      time, one pollutant, one value. Timestamps fixed. Nothing analysed yet.</li>
+  <li><strong>Gold</strong> is the answers: the quality flags, the trust scores, the AQI
+      comparison. Each is a table you can query.</li>
+</ul>
+
+<p>The payoff is that when a rule changes, only Gold has to be rebuilt — Silver is untouched,
+and the 93 million readings do not need reprocessing. That mattered a great deal in practice,
+because the rules changed several times.</p>
+</section>
+
+<!-- ============================================================ PART 4 -->
+<section class="pagebreak">
+<h2>Part 4 · The data: where it came from and what it looks like</h2>
+
+<h3>The source</h3>
+
+<p>CPCB (Central Pollution Control Board) and the state boards run the stations and publish
+the readings. The historical 15-minute data used here came from a public archive of that feed
+on <strong>Kaggle</strong>, covering 2023 to 2025. A second, live source — the
+<strong>data.gov.in</strong> real-time API — is used for two things: the current hourly feed,
+and the <strong>latitude and longitude of each station</strong>, which the historical files do
+not contain.</p>
+
+<p>Those coordinates turned out to be essential. Half the rules in this project work by asking
+"what were the stations <em>near</em> this one reporting at the same moment?" — and you cannot
+ask that without knowing which stations are near which.</p>
+
+<h3>What one row looks like</h3>
+
+<p>After cleaning, the data is one enormous but very simple table:</p>
+
+<table>
+  <tr><th>station_id</th><th>ts_ist</th><th>parameter</th><th class="num">value</th>
+      <th>service_date_ist</th></tr>
+  <tr><td>site_117</td><td>2024-11-01 08:15:00</td><td>PM2.5</td><td class="num">243.0</td>
+      <td>2024-11-01</td></tr>
+  <tr><td>site_117</td><td>2024-11-01 08:15:00</td><td>NO₂</td><td class="num">61.4</td>
+      <td>2024-11-01</td></tr>
+  <tr><td>site_117</td><td>2024-11-01 08:30:00</td><td>PM2.5</td><td class="num">251.0</td>
+      <td>2024-11-01</td></tr>
+</table>
+
+<p>Five columns, 93.4 million rows. Every station reports <strong>96 slots a day</strong>
+(24 hours × 4 fifteen-minute slots) for each pollutant it measures.</p>
+
+<h3>The scale, in human terms</h3>
+
+<div class="kv">
+  <div><span class="big">93.4 M</span><span class="lbl">rows in the clean table</span></div>
+  <div><span class="big">793 MB</span><span class="lbl">on disk, compressed</span></div>
+  <div><span class="big">1,096</span><span class="lbl">days covered</span></div>
+</div>
+
+<p>This is more than Excel can open and more than a laptop can hold in memory at once, which
+is precisely why the tools in the next section exist.</p>
+
+<div class="callout warn">
+  <h4>Four different station counts, all correct</h4>
+  <p style="margin:0"><strong>62</strong> stations are in scope. <strong>61</strong> of them
+  have coordinates (one closed down before the live feed listed it, so it can never be
+  located). <strong>60</strong> are still reporting today. And an older profile in the repo
+  says <strong>40</strong>, because that one covered Delhi city alone before the surrounding
+  NCR towns were added. Any report with numbers in it accumulates this kind of confusion; the
+  fix is to write the differences down rather than quietly pick one.</p>
+</div>
+</section>
+
+<!-- ============================================================ PART 5 -->
+<section class="pagebreak">
+<h2>Part 5 · The tools, and what each one is actually for</h2>
+
+<p>A common mistake when reading a project like this is to assume the tool list is decoration.
+It is not — each one is here because something specific was impossible or painful without it.</p>
+
+<h3>Python</h3>
+<p>The language everything is written in. Chosen because every data tool in existence has a
+Python interface.</p>
+
+<h3>Apache Spark (via PySpark)</h3>
+<p><strong>What it is:</strong> an engine for processing data too big for one computer's
+memory. You describe <em>what</em> you want; Spark works out how to split the work into chunks,
+run them in parallel, and stitch the results back.</p>
+<p><strong>Why it is here:</strong> 93 million rows cannot be loaded into a normal Python
+program. Spark streams them through in pieces. Crucially, the same code would run unchanged on
+a 50-machine cluster against all of India — which is the point of learning it.</p>
+<p><strong>What it did here:</strong> built the Silver table, and ran all ten rules across
+three years.</p>
+
+<h3>Delta Lake</h3>
+<p><strong>What it is:</strong> a storage format that sits on top of ordinary files and adds
+database-like guarantees — mainly <em>transactions</em> and <em>time travel</em>.</p>
+<p><strong>Why it is here:</strong> suppose a job writing 30 million rows dies halfway. With
+plain files you are left with half a table and no idea where the boundary is. Delta makes the
+write all-or-nothing. Time travel means you can also ask "what did this table look like last
+Tuesday?" — which is how you prove a number was not quietly changed.</p>
+<p><strong>What it did here:</strong> it made it safe to re-run a single year of rules without
+touching the other two, using a feature called <code>replaceWhere</code>.</p>
+
+<h3>DuckDB</h3>
+<p><strong>What it is:</strong> a database that runs inside your program with no server to
+install. Think "SQLite, but built for analysis".</p>
+<p><strong>Why it is here:</strong> Spark is powerful but slow to start and heavy to run. For
+anything that fits on one machine, DuckDB is dramatically faster. This project measured it
+rather than assuming:</p>
+
+<table>
+  <tr><th>Same job, same 32,616,535 rows</th><th class="num">Time taken</th></tr>
+  <tr><td>DuckDB</td><td class="num"><strong>44.8 seconds</strong></td></tr>
+  <tr><td>Spark</td><td class="num">231.8 seconds</td></tr>
+</table>
+
+<p class="small">Five times faster, identical output. The honest conclusion is that Spark is
+not the right tool for a laptop — it is the right tool for the cluster this project is
+designed to scale onto. Both are kept, and the choice is documented rather than hidden.</p>
+
+<h3>Great Expectations</h3>
+<p><strong>What it is:</strong> a library for writing <em>data contracts</em> — rules the data
+itself must satisfy, checked automatically.</p>
+<p><strong>Why it is here:</strong> there is a difference between "my code has a bug" and "the
+data I was given is wrong". Without a contract, bad input silently becomes bad output. Here the
+contract asserts things like: no duplicate station-and-time rows, no timestamps in the future,
+values within physically possible ranges. If the data violates them, the pipeline stops instead
+of producing a confident wrong answer.</p>
+
+<h3>pytest (with chispa)</h3>
+<p><strong>What it is:</strong> the standard Python testing framework. <em>chispa</em> adds the
+ability to compare two Spark tables and say exactly where they differ.</p>
+<p><strong>Why it is here:</strong> this project has 75 automated tests. Most of them construct
+a tiny fake sensor — say, twelve hours of readings with a deliberate spike at 03:00 — and
+assert that the right rule fires and the others stay quiet. Without that, changing a threshold
+is guesswork.</p>
+
+<h3>Streamlit, pydeck and Altair</h3>
+<p><strong>What they are:</strong> Streamlit turns a Python script into a web app with no web
+development. pydeck draws maps; Altair draws charts.</p>
+<p><strong>Why they are here:</strong> a table of trust scores convinces nobody. A map where
+you can see which stations are amber, click one, and read why, does.</p>
+
+<h3>Apache Airflow</h3>
+<p><strong>What it is:</strong> a scheduler for pipelines — it runs step 2 after step 1
+succeeds, retries failures, and keeps a history.</p>
+<p><strong>Why it is here:</strong> the project includes the schedule definition for the hourly
+live ingest, so the pipeline is ready to run unattended. It is written but not deployed, which
+is stated plainly rather than implied.</p>
+
+<h3>ruff and GitHub Actions</h3>
+<p><strong>ruff</strong> checks code style and common mistakes in under a second.
+<strong>GitHub Actions</strong> runs the linter and the whole test suite automatically on every
+push, so a broken commit is caught by a machine rather than by a human later.</p>
+</section>
+
+<!-- ============================================================ PART 6 -->
+<section class="pagebreak">
+<h2>Part 6 · The pipeline, stage by stage</h2>
+
+<h3>Stage 1 — Bronze: take the data, change nothing</h3>
+<p>The downloaded files are copied in as they are. No cleaning, no renaming. This is the
+reference copy.</p>
+
+<h3>Stage 2 — Silver: make it tidy, and fix the time</h3>
+<p>The raw files are <em>wide</em>: one row per station per timestamp, with a column for each
+pollutant. That is awkward to work with, so it is reshaped to <em>long</em>: one row per
+measurement. 4.1 million wide rows become 93.4 million long ones.</p>
+
+<div class="callout warn">
+  <h4>The timestamp trap, and how it was caught</h4>
+  <p>The source documentation says the timestamps are in <strong>UTC</strong>. They are not.
+  They are Indian local time with a UTC label.</p>
+  <p>Believing the label would have shifted roughly 23% of readings into the wrong day —
+  quietly corrupting every daily average in the project.</p>
+  <p style="margin:0">It was caught by asking the data a question it could not lie about:
+  <em>when does ozone peak?</em> Ozone is made by sunlight, so it must peak in the early
+  afternoon. In this data it peaks at clock-hour 14:00, and Delhi's solar noon is around 12:15
+  IST. If the timestamps were really UTC, the peak would appear at 08:30. The sun settled the
+  argument. Firecracker smoke on Diwali night confirmed it independently.</p>
+</div>
+
+<h3>Stage 3 — the rules: find the broken readings</h3>
+<p>Ten rules run over Silver and write their findings to a table called
+<code>quality_flags</code>. One row per flag, carrying the rule that fired, how serious it is,
+and the evidence. <strong>Nothing is deleted</strong> — flagging is a separate layer, so you can
+always see both the original value and the opinion about it.</p>
+<p>Out of 93.4 million readings, <strong>262,167 are flagged — 0.28%</strong>. The network is
+mostly healthy, and finding the exceptions is the entire job.</p>
+
+<h3>Stage 4 — the trust score: turn flags into a grade</h3>
+<p>Flags are per-reading. People need something simpler, so each station gets a score per
+pollutant per day. Explained fully in Part 8.</p>
+
+<h3>Stage 5 — the AQI comparison: the actual question</h3>
+<p>For every station-day the AQI is calculated twice — once using all readings, once using only
+the trusted ones — and the two categories are compared. This is where the headline comes from.</p>
+
+<h3>Stage 6 — serve it: small files, then a dashboard</h3>
+<p>The Gold tables are exported to small Parquet files that load instantly, and a Streamlit app
+reads them: a map, a per-station view, the AQI comparison, a leaderboard, and a page explaining
+the method.</p>
+</section>
+
+<!-- ============================================================ PART 7 -->
+<section class="pagebreak">
+<h2>Part 7 · The ten rules, in plain words</h2>
+
+<p>Each rule catches one kind of malfunction. Each is deliberately simple enough to explain to
+the person who owns the station — because a flag that cannot be explained will be ignored.</p>
+
+<table>
+  <tr><th style="width:12%">Rule</th><th style="width:26%">Catches</th>
+      <th>How it works, and why that works</th></tr>
+
+  <tr><td><strong>R01</strong><br><span class="small">completeness</span></td>
+      <td>A station that went quiet</td>
+      <td>Counts readings per day against the expected 96. Not a sensor fault as such, but you
+          cannot trust an average built from 20 readings.</td></tr>
+
+  <tr><td><strong>R02a</strong><br><span class="small">zero run</span></td>
+      <td>Long blocks of exactly 0.0</td>
+      <td>Delhi's air never reaches a true zero for these pollutants. A sustained zero is the
+          analyser's floor, not clean air. <em>Critical.</em></td></tr>
+
+  <tr><td><strong>R02b</strong><br><span class="small">ceiling</span></td>
+      <td>Values pinned at exactly 1000</td>
+      <td>That is the analyser's maximum. The reading is <em>censored</em> — the truth is "1000
+          or more" — so it is a warning, not an error.</td></tr>
+
+  <tr><td><strong>R03</strong><br><span class="small">flatline</span></td>
+      <td>The same value repeating for hours</td>
+      <td>Trickier than it sounds: some stations genuinely report coarse values, repeating an
+          hourly figure into all four 15-minute slots. So the rule first measures each
+          station's own resolution and only then decides whether a repeat is suspicious.</td></tr>
+
+  <tr><td><strong>R04</strong><br><span class="small">PM2.5 &gt; PM10</span></td>
+      <td>Physically impossible readings</td>
+      <td>PM2.5 particles are a subset of PM10 particles, so PM2.5 can never exceed PM10. If it
+          does, one of the two analysers is wrong. <em>Critical.</em></td></tr>
+
+  <tr><td><strong>R05</strong><br><span class="small">spike</span></td>
+      <td>A sudden jump nobody else saw</td>
+      <td>Compares each reading to the median of its 3-hour neighbourhood using a robust
+          statistic that a single outlier cannot skew. Then it checks the nearby stations: if
+          they jumped too, it was real pollution, and the flag is withdrawn.</td></tr>
+
+  <tr><td><strong>R06</strong><br><span class="small">spatial</span></td>
+      <td>Disagreeing with the neighbours</td>
+      <td>Pollution does not stop at a fence. If one station reads far from everything within
+          10 km, something is wrong — <em>usually</em>. See the story in Part 11; this rule was
+          wrong at first and had to be rebuilt.</td></tr>
+
+  <tr><td><strong>R07</strong><br><span class="small">drift</span></td>
+      <td>Slow loss of calibration</td>
+      <td>Tracks each station's usual ratio to its neighbours over a month. A sensor drifting
+          out of calibration changes that relationship gradually — invisible on any single
+          day.</td></tr>
+
+  <tr><td><strong>R08</strong><br><span class="small">timestamps</span></td>
+      <td>Wrong or duplicated times</td>
+      <td>Not a flag: fixed during cleaning in Silver, since every other rule depends on time
+          being right.</td></tr>
+
+  <tr><td><strong>R09</strong><br><span class="small">diurnal</span></td>
+      <td>A daily rhythm that makes no sense</td>
+      <td>Ozone must peak in the afternoon; traffic pollutants peak at rush hour. A station
+          whose daily shape is upside-down compared with its neighbours is misbehaving.</td></tr>
+
+  <tr><td><strong>R10</strong><br><span class="small">damped</span></td>
+      <td>A sensor that has stopped responding</td>
+      <td>Compares how much a station moved during the day against how much its neighbours
+          moved. Barely moving while the neighbourhood swings means the needle is stuck, even
+          though the numbers look plausible. <strong>This rule did not exist at first</strong> —
+          it was added because the validation step found days nothing else caught.</td></tr>
+</table>
+
+<div class="callout">
+  <h4>Severity, and why a ceiling is not an error</h4>
+  <p style="margin:0">Flags are graded <strong>critical</strong> (the reading cannot be true —
+  a zero run, PM2.5 above PM10), <strong>warning</strong> (suspicious but possible) and
+  <strong>info</strong> (worth noting). The distinction is not cosmetic: a critical flag counts
+  three times as heavily in the score, because "this machine produced an impossible number" is
+  a different statement from "this looks odd".</p>
+</div>
+</section>
+
+<!-- ============================================================ PART 8 -->
+<section class="pagebreak">
+<h2>Part 8 · The trust score: from flags to a grade</h2>
+
+<p>Flags are useful to an engineer and useless to everyone else. So every
+<strong>station + pollutant + day</strong> gets one score out of 100, built from three
+questions:</p>
+
+<figure>
+  <img src="figures/trust.png" alt="How the trust score is built">
+  <figcaption><strong>Figure 3.</strong> Three components, fixed weights, published in a config
+  file anyone can read.</figcaption>
+</figure>
+
+<h3>A worked example</h3>
+<p>A station reported 90 of its expected 96 PM2.5 readings. Four of them were flagged as part
+of a zero run (critical). It agreed with its neighbours all day.</p>
+<ul>
+  <li><strong>Completeness</strong> = 90 ÷ 96 = 0.94</li>
+  <li><strong>Validity</strong> = 1 − (4 critical readings × weight 3) ÷ 90 = 0.87</li>
+  <li><strong>Consistency</strong> = 1.00</li>
+  <li><strong>Score</strong> = (0.3 × 0.94) + (0.4 × 0.87) + (0.3 × 1.00) = <strong>0.93 →
+      93 → grade A</strong></li>
+</ul>
+
+<div class="callout good">
+  <h4>Why not machine learning?</h4>
+  <p style="margin:0">It would have been easy to train a model to predict "is this day bad".
+  It was deliberately not done, for two reasons. First, there are <strong>no ground-truth
+  labels</strong> — nobody publishes which station was broken, so there is nothing to train on.
+  Second, and more important, <strong>a model's score cannot be argued with</strong>. Here, if
+  a station operator disputes a grade, the answer is "you lost 20 points because 24 of your 48
+  readings were a run of zeros, here are the timestamps". They can go and check. A neural
+  network's output offers nothing to check.</p>
+</div>
+
+<h3>One decision that changed the whole picture</h3>
+
+<p>The first run graded almost everything A. Investigating why exposed a real flaw: the score
+is reported as an average, and averages hide short failures. One station produced 1,636
+physically impossible readings in a year — and its annual average score was
+<strong>94.5</strong>, against a network average of 95.3. Statistically invisible.</p>
+
+<p>The flags were concentrated on 41 of its 337 days. No per-day scoring formula can surface a
+41-day fault through a 337-day average. The fix was not in the formula at all:</p>
+
+<ul>
+  <li>report the score over a <strong>rolling 30 days</strong>, not the year — the same
+      station's worst 30-day window is <strong>60.9</strong>, a clear C/D;</li>
+  <li>grade each station by its <strong>worst</strong> pollutant, not its mean — a site with
+      clean PM and a dead CO analyser is not trustworthy.</li>
+</ul>
+
+<p class="small">The lesson generalises beyond this project: <em>how you report a metric often
+matters more than how you calculate it.</em></p>
+</section>
+
+<!-- ============================================================ PART 9 -->
+<section class="pagebreak">
+<h2>Part 9 · The result</h2>
+
+<figure>
+  <img src="figures/headline.png" alt="The headline result">
+  <figcaption><strong>Figure 4.</strong> Out of 62,587 station-days, 59,738 produce a valid
+  daily AQI both before and after cleaning. Of those, 1,576 land in a different category.
+  A further 221 days lose their AQI entirely, because once the bad readings are removed there
+  is not enough data left to compute one honestly.</figcaption>
+</figure>
+
+<h3>What this means, and what it does not</h3>
+
+<p><strong>It does mean</strong> that sensor faults in this network are not direction-neutral.
+They lean high. Anyone averaging the raw feed — a researcher, a dashboard, a news story —
+inherits a small upward bias, concentrated in the Very Poor and Severe bands where a category
+boundary triggers action.</p>
+
+<p><strong>It does not mean</strong> that the official AQI is overstated by 2.64%. The
+"before" figure here is this project's own recomputation from every reading, not CPCB's
+published number. CPCB applies its own quality control, which is not public. The comparison is
+between <em>raw data</em> and <em>cleaned data</em>, not between <em>this project</em> and
+<em>the government</em>.</p>
+
+<h3>A sanity check on the AQI calculation itself</h3>
+
+<p>Before trusting a comparison of two AQI figures, the AQI code itself had to be shown
+correct. It was checked against CPCB's own published hourly series for the same station-days:
+<strong>correlation 0.924</strong>, median difference +1.0 points, same category 72.3% of the
+time, over 2,592 station-days.</p>
+
+<p class="small">The remaining difference is expected and explainable: the published series is
+an <em>instantaneous hourly</em> figure while this one is a <em>24-hour average</em>, and a
+24-hour average should sit slightly above an hourly series' mean and far below its maximum —
+which is exactly the pattern observed.</p>
+</section>
+
+<!-- ============================================================ PART 10 -->
+<section class="pagebreak">
+<h2>Part 10 · How do we know the rules are any good?</h2>
+
+<p>A rule that fires is not a rule that is right. A rule could fire on 50,000 perfectly healthy
+days and look busy and useful.</p>
+
+<p>So the rules were tested the only way that really works: <strong>sample days, draw them as
+pictures, and judge them blind.</strong></p>
+
+<ol>
+  <li>116 station-days were picked by a fixed random seed — ten for each rule, plus
+      <strong>30 days carrying no flag at all</strong>.</li>
+  <li>Each was plotted with three days of context: the station, its neighbours, and any
+      flagged readings.</li>
+  <li>The plots were labelled <em>broken / fine / not sure</em> <strong>without the labeller
+      being told which rule picked which day</strong> — or whether any rule had.</li>
+  <li>The labels were then joined back to the rules to compute two numbers per rule.</li>
+</ol>
+
+<p>The 30 unflagged days are the clever part. They measure the opposite error: not "did the
+rule cry wolf?" but <strong>"what did the rules miss?"</strong></p>
+
+<figure>
+  <img src="figures/validation.png" alt="Precision of each rule">
+  <figcaption><strong>Figure 5.</strong> Precision per rule, with uncertainty ranges. Overall,
+  85% of flagged days were genuinely broken (range 74–91%). Of the 30 unflagged days, 6 were
+  judged broken — a <strong>20% miss rate</strong>.</figcaption>
+</figure>
+
+<h3>What the ranking says</h3>
+
+<p>The pattern is consistent and believable: <strong>rules that look at one sensor on its own
+are reliable</strong> (zero runs, flat lines, ceilings — all 90–100%), while <strong>rules that
+compare one station against another are much harder</strong> (the spike rule sits at 50%).
+That is not surprising. Two stations 8 km apart genuinely can differ; telling "genuinely
+different" from "broken" is the hard problem in this whole field.</p>
+
+<div class="callout warn">
+  <h4>The honest limitation, stated up front</h4>
+  <p style="margin:0">These labels were produced by an <strong>AI model, not a person</strong>.
+  That matters, and the project says so everywhere the numbers appear. A human label would be
+  worth more because it is <em>independent</em>: a person looking at a graph does not share the
+  assumptions built into the rules. A model works from the same heuristics the rules encode, so
+  where a rule's premise is wrong, the model tends to be wrong the same way — and the mistake
+  shows up as agreement rather than disagreement. What the exercise does catch is gross
+  failure. The sample uses a fixed seed, so if a person ever labels the same 116 plots, the two
+  sets can be compared directly.</p>
+</div>
+</section>
+
+<!-- ============================================================ PART 11 -->
+<section class="pagebreak">
+<h2>Part 11 · Four things that went wrong (the useful part)</h2>
+
+<p>Projects are usually presented as a straight line from problem to solution. This one was
+not, and the detours are where the real learning is. All four of these were found
+<em>after</em> the code was working and the tests were green.</p>
+
+<h3>1. A rule that was measuring traffic, not faults</h3>
+
+<p>R06 flags a station for disagreeing with its neighbours. It fired 192,227 times — by far the
+most of any rule. Suspiciously many.</p>
+
+<p>Breaking the flags down by pollutant and station revealed the problem: <strong>62% were
+carbon monoxide and NO₂ at roadside stations</strong> — ITO, Anand Vihar, the airport. These
+are among Delhi's busiest junctions. Their air genuinely <em>is</em> dirtier than the park two
+kilometres away. The stations were fine. The rule was measuring <em>where the station is</em>,
+not <em>whether it works</em>. The blind labeller independently agreed, calling those days
+"fine" without knowing why they had been picked.</p>
+
+<p><strong>The fix</strong> was to change the question. Instead of "does this station differ
+from its neighbours?", the rule now asks <strong>"does this station differ from its
+<em>own usual</em> relationship with its neighbours, at this hour of the day, this
+month?"</strong> A roadside site that is always three times higher at 9 a.m. is normal; the
+same site at ten times higher is not.</p>
+
+<p>Flags fell from 192,227 to 83,089 — <strong>57% fewer</strong> — and precision on a fresh
+blind sample rose from 56% to 70%.</p>
+
+<h3>2. A guard that was fooled by Diwali</h3>
+
+<p>The spike rule withdraws a flag if the neighbours spiked too. On Diwali night, when the
+whole city's PM2.5 goes up at once, it should withdraw nearly everything. It did not: it kept
+flagging 10–14 times the normal rate.</p>
+
+<p>The cause was subtle and worth understanding. To decide whether a neighbour had "moved", the
+rule compared that neighbour to its own 3-hour average. But on Diwali night, the spike is
+<em>inside</em> that 3-hour window — so it lifts the very average it is being compared against.
+Every neighbour looked unmoved, so the guard never fired. <strong>The yardstick was
+contaminated by the thing it was measuring.</strong></p>
+
+<p>The fix was to compare against a <strong>12-hour baseline</strong>, which a two-hour
+fireworks event cannot meaningfully shift. False flags on Diwali dropped by 81%, while
+ordinary nights were barely affected (22%) — which is the right signature for a real fix
+rather than a blunt one.</p>
+
+<h3>3. A picture that hid its own finding</h3>
+
+<p>The project's summary figure drew all 61 stations on a map, coloured by trust grade. Every
+single dot came out green. A perfect-looking network — and an obviously false one, given
+everything else the project had found.</p>
+
+<p>The map was averaging each station's score <em>across its pollutants</em>. A station with
+five healthy analysers and one dead one still averages out fine. Switching the map to each
+station's <strong>worst</strong> pollutant immediately revealed six amber stations.</p>
+
+<p class="small">No test caught this, and no test could have: the code did exactly what it was
+written to do. It was only caught by looking at the picture and asking whether it could
+possibly be true.</p>
+
+<h3>4. The measuring instrument was itself broken</h3>
+
+<p>The most uncomfortable one. During the blind labelling, two labellers working separately on
+different halves of the sample reported the same three problems — with the <em>plots</em>, not
+the data:</p>
+
+<ul>
+  <li><strong>The sample was not blind.</strong> PM10 was being drawn alongside PM2.5 only on
+      days picked by the PM2.5-above-PM10 rule. So a second line on the graph silently
+      announced which rule was in play. Worse, the 30 "no flag" days had no PM10 drawn at all —
+      meaning an impossible PM2.5 reading in that group <em>could not be spotted</em>. The miss
+      rate was flattering by construction.</li>
+  <li><strong>Gaps were drawn as straight lines.</strong> When a station reported nothing for
+      four hours, the chart joined the two ends — producing a smooth ramp that looks exactly
+      like a drifting instrument. One labeller marked six such days "broken" on that basis,
+      entirely reasonably.</li>
+  <li><strong>Silence looked like agreement.</strong> Stations with no neighbours simply had no
+      grey line, with no explanation, so "the area was calm" was indistinguishable from "there
+      is nothing to compare against".</li>
+</ul>
+
+<p>All three were fixed and <strong>every label was thrown away and redone from scratch</strong>.
+Once PM10 appeared on all PM2.5 days, the measured miss rate rose from 11% to 20% — the earlier
+figure had not been noise, it had been an undercount with a cause.</p>
+
+<div class="callout">
+  <h4>The lesson worth carrying</h4>
+  <p style="margin:0">The plotting code was part of the measuring instrument, and nobody had
+  thought of it that way. A passing test suite says your code does what you wrote; it says
+  nothing about whether what you wrote measures what you think. Three of the four problems on
+  this page were invisible to 75 passing tests and were found only by <strong>looking at the
+  output and asking whether it could be true</strong>.</p>
+</div>
+</section>
+
+<!-- ============================================================ PART 12 -->
+<section class="pagebreak">
+<h2>Part 12 · What this project does not claim</h2>
+
+<p>Stating limits is not modesty; a result whose boundaries are unknown cannot be used safely.</p>
+
+<table>
+  <tr><th style="width:34%">Limit</th><th>Why it matters</th></tr>
+  <tr><td><strong>CPCB is not being called wrong</strong></td>
+      <td>The comparison is raw data versus cleaned data, both computed here. CPCB's own
+          internal quality control is not public, so no claim is made about the number they
+          publish.</td></tr>
+  <tr><td><strong>There is no ground truth</strong></td>
+      <td>Nobody publishes which analyser was faulty on which day, and there is no
+          reference-grade instrument alongside these stations. The index measures
+          <em>plausibility</em>, not accuracy.</td></tr>
+  <tr><td><strong>The validation is model-labelled</strong></td>
+      <td>See Part 10. It catches gross failures; it cannot catch a rule whose underlying
+          assumption is wrong.</td></tr>
+  <tr><td><strong>Two rules are unmeasured, not poor</strong></td>
+      <td>The drift and daily-rhythm rules make claims about a whole month, while the
+          validation plots show three days. A monthly pattern simply cannot be seen in three
+          days, so their scores are reported separately rather than quoted as if comparable.</td></tr>
+  <tr><td><strong>A persistent offset is not proof of a fault</strong></td>
+      <td>A roadside station reading high may be entirely correct. Such patterns are reported
+          as information and never allowed to dominate a score.</td></tr>
+  <tr><td><strong>Delhi NCR only</strong></td>
+      <td>62 stations, three years. The pipeline is built to scale to all of India, but that
+          has not been run, and nothing here is claimed to generalise yet.</td></tr>
+  <tr><td><strong>It ranks, it does not certify</strong></td>
+      <td>A low score means "someone should look at this station". It does not mean the
+          readings are wrong.</td></tr>
+</table>
+
+<div class="callout good">
+  <h4>Six days nothing caught — written down rather than quietly fixed</h4>
+  <p>The validation found six broken days that no rule flagged, and they fall into two
+  mirror-image families: sensors that jump wildly from one reading to the next (0 to 100 and
+  back within minutes), and sensors that are <em>too smooth</em> — a near-perfect wave with no
+  measurement noise at all.</p>
+  <p style="margin:0">A single extra rule would catch both. It was deliberately
+  <strong>not built</strong>, because building a rule from the very six days that revealed the
+  gap means that evidence can no longer test it. That mistake had already been made once with
+  R10, whose threshold came from the previous round's misses — which is why R10's perfect 10/10
+  score is reported but explicitly not counted.</p>
+</div>
+</section>
+
+<!-- ============================================================ PART 13 -->
+<section class="pagebreak">
+<h2>Part 13 · Running it yourself</h2>
+
+<pre style="background:#f2f4f7;padding:10pt;border-radius:4px;font-size:8.5pt;line-height:1.5">
+git clone &lt;repo&gt; &amp;&amp; cd "AQI Trust Index"
+python -m venv .venv &amp;&amp; .venv/Scripts/activate
+pip install -e ".[dev,dashboard]"
+
+python -m jobs.bronze_to_silver        # raw  -> clean (contract checked first)
+python -m jobs.run_rules --year 2024   # the ten rules
+python -m jobs.run_drift               # the monthly drift rule
+python -m jobs.build_trust --year 2024 # flags -> scores
+python -m jobs.aqi_compare             # AQI before vs after
+python -m jobs.export_serve            # small files for the dashboard
+streamlit run dashboard/app.py         # open the dashboard
+</pre>
+
+<p class="small"><strong>On a laptop:</strong> set <code>AIRTRUST_SPARK_MASTER=local[4]</code>
+and <code>AIRTRUST_DRIVER_MEMORY=6g</code>, and run <strong>one Spark job at a time</strong> —
+two at once starve each other of worker processes and both die. This is written in the repo
+because it was learned the hard way, twice.</p>
+
+<h3>Where to look in the repo</h3>
+<table>
+  <tr><th style="width:32%">Path</th><th>What is in it</th></tr>
+  <tr><td><code>README.md</code></td><td>The summary and the headline result</td></tr>
+  <tr><td><code>docs/findings.md</code></td><td>Every result in full, with caveats</td></tr>
+  <tr><td><code>docs/fault_taxonomy.md</code></td><td>Each rule: why it exists, how it was
+      tuned, what it got wrong</td></tr>
+  <tr><td><code>docs/adr/</code></td><td>Architecture decision records — the reasoning behind
+      each major choice, written at the time</td></tr>
+  <tr><td><code>config/rules.yaml</code></td><td>Every threshold, with a comment explaining the
+      value</td></tr>
+  <tr><td><code>engine/</code></td><td>The rules and the scoring logic</td></tr>
+  <tr><td><code>tests/</code></td><td>75 tests, mostly tiny hand-built fake sensors</td></tr>
+</table>
+</section>
+
+<!-- ============================================================ GLOSSARY -->
+<section class="pagebreak">
+<h2>Glossary</h2>
+
+<table>
+  <tr><th style="width:25%">Term</th><th>Plain meaning</th></tr>
+  <tr><td><strong>AQI</strong></td><td>Air Quality Index. One 0–500 number summarising six
+      pollutants; the worst pollutant decides it.</td></tr>
+  <tr><td><strong>CPCB</strong></td><td>Central Pollution Control Board — the national body
+      that runs and publishes the monitoring network.</td></tr>
+  <tr><td><strong>Station-day</strong></td><td>One station on one date. The basic unit of this
+      project: "2.64% of station-days" means 2.64% of all such pairs.</td></tr>
+  <tr><td><strong>Pipeline</strong></td><td>A chain of processing steps, each doing one job and
+      handing its output to the next.</td></tr>
+  <tr><td><strong>Bronze / Silver / Gold</strong></td><td>The three pipeline layers: raw,
+      cleaned, and answers. An industry-standard pattern called "medallion".</td></tr>
+  <tr><td><strong>Parquet</strong></td><td>A file format that stores data in columns rather
+      than rows, which makes it much smaller and much faster to query.</td></tr>
+  <tr><td><strong>Delta Lake</strong></td><td>A layer on top of Parquet adding all-or-nothing
+      writes and the ability to read an older version of a table.</td></tr>
+  <tr><td><strong>Flag</strong></td><td>A recorded opinion that one reading looks wrong. The
+      reading is never deleted.</td></tr>
+  <tr><td><strong>Precision</strong></td><td>Of the things a rule flagged, the share that were
+      genuinely broken. "Did it cry wolf?"</td></tr>
+  <tr><td><strong>Miss rate</strong></td><td>Of the genuinely broken days, the share no rule
+      caught. "What slipped through?"</td></tr>
+  <tr><td><strong>Blind labelling</strong></td><td>Judging the data without knowing what the
+      system concluded — so the judgement is independent evidence.</td></tr>
+  <tr><td><strong>Confidence interval</strong></td><td>The range the true value is probably in.
+      With only 10 samples these are wide, which is why the ranges are printed next to every
+      figure.</td></tr>
+  <tr><td><strong>Data contract</strong></td><td>Rules the incoming data must satisfy, checked
+      automatically, so bad input stops the pipeline instead of corrupting the output.</td></tr>
+  <tr><td><strong>Censored reading</strong></td><td>A value at the instrument's limit. "1000"
+      really means "1000 or more" — unknown, not wrong.</td></tr>
+</table>
+</section>
+
+<!-- ============================================================ EXPLAIN IT -->
+<section class="pagebreak newpage">
+<h2>If you have to explain this to somebody in two minutes</h2>
+
+<div class="callout">
+<p><strong>Start with the problem.</strong> "Every city publishes an air quality number. It
+comes from machines on rooftops. Machines break — they get stuck, they report zero, they max
+out — and when they do, nobody tells you. The broken reading goes into the average anyway."</p>
+
+<p><strong>Then the idea.</strong> "So he built a system that checks the machines. It reads
+three years of readings from 62 Delhi stations — 93 million of them — and runs ten rules over
+them. Each rule catches one kind of malfunction: a value that never changes, a zero that lasts
+hours, PM2.5 somehow higher than PM10 which is physically impossible, a sensor that barely
+moves while every neighbour swings."</p>
+
+<p><strong>Then the result.</strong> "Then it recalculates the AQI twice — once with everything,
+once with only the trustworthy readings — and compares. On about one day in forty the published
+category changes. And it is almost always in the same direction: 1,539 days where the air was
+not as bad as the raw data said, against 37 the other way. Broken sensors mostly read too high,
+so they do not cancel out."</p>
+
+<p style="margin:0"><strong>Then the part that shows it is serious.</strong> "And he tested
+whether the rules are actually right, not just whether they run. 116 days were drawn as graphs
+and judged blind, without knowing which rule had flagged what — including 30 days with no flag
+at all, to measure what the system <em>missed</em>. 85% of the flags were genuine. One rule
+turned out to be measuring traffic instead of faults and had to be rebuilt. Even the graphs
+used for the test turned out to have a flaw, so every label was thrown out and redone."</p>
+</div>
+
+<h3>The three sentences most worth remembering</h3>
+<ol>
+  <li><strong>The faults are not direction-neutral.</strong> Broken sensors lean high, so
+      averaging raw data quietly overstates pollution — worst on the worst days.</li>
+  <li><strong>Every score is traceable.</strong> No machine learning, on purpose: each point
+      lost points to a rule and an exact reading, so a station operator can check it.</li>
+  <li><strong>Passing tests are not correctness.</strong> The most serious problems here were
+      invisible to 75 green tests and were only found by looking at the output and asking
+      whether it could possibly be true.</li>
+</ol>
+
+<p class="small" style="margin-top:24pt">Generated from the project's own data and figures.
+Every number in this document is reproducible by running the pipeline in Part 13.</p>
+</section>
+
+</body>
+</html>
