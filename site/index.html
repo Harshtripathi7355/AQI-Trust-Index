@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirTrust, a reliability index for Delhi’s air-quality stations</title>
+<meta name="description" content="A reliability index for Delhi NCR's air-quality monitoring stations: ten rules over 93.4 million readings, a trust score per station-day, and the AQI recomputed on trusted readings alone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body id="top">
+
+<header class="masthead">
+  <div class="container masthead__in">
+    <a class="wordmark" href="#top">AirTrust</a>
+    <p class="masthead__line">A reliability index for Delhi NCR’s air-quality monitoring
+      stations. 93.4 million readings, 2023 to 2025.</p>
+  </div>
+  <nav class="subnav" aria-label="Sections">
+    <div class="container subnav__in">
+      <a href="#change">The change</a>
+      <a href="#rules">The rules</a>
+      <a href="#validation">The test</a>
+      <a href="#built">How it is built</a>
+      <a href="#limits">What it does not claim</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero__field">
+        <figure class="hero__chart sheet">
+          <svg viewBox="0 0 1200 380" class="chart" role="img"
+     aria-label="PM10 at DTU, Delhi on 17 April 2024. The sensor reports 999.9 micrograms per cubic
+     metre for the first nine and a half hours, then stops for seven hours, then reports ordinary
+     values between 117 and 185 in the evening.">
+  <g class="chart__grid"><line x1="56" y1="334.0" x2="1028" y2="334.0" class="grid"/><text x="44" y="338.0" class="ax ax--y">0</text><line x1="56" y1="270.6" x2="1028" y2="270.6" class="grid"/><text x="44" y="274.6" class="ax ax--y">250</text><line x1="56" y1="207.1" x2="1028" y2="207.1" class="grid"/><text x="44" y="211.1" class="ax ax--y">500</text><line x1="56" y1="143.7" x2="1028" y2="143.7" class="grid"/><text x="44" y="147.7" class="ax ax--y">750</text></g>
+  <line x1="56" y1="80.3" x2="1028" y2="80.3" class="ceil"/>
+  <text x="1042" y="81.3" class="ax ax--start">instrument ceiling</text>
+  <text x="1042" y="101.3" class="ax ax--start ax--fig">1000</text>
+  <path d="M 56.0 80.3 L 66.1 80.3 L 76.2 80.3 L 86.4 80.3 L 96.5 80.3 L 106.6 80.3 L 116.8 80.3 L 126.9 80.3 L 137.0 80.3 L 147.1 80.3 L 157.2 80.3 L 167.4 80.3 L 177.5 80.3 L 187.6 80.3 L 197.8 80.3 L 207.9 80.3 L 218.0 80.3 L 228.1 80.3 L 238.2 80.3 L 248.4 80.3 L 258.5 80.3 L 268.6 80.3 L 278.8 80.3 L 288.9 80.3 L 299.0 80.3 L 309.1 80.3 L 319.2 80.3 L 329.4 80.3 L 339.5 80.3 L 349.6 80.3 L 359.8 80.3 L 369.9 80.3 L 380.0 80.3 L 390.1 80.3 L 400.2 80.3 L 410.4 80.3 L 420.5 80.3 L 430.6 80.3 L 440.8 80.3" class="s s--flag"/><path d="M 754.6 304.1 L 764.8 304.1 L 774.9 304.1 L 785.0 302.5 L 795.1 302.4 L 805.2 302.4 L 815.4 302.4 L 825.5 300.3 L 835.6 300.1 L 845.8 300.1 L 855.9 300.1" class="s s--ok"/><circle cx="906.5" cy="89.4" r="3.5" class="pt s--ok"/><path d="M 947.0 286.8 L 957.1 294.4 L 967.2 294.4 L 977.4 294.4 L 987.5 287.6 L 997.6 287.1 L 1007.8 287.1 L 1017.9 287.1" class="s s--ok"/>
+  <g class="chart__ax"><text x="56.0" y="356" class="ax">00</text><text x="218.0" y="356" class="ax">04</text><text x="380.0" y="356" class="ax">08</text><text x="542.0" y="356" class="ax">12</text><text x="704.0" y="356" class="ax">16</text><text x="866.0" y="356" class="ax">20</text></g>
+  <g class="note">
+    <line x1="248.4" y1="92.3" x2="248.4" y2="136.3"
+          class="lead-line"/>
+    <text x="248.4" y="154.3" class="nt nt--mid">39 readings,
+      999.90 to 999.95</text>
+    <circle cx="906.5" cy="89.4" r="4.5" class="pt pt--ring"/>
+    <line x1="906.5" y1="77.4"
+          x2="906.5" y2="57.4" class="lead-line"/>
+    <text x="906.5" y="49.4" class="nt nt--mid">964.22</text>
+    <text x="597.7" y="224.9" class="nt nt--mid nt--quiet">seven hours,
+      nothing reported</text>
+  </g>
+</svg>
+          <figcaption>PM10 at DTU, Delhi, 17 April 2024. Real air never holds to 0.05 for nine and a
+            half hours.</figcaption>
+        </figure>
+
+        <table class="ledger">
+          <caption>That station, that day</caption>
+          <tbody>
+            <tr><th scope="row">Published daily AQI</th><td class="num">500</td><td>Severe</td></tr>
+            <tr><th scope="row">On trusted readings</th><td class="num">126</td><td>Moderate</td></tr>
+            <tr><th scope="row">Readings flagged</th><td class="num">40</td><td>of 59</td></tr>
+            <tr><th scope="row">Trust score</th><td class="num">67.8</td><td>grade C</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="hero__foot">
+        <h1>Can you trust this AQI?</h1>
+        <div class="hero__say">
+          <p class="lead">Nobody publishes whether the machines behind the number were
+            working.</p>
+          <p class="actions">
+            <a class="btn btn--primary" href="#built">See the dashboard</a>
+            <a class="btn" href="./AirTrust_explained.pdf">Read the explainer, 17 pages</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="change">
+    <div class="container">
+      <h2>How often does it change the number?</h2>
+      <p class="lead">Every station-day’s AQI, computed twice: on all readings, then on the
+        trusted ones.</p>
+
+      <div class="figs">
+        <div class="fig"><p class="fig__n">2.64<span class="fig__u">%</span></p>
+          <p class="fig__l">of station-days change AQI category</p></div>
+        <div class="fig"><p class="fig__n">1,539</p>
+          <p class="fig__l">move to a better category</p></div>
+        <div class="fig"><p class="fig__n">37</p>
+          <p class="fig__l">move to a worse one</p></div>
+        <div class="fig"><p class="fig__n">221</p>
+          <p class="fig__l">lose their AQI entirely</p></div>
+      </div>
+
+      <p class="statement">Broken sensors fail high, so the errors never cancel out.</p>
+    </div>
+  </section>
+
+  <section class="sec sec--band" id="rules">
+    <div class="container">
+      <h2>What counts as broken?</h2>
+      <p class="lead">Ten rules, each one way an instrument fails. Every threshold carries a comment
+        explaining its value.</p>
+
+      <div class="sheet sheet--pad">
+        <table class="index">
+          <caption>Flags raised over 93.4 million readings</caption>
+          <thead>
+            <tr><th scope="col">Rule</th><th scope="col">What it catches</th>
+              <th scope="col">Severity</th><th scope="col" class="num">Flags</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Zero run</th><td>exact zeros for hours</td>
+              <td class="sev">critical</td><td class="num">20,726</td></tr>
+            <tr><th scope="row">PM2.5 above PM10</th><td>fine dust above coarse</td>
+              <td class="sev">critical</td><td class="num">7,893</td></tr>
+            <tr><th scope="row">Neighbour check</th><td>out of step with its neighbours</td>
+              <td></td><td class="num">83,089</td></tr>
+            <tr><th scope="row">Flat line</th><td>a value that stops moving</td>
+              <td></td><td class="num">60,059</td></tr>
+            <tr><th scope="row">Spike</th><td>a jump no neighbour shares</td>
+              <td></td><td class="num">46,671</td></tr>
+            <tr><th scope="row">Drift</th><td>a month-long slide</td>
+              <td></td><td class="num">14,891</td></tr>
+            <tr><th scope="row">Half asleep</th><td>moving far too little</td>
+              <td></td><td class="num">3,832</td></tr>
+            <tr><th scope="row">Ceiling</th><td>pinned at the instrument limit</td>
+              <td></td><td class="num">709</td></tr>
+            <tr><th scope="row">Daily rhythm</th><td>the daily shape gone</td>
+              <td></td><td class="num">70</td></tr>
+            <tr><th scope="row">Missing</th><td>slots never filled</td>
+              <td></td><td class="num">39,118</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="validation">
+    <div class="container">
+      <div class="split-head">
+        <h2>How do you know the rules are right?</h2>
+        <p class="lead">116 station-days, drawn by a fixed seed and judged blind. Thirty carried no
+          flag, to measure the misses.</p>
+      </div>
+
+      <div class="scores">
+        <div class="scores__head">
+          <p class="score"><span class="score__n">85<span class="fig__u">%</span></span>
+            <span class="score__l">of flagged days really were broken, 74 to 91</span></p>
+          <p class="score"><span class="score__n">20<span class="fig__u">%</span></span>
+            <span class="score__l">of broken days no rule caught</span></p>
+        </div>
+        <ol class="rank">
+          <li><span class="rank__k">Zero run</span><span class="rank__v">100%</span></li>
+          <li><span class="rank__k">Flat line</span><span class="rank__v">100%</span></li>
+          <li><span class="rank__k">Half asleep</span><span class="rank__v">100%</span></li>
+          <li><span class="rank__k">Ceiling</span><span class="rank__v">90%</span></li>
+          <li><span class="rank__k">PM2.5 above PM10</span><span class="rank__v">88%</span></li>
+          <li><span class="rank__k">Neighbour check</span><span class="rank__v">70%</span></li>
+          <li><span class="rank__k">Spike</span><span class="rank__v">50%</span></li>
+        </ol>
+      </div>
+
+      <aside class="caveat">
+        <h3>The labels are a model’s, not a person’s</h3>
+        <p>A model shares the heuristics the rules encode, so it catches gross failure, not a wrong
+          premise. The seed is fixed, so a person can relabel and compare.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec sec--band" id="built">
+    <div class="container">
+      <h2>What is it built from?</h2>
+
+      <dl class="rows">
+        <div><dt>PySpark and Delta Lake</dt><dd>93.4 million readings, versioned</dd></div>
+        <div><dt>DuckDB</dt><dd>the same transform in 44.8 s against Spark’s 231.8 s</dd></div>
+        <div><dt>Great Expectations</dt><dd>blocks the write when input is wrong</dd></div>
+        <div><dt>pytest, 75 tests</dt><dd>mostly hand-built fake sensors</dd></div>
+        <div><dt>Streamlit and DuckDB</dt><dd>the dashboard below, no Spark at serving</dd></div>
+      </dl>
+
+      <figure class="shot">
+        <img src="./img/dashboard.png" width="2729" height="1504" loading="lazy"
+             alt="The AirTrust dashboard: a map of Delhi NCR stations coloured by trust grade,
+                  beside a table of the worst-scoring station-days.">
+        <figcaption>Every station graded by its worst pollutant, not its average.</figcaption>
+      </figure>
+
+      <p class="actions actions--left">
+        <a class="btn btn--primary" href="https://github.com/Harshtripathi7355/AQI-Trust-Index">Read
+          the code</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="sec" id="limits">
+    <div class="container">
+      <div class="split-head">
+        <h2>What does it not claim?</h2>
+        <p class="lead">A result whose edges are unknown cannot be used safely.</p>
+      </div>
+      <dl class="rows rows--tight">
+        <div><dt>CPCB is not being called wrong</dt><dd>raw data against cleaned data, both ours</dd></div>
+        <div><dt>There is no ground truth</dt><dd>nobody publishes which analyser was faulty</dd></div>
+        <div><dt>A steady offset is not a fault</dt><dd>a roadside station reading high may be correct</dd></div>
+        <div><dt>It ranks, it does not certify</dt><dd>a low score means someone should look</dd></div>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <p class="foot__mark">AirTrust</p>
+    <nav class="foot__links" aria-label="Elsewhere">
+      <a href="https://github.com/Harshtripathi7355/AQI-Trust-Index">The code</a>
+      <a href="./AirTrust_explained.pdf">The explainer</a>
+      <a href="https://github.com/Harshtripathi7355/AQI-Trust-Index/blob/main/docs/findings.md">Every
+        result</a>
+    </nav>
+    <p class="foot__legal">Built by Harsh Tripathi. Code MIT; readings from CPCB via the
+      india-cpcb-aqi dataset, ODbL-1.0.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,233 @@
+/* Hallmark · shape: Conversational FAQ · genre: editorial · theme: Almanac (by request, over dealt Console) · job: hire · draw: 23b65b
+ * hero: Ledge · nav: masthead · footer: mast · imagery: one dashboard screenshot, charts drawn from the lake's own readings · signature: DTU on 17 April 2024, PM10 pinned at the ceiling for nine and a half hours
+ * axes: mid/grotesk-sans/chromatic-magenta · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V4 · weakest: H, question-then-answer flattens over seven sections; each answer carries a different body (a chart, a printed index, a figure row, a capture, rules) and the paper changes under three of them */
+/* Hallmark · dismissed 58 · 528 words, of which 248 are cells in the rules index, the precision rank, two definition lists and the figure row; the running prose is 280, and the 88-word screen is the rules index alone, which is this page's object */
+@import url("./tokens.css");
+@import url("./base.css");
+
+/* ---------- masthead ---------- */
+.masthead { padding-top: var(--space-lg); }
+.masthead__in { display: flex; flex-direction: column; gap: var(--space-sm);
+  padding-bottom: var(--space-lg); border-bottom: var(--rule-bar) solid var(--color-ink); }
+.wordmark { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl);
+  letter-spacing: -0.03em; line-height: 1; color: var(--color-ink); text-decoration: none; }
+.masthead__line { max-width: 54ch; color: var(--color-muted); font-size: var(--text-sm); }
+.subnav { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.subnav__in { display: flex; flex-wrap: wrap; gap: var(--space-lg); padding-block: var(--space-sm); }
+.subnav a { font-family: var(--font-body); font-weight: 500; font-size: var(--text-sm);
+  color: var(--color-muted); text-decoration-color: transparent;
+  transition: color var(--dur-short) var(--ease-out),
+              text-decoration-color var(--dur-short) var(--ease-out); }
+.subnav a:hover { color: var(--color-ink); text-decoration-color: var(--color-accent); }
+
+/* ---------- hero, Ledge: the field above, the question at its base ---------- */
+.hero { padding-block: var(--space-xl) var(--section-gap-s); }
+.hero__field { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
+  gap: var(--space-2xl); align-items: start; }
+.hero__chart { margin: 0; padding: var(--space-lg) var(--space-lg) var(--space-sm); }
+.hero__chart figcaption { margin-top: var(--space-sm); padding-top: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm);
+  font-weight: 500; color: var(--color-muted); max-width: 62ch; }
+.hero__foot { margin-top: var(--space-xl); display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-2xl);
+  align-items: end; }
+.hero__say { display: flex; flex-direction: column; gap: var(--space-lg);
+  padding-bottom: var(--space-xs); }
+.hero h1 { font-size: clamp(2.5rem, 4.2vw, 4.25rem); letter-spacing: -0.035em;
+  line-height: 0.95; max-width: 13ch; }
+.hero .lead { color: var(--color-ink-2); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+
+/* ---------- the sheet, the printed page laid on the slate ---------- */
+.sheet { background: var(--color-sheet); border-top: var(--rule-bar) solid var(--color-ink); }
+
+/* ---------- charts ---------- */
+.chart { width: 100%; height: auto; }
+.chart .grid { stroke: var(--color-rule); stroke-width: 1; }
+.chart .ceil { stroke: var(--color-rule-2); stroke-width: 1; stroke-dasharray: 2 4; }
+.chart .s { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .s--flag { stroke: var(--color-accent); }
+.chart .s--ok { stroke: var(--color-ink); }
+.chart .pt { fill: var(--color-accent); stroke: none; }
+.chart .pt--ring { fill: none; stroke: var(--color-accent); stroke-width: 1.5; }
+.chart .lead-line { stroke: var(--color-rule-2); stroke-width: 1; }
+.chart .ax { font-family: var(--font-outlier); font-size: 13px; fill: var(--color-muted);
+  text-anchor: middle; font-variant-numeric: tabular-nums; }
+.chart .ax--y { text-anchor: end; }
+.chart .ax--start { text-anchor: start; font-family: var(--font-body); font-weight: 500; }
+.chart .ax--fig { font-family: var(--font-outlier); font-weight: 500; fill: var(--color-ink-2); }
+.chart .nt { font-family: var(--font-outlier); font-size: 14px; font-weight: 500;
+  fill: var(--color-ink); font-variant-numeric: tabular-nums; }
+.chart .nt--mid { text-anchor: middle; }
+.chart .nt--quiet { font-family: var(--font-body); font-weight: 500; fill: var(--color-muted); }
+
+/* ---------- the ledger, figures lined up to the decimal ---------- */
+.ledger { width: 100%; border-collapse: collapse; }
+.ledger caption { text-align: left; font-weight: 500; font-size: var(--text-sm);
+  color: var(--color-muted); padding-bottom: var(--space-xs);
+  border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+.ledger th, .ledger td { border-top: var(--rule-hair) solid var(--color-rule);
+  padding-block: var(--space-sm); vertical-align: baseline; }
+.ledger th { text-align: left; font-family: var(--font-body); font-weight: 500;
+  font-size: var(--text-sm); color: var(--color-muted); }
+.ledger td { font-size: var(--text-sm); color: var(--color-muted); padding-left: var(--space-sm); }
+.ledger td.num { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-lg);
+  text-align: right; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- controls ---------- */
+.btn { display: inline-flex; align-items: center; min-height: 48px;
+  padding: var(--space-sm) var(--space-lg); border: var(--rule-hair) solid var(--color-ink);
+  border-radius: var(--radius-pill); background: transparent; color: var(--color-ink);
+  font-family: var(--font-display); font-weight: 500; font-size: var(--text-sm); line-height: 1;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out); }
+.btn:hover { background: var(--color-paper-2); }
+.btn--primary { background: var(--color-accent); border-color: var(--color-accent);
+  color: var(--color-accent-ink); }
+.btn--primary:hover { background: var(--color-accent-2); }
+.btn:active { transform: translateY(1px); }
+
+@media (max-width: 70rem) {
+  .hero__field, .hero__foot { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .hero__foot { align-items: start; }
+}
+
+/* ---------- sections ---------- */
+.sec { padding-block: var(--section-gap); }
+.sec--band { background: var(--color-paper-2); padding-block: var(--section-gap-s);
+  border-block: var(--rule-hair) solid var(--color-rule); }
+.sec > .container > h2 + .lead { margin-top: var(--space-md); color: var(--color-ink-2); }
+.split-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-2xl); align-items: baseline; }
+.split-head .lead { color: var(--color-ink-2); max-width: 50ch; }
+
+/* ---------- figures across the width ---------- */
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xl); margin-top: var(--space-2xl);
+  border-top: var(--rule-bar) solid var(--color-rule-2); }
+.fig { padding-top: var(--space-lg); padding-right: var(--space-lg);
+  border-right: var(--rule-hair) solid var(--color-rule); }
+.fig:last-child { border-right: 0; padding-right: 0; }
+.fig__n { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-display-s);
+  letter-spacing: -0.04em; line-height: 1; color: var(--color-ink);
+  font-variant-numeric: tabular-nums; }
+.fig__u { font-size: 0.5em; padding-left: 0.08em; }
+.fig__l { margin-top: var(--space-sm); font-size: var(--text-sm); font-weight: 500;
+  color: var(--color-muted); max-width: 22ch; }
+.statement { margin-top: var(--space-2xl); font-family: var(--font-display); font-weight: 600;
+  font-size: var(--text-2xl); line-height: 1.3; letter-spacing: -0.02em; color: var(--color-ink);
+  max-width: 30ch; }
+
+/* ---------- the printed index ---------- */
+.sheet--pad { margin-top: var(--space-2xl); padding: var(--space-lg) var(--space-xl)
+  var(--space-xl); }
+.index { width: 100%; border-collapse: collapse; }
+.index caption { text-align: left; font-weight: 500; font-size: var(--text-sm);
+  color: var(--color-muted); padding-bottom: var(--space-md); }
+.index th, .index td { text-align: left; padding-block: var(--space-md);
+  padding-right: var(--space-lg); vertical-align: baseline; }
+.index thead th { font-family: var(--font-body); font-weight: 500; font-size: var(--text-sm);
+  color: var(--color-muted); border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+.index tbody th { font-family: var(--font-body); font-weight: 500; color: var(--color-ink);
+  white-space: nowrap; }
+.index tbody td { color: var(--color-muted); }
+.index tbody th, .index tbody td { border-top: var(--rule-hair) solid var(--color-rule); }
+.index .num { font-family: var(--font-outlier); text-align: right; padding-right: 0;
+  color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.index .sev { color: var(--color-accent); font-weight: 500; }
+.note-line { margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* ---------- validation ---------- */
+.scores { margin-top: var(--space-2xl); display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl); }
+.scores__head { display: flex; flex-direction: column; gap: var(--space-xl);
+  border-top: var(--rule-bar) solid var(--color-rule-2); padding-top: var(--space-lg); }
+.score { display: flex; flex-direction: column; gap: var(--space-xs); }
+.score__n { font-family: var(--font-outlier); font-weight: 500; font-size: var(--text-display-s);
+  letter-spacing: -0.04em; line-height: 1; color: var(--color-ink);
+  font-variant-numeric: tabular-nums; }
+.score__l { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted);
+  max-width: 40ch; }
+.rank { list-style: none; margin: 0; padding: 0;
+  border-top: var(--rule-bar) solid var(--color-rule-2); padding-top: var(--space-2xs); }
+.rank li { display: flex; justify-content: space-between; gap: var(--space-lg);
+  align-items: baseline; padding-block: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule); }
+.rank li:first-child { border-top: 0; }
+.rank__k { font-weight: 500; }
+.rank__v { font-family: var(--font-outlier); font-weight: 500; color: var(--color-ink);
+  font-variant-numeric: tabular-nums; }
+.caveat { margin-top: var(--space-3xl); max-width: 62ch;
+  border-left: var(--rule-bar) solid var(--color-accent); padding: var(--space-xs) 0
+  var(--space-xs) var(--space-lg); }
+.caveat h3 { font-size: var(--text-title); margin-bottom: var(--space-xs); }
+.caveat p { color: var(--color-muted); }
+
+/* ---------- rows ---------- */
+.rows { margin: var(--space-2xl) 0 0; border-top: var(--rule-bar) solid var(--color-rule-2); }
+.rows > div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--space-xl); padding-block: var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule); }
+.rows dt { font-family: var(--font-display); font-weight: 600; font-size: var(--text-title);
+  letter-spacing: -0.02em; color: var(--color-ink); }
+.rows dd { margin: 0; color: var(--color-muted); max-width: 52ch; }
+.rows--tight dt { font-size: var(--text-lg); }
+
+/* ---------- the capture ---------- */
+.shot { margin: var(--space-2xl) 0 0; }
+.shot img { width: 100%; outline: var(--rule-hair) solid var(--color-rule-2);
+  outline-offset: -1px; }
+.shot figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); font-weight: 500;
+  color: var(--color-muted); max-width: 56ch; }
+.actions--left { margin-top: var(--space-xl); }
+
+/* ---------- footer, a mast ---------- */
+.foot { border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-3xl)
+  var(--space-2xl); }
+.foot__mark { font-family: var(--font-display); font-weight: 600;
+  font-size: var(--text-display-s); letter-spacing: -0.03em; line-height: 1;
+  color: var(--color-ink); }
+.foot__links { display: flex; flex-wrap: wrap; gap: var(--space-lg);
+  margin-top: var(--space-lg); padding-top: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule); }
+.foot__links a { text-decoration-color: var(--color-accent); }
+.foot__legal { margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted);
+  max-width: 62ch; }
+
+@media (max-width: 60rem) {
+  .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fig:nth-child(2n) { border-right: 0; padding-right: 0; }
+  .split-head, .scores, .rows > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .scores { gap: var(--space-xl); }
+}
+@media (max-width: 40rem) {
+  .figs { grid-template-columns: minmax(0, 1fr); }
+  .fig { border-right: 0; padding-right: 0; }
+  .index th, .index td { padding-right: var(--space-sm); }
+}
+
+/* The index restacks on a phone: each rule becomes a block, its name and its count in view. */
+@media (max-width: 40rem) {
+  .index, .index caption, .index tbody, .index tr, .index th, .index td { display: block; }
+  .index thead { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); }
+  .index tbody tr { border-top: var(--rule-hair) solid var(--color-rule);
+    padding-block: var(--space-sm); display: grid;
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-md); }
+  .index tbody th, .index tbody td { border-top: 0; padding-block: var(--space-3xs);
+    padding-right: 0; }
+  .index tbody th { grid-column: 1; white-space: normal; }
+  .index tbody .num { grid-column: 2; grid-row: 1; align-self: baseline; }
+  .index tbody td:not(.num) { grid-column: 1; }
+  .index tbody td:empty { display: none; }
+  .sheet--pad { padding: var(--space-md) var(--space-md) var(--space-lg); }
+}
+
+/* On a phone the chart's own labels would render near 4px, so the figure carries the shape and
+   the caption and the ledger beneath it carry every fact. The SVG keeps its full aria-label. */
+@media (max-width: 48rem) {
+  .chart text { display: none; }
+  .hero__chart { padding: var(--space-md) var(--space-md) var(--space-sm); }
+}
