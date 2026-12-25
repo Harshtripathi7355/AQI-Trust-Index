@@ -43,3 +43,31 @@ def test_app_renders_against_the_real_serving_files():
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception, at.exception
     assert not at.error, [e.value for e in at.error]
+
+
+DEMO = Path(__file__).resolve().parents[1] / "data" / "demo"
+
+
+@pytest.mark.skipif(not (SERVE / "station_summary.parquet").exists()
+                    or not (DEMO / "readings.parquet").exists(),
+                    reason="no serving or demo files; run jobs.export_serve and "
+                           "scripts/export_demo.py")
+def test_app_runs_in_its_hosted_shape_without_the_lake(tmp_path, monkeypatch):
+    """The deployed copy has no Delta lake, only data/serve and data/demo.
+
+    That path has its own query builders and its own date bounds, so it can break while the
+    local app stays green. Building a root with the two small sets and no lake is the only
+    way to exercise it before it is live.
+    """
+    import shutil
+
+    import streamlit as st
+
+    for src in (SERVE, DEMO):
+        shutil.copytree(src, tmp_path / src.name)
+    monkeypatch.setenv("AIRTRUST_LAKE", str(tmp_path / "lake"))  # deliberately absent
+    st.cache_data.clear()
+    st.cache_resource.clear()
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception, at.exception
+    assert not at.error, [e.value for e in at.error]

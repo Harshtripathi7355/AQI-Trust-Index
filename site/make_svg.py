@@ -95,22 +95,22 @@ def hero() -> str:
      aria-label="PM10 at DTU, Delhi on 17 April 2024. The sensor reports 999.9 micrograms per cubic
      metre for the first nine and a half hours, then stops for seven hours, then reports ordinary
      values between 117 and 185 in the evening.">
+  <rect x="{PAD_L}" y="{y(250):.1f}" width="{W - PAD_R - PAD_L}" height="{y(0) - y(250):.1f}"
+        class="band"/>
   <g class="chart__grid">{grid}</g>
   <line x1="{PAD_L}" y1="{y(CEILING):.1f}" x2="{W - PAD_R}" y2="{y(CEILING):.1f}" class="ceil"/>
   <text x="{W - PAD_R + 14}" y="{y(CEILING) + 1:.1f}" class="ax ax--start">instrument ceiling</text>
   <text x="{W - PAD_R + 14}" y="{y(CEILING) + 21:.1f}" class="ax ax--start ax--fig">1000</text>
+  <text x="{W - PAD_R + 14}" y="{y(125) + 1:.1f}" class="ax ax--start">the evening readings</text>
+  <text x="{W - PAD_R + 14}" y="{y(125) + 21:.1f}" class="ax ax--start ax--fig">117 to 185</text>
   {marks}
   <g class="chart__ax">{ticks}</g>
   <g class="note">
-    <line x1="{x(285):.1f}" y1="{y(hi) + 12:.1f}" x2="{x(285):.1f}" y2="{y(hi) + 56:.1f}"
-          class="lead-line"/>
-    <text x="{x(285):.1f}" y="{y(hi) + 74:.1f}" class="nt nt--mid">{n_flagged} readings,
+    <text x="{x(285):.1f}" y="{y(hi) + 26:.1f}" class="nt nt--mid">{n_flagged} readings,
       {lo:.2f} to {hi:.2f}</text>
     <circle cx="{x(spike[0]):.1f}" cy="{y(spike[1]):.1f}" r="4.5" class="pt pt--ring"/>
-    <line x1="{x(spike[0]):.1f}" y1="{y(spike[1]) - 12:.1f}"
-          x2="{x(spike[0]):.1f}" y2="{y(spike[1]) - 32:.1f}" class="lead-line"/>
-    <text x="{x(spike[0]):.1f}" y="{y(spike[1]) - 40:.1f}" class="nt nt--mid">{spike[1]:.2f}</text>
-    <text x="{gap_mid:.1f}" y="{y(430):.1f}" class="nt nt--mid nt--quiet">seven hours,
+    <text x="{x(spike[0]):.1f}" y="{y(spike[1]) - 16:.1f}" class="nt nt--mid">{spike[1]:.2f}</text>
+    <text x="{gap_mid:.1f}" y="{y(560):.1f}" class="nt nt--mid nt--quiet">seven hours,
       nothing reported</text>
   </g>
 </svg>"""

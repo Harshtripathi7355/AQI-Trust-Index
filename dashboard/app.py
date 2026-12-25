@@ -2,6 +2,9 @@
 
 Reads data/serve/*.parquet (python -m jobs.export_serve) and, for one station's time series,
 Silver and the quality flags directly with DuckDB. No Spark at serving time.
+
+Where the lake is not present (the hosted copy), the station tab falls back to the season of
+plain Parquet written by scripts/export_demo.py, and says so.
 """
 
 from __future__ import annotations
@@ -20,6 +23,11 @@ sys.path.insert(0, str(ROOT))
 from engine.paths import gold, lake, silver  # noqa: E402
 
 SERVE = lake().parent / "serve"
+DEMO = lake().parent / "demo"
+
+# The lake is 900 MB and is not deployed. Its absence, not an env var, is what puts the
+# dashboard into its hosted shape: one season of Parquet instead of Delta.
+HOSTED = not (silver("readings_long") / "_delta_log").exists()
 
 # Validated reference palette (dataviz skill): status colours for grades, always shown with
 # the grade letter; series blue for the station, grey for neighbours, critical red for flags.
@@ -35,8 +43,27 @@ st.set_page_config(page_title="AirTrust: can you trust this AQI?", layout="wide"
 @st.cache_resource
 def db() -> duckdb.DuckDBPyConnection:
     c = duckdb.connect(config={"threads": 2, "memory_limit": "2GB"})
-    c.execute("LOAD delta")
+    if not HOSTED:
+        c.execute("LOAD delta")
     return c
+
+
+def readings_src() -> str:
+    """The readings table, as a FROM clause: the lake, or the season shipped beside it."""
+    if HOSTED:
+        return f"'{(DEMO / 'readings.parquet').as_posix()}'"
+    return f"delta_scan('{silver('readings_long').as_posix()}')"
+
+
+def flags_src() -> str:
+    if HOSTED:
+        return f"'{(DEMO / 'flags.parquet').as_posix()}'"
+    return f"delta_scan('{gold('quality_flags').as_posix()}')"
+
+
+def demo_window() -> tuple[pd.Timestamp, pd.Timestamp]:
+    lo, hi = (DEMO / "WINDOW").read_text(encoding="utf-8").split()
+    return pd.Timestamp(lo), pd.Timestamp(hi) - pd.Timedelta(days=1)
 
 
 @st.cache_data
@@ -89,16 +116,21 @@ with tab_station:
     c1, c2 = st.columns(2)
     param = c1.selectbox("Parameter", ["PM2.5", "PM10", "NO2", "O3", "CO"])
     tm = serve("trust_monthly")
-    days = c2.date_input("Window", (pd.Timestamp("2024-11-01"), pd.Timestamp("2024-11-14")))
+    bounds = demo_window() if HOSTED and (DEMO / "WINDOW").exists() else (None, None)
+    days = c2.date_input("Window", (pd.Timestamp("2024-11-01"), pd.Timestamp("2024-11-14")),
+                         min_value=bounds[0], max_value=bounds[1])
+    if HOSTED and bounds[0] is not None:
+        c2.caption(f"Readings here cover {bounds[0]:%d %b %Y} to {bounds[1]:%d %b %Y}. "
+                   "The full history is in the repo.")
     if len(days) == 2:
         lo, hi = pd.Timestamp(days[0]), pd.Timestamp(days[1]) + pd.Timedelta(days=1)
         r = db().execute(
-            f"SELECT ts_ist, value FROM delta_scan('{silver('readings_long').as_posix()}') "
+            f"SELECT ts_ist, value FROM {readings_src()} "
             "WHERE station_id = ? AND parameter = ? AND ts_ist >= ? AND ts_ist < ? "
             "ORDER BY 1", [sid, param, lo, hi]).df()
         f = db().execute(
-            f"SELECT DISTINCT ts_ist, rule_id FROM delta_scan("
-            f"'{gold('quality_flags').as_posix()}') WHERE station_id = ? AND parameter = ? "
+            f"SELECT DISTINCT ts_ist, rule_id FROM {flags_src()} "
+            "WHERE station_id = ? AND parameter = ? "
             "AND ts_ist >= ? AND ts_ist < ? AND rule_id <> 'R09_diurnal'",
             [sid, param, lo, hi]).df()
         f = f.merge(r, on="ts_ist")

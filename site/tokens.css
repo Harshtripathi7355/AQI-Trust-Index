@@ -14,6 +14,9 @@
   --color-rule: oklch(73% 0.013 240); --color-rule-2: oklch(32% 0.018 240);
   --color-accent: oklch(45% 0.180 350); --color-accent-2: oklch(37% 0.160 350); --color-accent-ink: oklch(97% 0.006 245); --color-focus: oklch(46% 0.190 350);
   --color-sheet: oklch(93.5% 0.008 245);
+  /* the ink band: its own rule, ink and hover, so nothing is improvised at the seam */
+  --color-on-ink: oklch(78% 0.010 245); --color-on-ink-muted: oklch(72% 0.012 245);
+  --color-ink-rule: oklch(32% 0.018 240); --color-ink-hover: oklch(26% 0.018 245);
   --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Newsreader", ui-serif, Georgia, serif;
   --font-outlier: "IBM Plex Mono", ui-monospace, monospace;

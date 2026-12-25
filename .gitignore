@@ -16,8 +16,19 @@ derby.log
 .tools/
 checkpoints/
 
-# Data never goes into git (raw CPCB files are large; derived data is rebuilt by the jobs)
-data/
+# Data never goes into git (raw CPCB files are large; derived data is rebuilt by the jobs),
+# except the two small sets the hosted dashboard is built from: the serving tables and one
+# season of readings. Together ~12 MB, and without them the deployed app has nothing to show.
+# data/* rather than data/, because git will not descend into an excluded directory to
+# re-include anything inside it.
+data/*
+!data/serve/
+data/serve/*
+!data/serve/*.parquet
+!data/demo/
+data/demo/*
+!data/demo/*.parquet
+!data/demo/WINDOW
 
 # Local env
 .env
