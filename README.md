@@ -108,7 +108,9 @@ Thresholds live in `config/rules.yaml`; this table is generated from it by `scri
 
 ## How to run
 
-Python 3.12, Java 17.
+Python 3.12, Java 17. Setting this up on a different machine, or picking the folder up cold:
+[HANDOVER.md](HANDOVER.md). The whole project in plain words, no background assumed:
+[explainer/AirTrust_explained.pdf](explainer/AirTrust_explained.pdf).
 
 ```bash
 pip install -e ".[dev,dashboard]"
